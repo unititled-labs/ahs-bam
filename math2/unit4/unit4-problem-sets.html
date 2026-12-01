@@ -1393,6 +1393,10 @@
       const modePill = document.getElementById('stage-mode-pill');
       if (modePill) modePill.classList.toggle('hidden', !showSol);
 
+      const isCoordGraph = prob.type === 'dil_origin' || prob.type === 'dil_center';
+      stage.classList.toggle('drafting-grid', !isCoordGraph);
+      stage.classList.toggle('bg-white', isCoordGraph);
+
       if (prob.type === 'tri_sum') {
         const A = { x: 75, y: 195 }, B = { x: 345, y: 195 }, C = { x: 225, y: 55 };
         const arcA = createAngleSector(A, B, C, 38, { fill: 'rgba(37, 99, 235, 0.16)', stroke: '#2563EB' });
