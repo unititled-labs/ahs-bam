@@ -39,16 +39,71 @@
     html { scrollbar-gutter: stable; }
     h1, h2, h3, h4, p { margin: 0; }
     body {
-      background-color: hsl(216, 33%, 96.5%);
-      background-image:
-        radial-gradient(at 15% 0%, hsla(217, 91%, 60%, 0.07) 0px, transparent 48%),
-        radial-gradient(at 55% 0%, hsla(262, 83%, 58%, 0.045) 0px, transparent 45%),
-        radial-gradient(at 85% 5%, hsla(172, 66%, 50%, 0.06) 0px, transparent 45%);
-      background-attachment: fixed;
+      background-color: #f8fafc;
       color: hsl(222, 47%, 11%);
       font-feature-settings: "cv02", "cv03", "cv04", "cv11";
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
+    }
+
+    /* Dynamic Course-Synced Background Layers */
+    .bg-theme-layer {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.65s var(--ease-out-expo);
+      will-change: opacity;
+    }
+    .bg-theme-layer.is-active {
+      opacity: 1;
+    }
+    .bg-theme-all {
+      background-image:
+        radial-gradient(ellipse 60% 55% at 10% 10%, rgba(37, 99, 235, 0.18) 0%, transparent 65%),
+        radial-gradient(ellipse 55% 55% at 50% 8%, rgba(20, 184, 166, 0.16) 0%, transparent 65%),
+        radial-gradient(ellipse 60% 55% at 92% 12%, rgba(124, 58, 237, 0.18) 0%, transparent 65%),
+        linear-gradient(
+          115deg,
+          rgba(37, 99, 235, 0.16) 0%,
+          rgba(20, 184, 166, 0.15) 50%,
+          rgba(124, 58, 237, 0.17) 100%
+        );
+    }
+    .bg-theme-math2 {
+      background-image:
+        radial-gradient(ellipse 60% 55% at 12% 10%, rgba(37, 99, 235, 0.20) 0%, transparent 65%),
+        radial-gradient(ellipse 55% 55% at 52% 8%, rgba(56, 189, 248, 0.16) 0%, transparent 65%),
+        radial-gradient(ellipse 60% 55% at 90% 12%, rgba(99, 102, 241, 0.16) 0%, transparent 65%),
+        linear-gradient(
+          115deg,
+          rgba(37, 99, 235, 0.18) 0%,
+          rgba(56, 189, 248, 0.14) 50%,
+          rgba(99, 102, 241, 0.16) 100%
+        );
+    }
+    .bg-theme-math3 {
+      background-image:
+        radial-gradient(ellipse 60% 55% at 12% 10%, rgba(13, 148, 136, 0.20) 0%, transparent 65%),
+        radial-gradient(ellipse 55% 55% at 50% 8%, rgba(20, 184, 166, 0.17) 0%, transparent 65%),
+        radial-gradient(ellipse 60% 55% at 90% 12%, rgba(6, 182, 212, 0.16) 0%, transparent 65%),
+        linear-gradient(
+          115deg,
+          rgba(16, 185, 129, 0.15) 0%,
+          rgba(20, 184, 166, 0.18) 50%,
+          rgba(6, 182, 212, 0.16) 100%
+        );
+    }
+    .bg-theme-precalculus {
+      background-image:
+        radial-gradient(ellipse 60% 55% at 12% 10%, rgba(124, 58, 237, 0.20) 0%, transparent 65%),
+        radial-gradient(ellipse 55% 55% at 52% 8%, rgba(168, 85, 247, 0.16) 0%, transparent 65%),
+        radial-gradient(ellipse 60% 55% at 90% 12%, rgba(217, 70, 239, 0.14) 0%, transparent 65%),
+        linear-gradient(
+          115deg,
+          rgba(99, 102, 241, 0.16) 0%,
+          rgba(124, 58, 237, 0.18) 50%,
+          rgba(217, 70, 239, 0.15) 100%
+        );
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
 
@@ -118,6 +173,14 @@
 </head>
 <body class="min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-950">
 
+  <!-- Dynamic Crossfading Background Layers -->
+  <div id="dynamic-bg" aria-hidden="true" class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+    <div class="bg-theme-layer bg-theme-all is-active" data-bg-theme="all"></div>
+    <div class="bg-theme-layer bg-theme-math2" data-bg-theme="math2"></div>
+    <div class="bg-theme-layer bg-theme-math3" data-bg-theme="math3"></div>
+    <div class="bg-theme-layer bg-theme-precalculus" data-bg-theme="precalculus"></div>
+  </div>
+
   <!-- Sticky Header -->
   <header class="bg-white/85 backdrop-blur-xl border-b border-slate-200/80 sticky top-0 z-40">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -161,12 +224,12 @@
   </header>
 
   <!-- Main Workspace -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-8">
+  <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-8">
 
     <!-- Simple Light-Mode Overview Banner -->
     <section class="relative rounded-2xl bg-white border border-slate-200/90 shadow-card overflow-hidden">
-      <div class="h-[3px] w-full bg-gradient-to-r from-blue-600 via-teal-500 to-violet-600"></div>
-      <div class="relative bg-gradient-to-br from-blue-50/40 via-white to-violet-50/40">
+      <div id="banner-accent-strip" class="h-[3px] w-full bg-gradient-to-r from-blue-600 via-teal-500 to-violet-600 transition-colors duration-500"></div>
+      <div id="banner-wash" class="relative bg-gradient-to-br from-blue-50/40 via-white to-violet-50/40 transition-colors duration-500">
         <!-- Banner Illustration -->
         <img
           src="assets/images/gojo-doodle.jpg"
@@ -210,19 +273,24 @@
       </div>
     </section>
 
-    <!-- Running Pacing Calendar -->
-    <section id="pacing-calendar" aria-label="Running Pacing Calendar" class="bg-white rounded-2xl border border-slate-200/90 shadow-card overflow-hidden">
-      <!-- Calendar Header Bar -->
-      <div class="px-5 py-3.5 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-8 h-8 rounded-xl bg-slate-100 border border-slate-200/80 text-slate-700 flex items-center justify-center shrink-0">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 min-w-0">
-            <h3 id="calendar-month-label" class="text-base sm:text-lg font-extrabold tracking-[-0.02em] text-slate-900"></h3>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200/80">Pacing Calendar</span>
-          </div>
+    <!-- Pacing Calendar -->
+    <section id="pacing-calendar" aria-label="Pacing Calendar" class="flex flex-col gap-4">
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 border-b border-slate-300/70 pb-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold tracking-[-0.02em] text-slate-900">Pacing Calendar</h2>
+          <p class="text-xs text-slate-600 mt-0.5">Recommended lessons, reviews, BAM meetings, and exam dates</p>
         </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-card overflow-hidden">
+        <!-- Calendar Header Bar -->
+        <div class="px-5 py-3.5 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-8 h-8 rounded-xl bg-slate-100 border border-slate-200/80 text-slate-700 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            </div>
+            <h3 id="calendar-month-label" class="text-base sm:text-lg font-extrabold tracking-[-0.02em] text-slate-900"></h3>
+          </div>
 
         <div class="flex items-center gap-1.5">
           <button type="button" id="calendar-jump-scheduled" onclick="jumpCalendarScheduled()" class="hidden interactive-surface px-2.5 py-1.5 rounded-lg text-xs font-semibold text-blue-700">
@@ -279,6 +347,7 @@
           <span>Important Dates</span>
         </span>
       </div>
+      </div>
     </section>
 
     <!-- Course Sections Container -->
@@ -302,21 +371,21 @@
             folder: 'math2/unit4',
             num: 'Unit 4',
             title: 'Triangles, Congruence & Similarity',
-            desc: 'Angle-sum, exterior angles, triangle congruence & CPCTC, coordinate dilations, and midsegments.',
+            desc: 'Triangle Angle-Sum & Exterior Angle Theorems, triangle congruence criteria (SSS, SAS, ASA, AAS), coordinate dilations & similarity criteria (AA, SAS, SSS), and parallel lines with proportional parts & triangle midsegments.',
             available: true
           },
           {
             folder: 'math2/unit5',
             num: 'Unit 5',
-            title: 'Unit 5 — TBA',
-            desc: 'Notes, interactive problem set, and unit exam study guide coming soon.',
+            title: 'Right Triangles and Trigonometry',
+            desc: 'Pythagorean Theorem & converse, 45–45–90 & 30–60–90 special right triangles, sine/cosine/tangent, angles of elevation & depression, and Laws of Sines & Cosines.',
             available: false
           },
           {
             folder: 'math2/unit6',
             num: 'Unit 6',
-            title: 'Unit 6 — TBA',
-            desc: 'Notes, interactive problem set, and unit exam study guide coming soon.',
+            title: 'Circles and Coordinate Geometry',
+            desc: 'Circumference, central angles & arcs, chords & inscribed angles, circle & sector areas, and graphing/writing standard equations of circles.',
             available: false
           }
         ]
@@ -533,9 +602,84 @@
     }
 
     let activeFilter = 'all';
+    let currentBgTheme = 'all';
     const initialToday = new Date();
     let calendarYear = initialToday.getFullYear();
     let calendarMonth = initialToday.getMonth();
+
+    const BANNER_THEME_STYLES = {
+      all: {
+        strip: 'from-blue-600 via-teal-500 to-violet-600',
+        wash: 'from-blue-50/40 via-white to-violet-50/40'
+      },
+      math2: {
+        strip: 'from-blue-600 via-sky-500 to-indigo-600',
+        wash: 'from-blue-50/55 via-white to-sky-50/45'
+      },
+      math3: {
+        strip: 'from-emerald-500 via-teal-500 to-cyan-500',
+        wash: 'from-teal-50/55 via-white to-cyan-50/45'
+      },
+      precalculus: {
+        strip: 'from-indigo-500 via-violet-600 to-fuchsia-500',
+        wash: 'from-violet-50/55 via-white to-fuchsia-50/45'
+      }
+    };
+
+    function applyPageTheme(themeKey) {
+      const nextTheme = BANNER_THEME_STYLES[themeKey] ? themeKey : 'all';
+      if (nextTheme === currentBgTheme) return;
+      currentBgTheme = nextTheme;
+
+      document.querySelectorAll('#dynamic-bg [data-bg-theme]').forEach(layer => {
+        layer.classList.toggle('is-active', layer.dataset.bgTheme === nextTheme);
+      });
+
+      const style = BANNER_THEME_STYLES[nextTheme];
+      const stripEl = document.getElementById('banner-accent-strip');
+      if (stripEl) {
+        stripEl.className = `h-[3px] w-full bg-gradient-to-r ${style.strip} transition-colors duration-500`;
+      }
+      const washEl = document.getElementById('banner-wash');
+      if (washEl) {
+        washEl.className = `relative bg-gradient-to-br ${style.wash} transition-colors duration-500`;
+      }
+    }
+
+    function syncDynamicTheme() {
+      if (activeFilter !== 'all') {
+        applyPageTheme(activeFilter);
+        return;
+      }
+
+      const sections = COURSES
+        .map(c => document.getElementById(c.id))
+        .filter(Boolean);
+      if (sections.length === 0) {
+        applyPageTheme('all');
+        return;
+      }
+
+      const firstRect = sections[0].getBoundingClientRect();
+      if (firstRect.top > window.innerHeight * 0.62) {
+        applyPageTheme('all');
+        return;
+      }
+
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24) {
+        applyPageTheme(sections[sections.length - 1].id);
+        return;
+      }
+
+      let chosen = sections[0].id;
+      const triggerY = window.innerHeight * 0.55;
+      for (const sec of sections) {
+        if (sec.getBoundingClientRect().top <= triggerY) {
+          chosen = sec.id;
+        }
+      }
+      applyPageTheme(chosen);
+    }
 
     function syncCourseSlider() {
       const wrap = document.getElementById('course-filter-wrap');
@@ -565,6 +709,7 @@
       syncCourseSlider();
       renderPacingCalendar();
       renderCourses();
+      syncDynamicTheme();
     }
 
     function shiftCalendarMonth(deltaMonths) {
@@ -776,8 +921,8 @@
                     <span class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-md border bg-slate-100 text-slate-600 border-slate-200/80">${u.num}</span>
                     <span class="text-[11px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 border border-slate-200/70">TBA</span>
                   </div>
-                  <h3 class="text-base font-extrabold tracking-tight text-slate-500 mt-1">${u.title}</h3>
-                  <p class="text-xs text-slate-400 leading-relaxed">${u.desc}</p>
+                  <h3 class="text-base font-extrabold tracking-tight text-slate-700 mt-1">${u.title}</h3>
+                  <p class="text-xs text-slate-500 leading-relaxed">${u.desc}</p>
                 </div>
 
                 <!-- Disabled TBA Placeholders -->
@@ -855,12 +1000,12 @@
 
         return `
           <section id="${course.id}" class="flex flex-col gap-4">
-            <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 border-b border-slate-200/90 pb-3">
+            <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 border-b border-slate-300/70 pb-3">
               <div>
                 <h2 class="text-lg sm:text-xl font-extrabold tracking-[-0.02em] text-slate-900">${course.title}</h2>
-                <p class="text-xs text-slate-500 mt-0.5">${course.subtitle}</p>
+                <p class="text-xs text-slate-600 mt-0.5">${course.subtitle}</p>
               </div>
-              <span class="text-xs font-mono font-semibold text-slate-500">${course.units.length} Units</span>
+              <span class="text-xs font-mono font-semibold text-slate-600">${course.units.length} Units</span>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -871,13 +1016,27 @@
       }).join('');
     }
 
+    let themeScrollTicking = false;
+    window.addEventListener('scroll', () => {
+      if (themeScrollTicking) return;
+      themeScrollTicking = true;
+      requestAnimationFrame(() => {
+        themeScrollTicking = false;
+        syncDynamicTheme();
+      });
+    }, { passive: true });
+
     window.addEventListener('resize', () => {
-      requestAnimationFrame(syncCourseSlider);
+      requestAnimationFrame(() => {
+        syncCourseSlider();
+        syncDynamicTheme();
+      });
     });
 
     window.addEventListener('DOMContentLoaded', () => {
       renderPacingCalendar();
       renderCourses();
+      syncDynamicTheme();
       requestAnimationFrame(syncCourseSlider);
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(() => requestAnimationFrame(syncCourseSlider));
