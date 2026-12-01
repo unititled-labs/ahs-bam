@@ -283,9 +283,6 @@
           </div>
           <div class="h-9 w-px bg-amber-200/90"></div>
           <div class="flex flex-col items-end gap-1">
-            <span id="answered-count-pill" class="text-xs font-bold tabular-nums text-amber-950 bg-white px-2.5 py-1 rounded-lg border border-amber-200/90">
-              0 / 4 Topics Selected
-            </span>
             <button type="button" id="top-view-solutions-btn" onclick="toggleAllSolutions()" class="hidden text-xs font-bold text-blue-700 hover:text-blue-900 underline underline-offset-2">
               View All Solutions
             </button>
@@ -1382,11 +1379,7 @@
     }
 
     function syncExamSelectionCounter() {
-      const count = Object.values(state.selectedTier).filter(Boolean).length;
-      const pill = document.getElementById('answered-count-pill');
-      if (pill) {
-        pill.textContent = `${count} / 4 Topics Selected`;
-      }
+      // Topic-selection counter removed from the UI; kept as a no-op for existing call sites.
     }
 
     // =========================================================================
