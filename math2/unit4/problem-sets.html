@@ -1,0 +1,2541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit 4 Problem Sets — Interactive Geometry Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <!-- KaTeX for crisp LaTeX math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          boxShadow: {
+            'card': '0 1px 2px hsla(222, 47%, 11%, 0.04), 0 8px 24px -6px hsla(222, 47%, 11%, 0.06)',
+            'card-elevated': '0 2px 6px hsla(222, 47%, 11%, 0.05), 0 16px 36px -8px hsla(222, 47%, 11%, 0.09)',
+            'pill': '0 1px 2px hsla(222, 47%, 11%, 0.08), 0 2px 6px hsla(222, 47%, 11%, 0.05)',
+            'glow-blue': '0 4px 14px -2px hsla(221, 83%, 53%, 0.38)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    h1, h2, h3, h4, p { margin: 0; }
+    body {
+      background-color: hsl(216, 33%, 96.5%);
+      background-image:
+        radial-gradient(at 15% 0%, hsla(217, 91%, 60%, 0.07) 0px, transparent 48%),
+        radial-gradient(at 85% 5%, hsla(172, 66%, 50%, 0.06) 0px, transparent 45%);
+      background-attachment: fixed;
+      color: hsl(222, 47%, 11%);
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .readable-measure { max-width: 65ch; line-height: 1.65; }
+
+    /* Drafting Stage Grid */
+    .drafting-grid {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(to right, hsla(214, 32%, 91%, 0.45) 1px, transparent 1px),
+        linear-gradient(to bottom, hsla(214, 32%, 91%, 0.45) 1px, transparent 1px),
+        radial-gradient(hsl(214, 24%, 81%) 1px, transparent 1px);
+      background-size: 80px 80px, 80px 80px, 20px 20px;
+      background-position: center center;
+    }
+
+    /* Tactile Surfaces & Buttons */
+    .interactive-surface {
+      background-color: #FFFFFF;
+      border: 1px solid hsl(214, 24%, 84%);
+      box-shadow: 0 1px 2px hsla(222, 47%, 11%, 0.04);
+      transition:
+        transform 0.14s var(--ease-spring),
+        background-color 0.14s ease,
+        border-color 0.14s ease,
+        box-shadow 0.14s ease;
+    }
+    .interactive-surface:hover {
+      border-color: hsl(215, 25%, 70%);
+      background-color: hsl(210, 40%, 99.5%);
+      box-shadow: 0 3px 8px -2px hsla(222, 47%, 11%, 0.07);
+    }
+    .interactive-surface:active { transform: scale(0.975); }
+
+    .tactile-btn {
+      transition:
+        transform 0.14s var(--ease-spring),
+        background-color 0.15s ease,
+        box-shadow 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease;
+    }
+    .tactile-btn:active { transform: scale(0.97); }
+
+    /* Sliding Floating Indicator Pills */
+    .sliding-indicator {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      will-change: transform, width, height;
+      transition:
+        transform 0.24s var(--ease-spring),
+        width 0.24s var(--ease-spring),
+        height 0.24s var(--ease-spring),
+        opacity 0.15s ease;
+    }
+
+    /* Custom Section Popover */
+    .popover-panel {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.97);
+      pointer-events: none;
+      transform-origin: top right;
+      transition:
+        opacity 0.16s var(--ease-out-expo),
+        transform 0.18s var(--ease-out-expo);
+    }
+    .popover-panel.is-open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    /* Smooth Grid Accordions */
+    .accordion-wrapper {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        grid-template-rows 0.32s var(--ease-out-expo),
+        opacity 0.22s ease;
+    }
+    .accordion-wrapper.is-open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .accordion-inner { overflow: hidden; }
+
+    /* Zero-reflow Prompt Overlay Highlighting + Interactive Prompt Spans */
+    #problem-prompt { position: relative; }
+    #prompt-highlight-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .prompt-highlight-pill {
+      position: absolute;
+      background-color: hsl(214, 95%, 92%);
+      box-shadow: 0 0 0 1.5px hsl(221, 83%, 55%);
+      border-radius: 0.35rem;
+      opacity: 0;
+      transform: scale(0.96);
+      animation: overlayPop 0.15s var(--ease-out-expo) forwards;
+    }
+    @keyframes overlayPop {
+      to { opacity: 1; transform: scale(1); }
+    }
+    #problem-prompt [data-ref] {
+      position: relative;
+      z-index: 1;
+      cursor: pointer;
+      border-bottom: 1.5px dashed hsla(221, 83%, 53%, 0.38);
+      padding-bottom: 1px;
+      transition: color 0.14s ease, border-color 0.14s ease;
+    }
+    #problem-prompt [data-ref]:hover {
+      border-bottom-color: hsl(221, 83%, 53%);
+    }
+    #problem-prompt [data-ref].is-highlighted {
+      color: hsl(224, 76%, 24%);
+      border-bottom-color: transparent;
+    }
+
+    /* SVG Reference Spotlight & Draw Choreography */
+    #svg-stage.has-ref-highlight [data-ref]:not(.is-highlighted) { opacity: 0.24; }
+    #svg-stage [data-ref] {
+      transition: opacity 0.18s ease, filter 0.18s ease, transform 0.2s var(--ease-spring);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    #svg-stage [data-ref].is-highlighted {
+      opacity: 1;
+      filter: drop-shadow(0 0 6px hsla(221, 83%, 53%, 0.55));
+      transform: scale(1.03);
+    }
+
+    @keyframes svgStrokeDraw {
+      from { stroke-dashoffset: 1; }
+      to { stroke-dashoffset: 0; }
+    }
+    .svg-draw-line {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: svgStrokeDraw 0.38s var(--ease-out-expo) forwards;
+    }
+
+    @keyframes svgItemEntrance {
+      from { opacity: 0; transform: translateY(5px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .svg-stagger-item {
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: svgItemEntrance 0.28s var(--ease-out-expo) forwards;
+    }
+
+    @keyframes stepCardEntrance {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .step-stagger-card {
+      opacity: 0;
+      animation: stepCardEntrance 0.28s var(--ease-out-expo) forwards;
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+    }
+    .animate-shake { animation: gentleShake 0.34s var(--ease-out-expo); }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.55; transform: scale(1); }
+      50% { opacity: 0.95; transform: scale(1.04); }
+    }
+    .animate-glow {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseGlow 2.2s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92) translateY(4px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .animate-pop {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: popIn 0.28s var(--ease-out-expo) forwards;
+    }
+
+    @keyframes checkPop {
+      0% { transform: scale(0.5); opacity: 0; }
+      70% { transform: scale(1.18); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-check {
+      animation: checkPop 0.26s var(--ease-spring) forwards;
+    }
+
+    /* Segmented Choice Chips */
+    .choice-chip {
+      transition:
+        transform 0.13s var(--ease-spring),
+        background-color 0.14s ease,
+        border-color 0.14s ease,
+        color 0.14s ease,
+        box-shadow 0.14s ease;
+    }
+    .choice-chip:active { transform: scale(0.95); }
+    .choice-chip.is-selected {
+      background-color: hsl(221, 83%, 53%);
+      border-color: hsl(221, 83%, 48%);
+      color: #ffffff;
+      box-shadow: 0 2px 8px -1px hsla(221, 83%, 53%, 0.4);
+    }
+
+    /* KaTeX layout safeguards */
+    #solution-steps .katex-display { margin: 0; max-width: 100%; overflow: visible; }
+    #solution-steps .katex { font-size: clamp(0.82rem, 2.5vw, 0.96rem); }
+    #solution-steps .fcolorbox { border-radius: 0.4rem; padding: 0.14rem 0.45rem !important; border-width: 1px !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-950">
+
+  <!-- Header -->
+  <header class="bg-white/85 backdrop-blur-xl border-b border-slate-200/80 sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <!-- Brand & Mastery Progress -->
+      <div class="flex items-center justify-between sm:justify-start gap-4 min-w-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-slate-900 to-slate-700 text-white flex items-center justify-center font-extrabold text-xs tracking-tight shadow-pill shrink-0 ring-1 ring-slate-900/10">
+            U4
+          </div>
+          <div class="flex flex-col min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="text-sm sm:text-base font-extrabold tracking-[-0.02em] text-slate-900 truncate">Unit 4 Problem Sets</h1>
+              <span class="hidden lg:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200/80">
+                Interactive Studio
+              </span>
+            </div>
+            <span class="text-[11px] font-medium text-slate-500 truncate">Worksheet + 2 Practice Variants per Task</span>
+          </div>
+        </div>
+
+        <!-- Live Mastery Meter -->
+        <div class="flex items-center gap-2.5 pl-3 sm:border-l border-slate-200/90 shrink-0" title="Problems solved in this browser">
+          <div class="flex flex-col items-end sm:items-start gap-1">
+            <div class="flex items-center gap-1.5 text-[11px] font-bold tabular-nums text-slate-700">
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span id="mastery-count-label">0 / 87 Solved</span>
+            </div>
+            <div class="w-24 h-1.5 rounded-full bg-slate-200/90 overflow-hidden">
+              <div id="mastery-bar-fill" class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-300 ease-out" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom Animated Section Picker -->
+      <div class="relative w-full sm:w-auto" id="section-picker-root">
+        <button
+          type="button"
+          id="section-picker-btn"
+          onclick="toggleSectionMenu()"
+          aria-haspopup="listbox"
+          aria-expanded="false"
+          class="interactive-surface w-full sm:w-[21rem] rounded-xl px-3.5 py-2 flex items-center justify-between gap-2 text-left"
+        >
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span id="header-sec-code" class="text-[11px] font-extrabold font-mono px-2 py-0.5 rounded-md bg-blue-600 text-white shrink-0">4.1</span>
+            <span id="header-sec-title" class="text-xs sm:text-sm font-semibold text-slate-900 truncate">Triangle Angle-Sum and Exterior Angles</span>
+          </div>
+          <svg id="section-picker-chevron" class="w-4 h-4 text-slate-500 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+          </svg>
+        </button>
+
+        <!-- Popover Menu -->
+        <div id="section-popover" role="listbox" class="popover-panel absolute right-0 mt-2 w-full sm:w-[24rem] bg-white rounded-2xl border border-slate-200/90 shadow-card-elevated p-1.5 z-50">
+          <div class="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+            <span>Select Unit 4 Section</span>
+            <span class="font-mono">4 Modules</span>
+          </div>
+          <div id="section-options-list" class="flex flex-col gap-1"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 flex flex-col gap-5">
+
+    <!-- Top Controls: Section Title + Tier Selector -->
+    <section class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
+      <div class="flex flex-col gap-1.5 max-w-2xl">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="section-badge" class="text-xs font-bold tracking-wide uppercase px-2.5 py-0.5 rounded-md bg-blue-100/90 text-blue-950 border border-blue-200/70">4.1</span>
+          <span id="standard-badge" class="text-xs font-mono font-medium text-slate-500">Standard G.CO.10</span>
+          <span class="hidden sm:inline text-slate-300">•</span>
+          <span class="hidden sm:inline-flex items-center gap-1 text-[11px] text-slate-500">
+            Use <kbd class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600 shadow-2xs">←</kbd>
+            <kbd class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600 shadow-2xs">→</kbd> to switch tasks,
+            <kbd class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600 shadow-2xs">S</kbd> for solution
+          </span>
+        </div>
+        <h2 id="section-title" class="text-xl sm:text-2xl font-extrabold tracking-[-0.03em] leading-tight text-slate-900">
+          4.1 - Triangle Angle-Sum and Exterior Angles
+        </h2>
+      </div>
+
+      <!-- Difficulty Tier Tabs -->
+      <div class="flex flex-col gap-1 self-start lg:self-end w-full sm:w-auto">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 px-0.5">Problem Set Tier</span>
+        <div class="relative inline-grid grid-cols-3 p-1 bg-slate-200/75 border border-slate-300/60 rounded-xl w-full sm:w-auto" role="tablist">
+          <div id="tier-slider" class=" absolute top-1 bottom-1 left-1 w-[calc(33.333%-2.67px)] bg-white rounded-lg shadow-pill border border-slate-200/80 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"></div>
+
+          <button role="tab" onclick="selectTier('mild')" id="btn-tier-mild" class="tactile-btn relative z-10 flex items-center justify-center gap-1.5 px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg text-slate-900">
+            <span class="w-2 h-2 rounded-full bg-teal-500 ring-2 ring-teal-500/20"></span>
+            <span>Mild</span>
+          </button>
+
+          <button role="tab" onclick="selectTier('medium')" id="btn-tier-medium" class="tactile-btn relative z-10 flex items-center justify-center gap-1.5 px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900">
+            <span class="w-2 h-2 rounded-full bg-amber-500 ring-2 ring-amber-500/20"></span>
+            <span>Medium</span>
+          </button>
+
+          <button role="tab" onclick="selectTier('spicy')" id="btn-tier-spicy" class="tactile-btn relative z-10 flex items-center justify-center gap-1.5 px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900">
+            <span class="w-2 h-2 rounded-full bg-rose-500 ring-2 ring-rose-500/20"></span>
+            <span>Spicy</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Problem Selector Strip with Sliding Indicator -->
+    <section aria-label="Problem Selector" class="bg-white/95 rounded-2xl border border-slate-200/90 shadow-card p-3.5 sm:p-4 flex flex-col gap-2.5">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Select Task from Worksheet</span>
+        <span id="problem-count-label" class="text-xs font-semibold tabular-nums text-slate-500">4 Tasks</span>
+      </div>
+      <div id="problem-selector-wrap" class="relative flex flex-wrap gap-2">
+        <div id="problem-pill-indicator" class="sliding-indicator rounded-xl bg-slate-900 shadow-pill opacity-0"></div>
+        <div id="problem-selector-strip" class="relative z-10 flex flex-wrap gap-2"></div>
+      </div>
+    </section>
+
+    <!-- Variant Switcher (Sliding Indicator) & Solution Toggle Bar -->
+    <section aria-label="Problem Version and Solution Controls" class="flex flex-wrap items-center justify-between gap-3 bg-white/95 px-3.5 py-2.5 rounded-2xl border border-slate-200/90 shadow-2xs">
+      <div class="relative inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80" id="variant-strip-wrap" role="group" aria-label="Practice Problems">
+        <div id="variant-pill-indicator" class="sliding-indicator rounded-lg bg-blue-600 shadow-glow-blue opacity-0"></div>
+        <button onclick="selectVariant(0)" id="btn-var-0" class="tactile-btn relative z-10 text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+          <span>Worksheet Problem</span>
+          <span id="var-check-0" class="hidden text-[10px]">✓</span>
+        </button>
+        <button onclick="selectVariant(1)" id="btn-var-1" class="tactile-btn relative z-10 text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+          <span>Practice 1</span>
+          <span id="var-check-1" class="hidden text-[10px]">✓</span>
+        </button>
+        <button onclick="selectVariant(2)" id="btn-var-2" class="tactile-btn relative z-10 text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+          <span>Practice 2</span>
+          <span id="var-check-2" class="hidden text-[10px]">✓</span>
+        </button>
+      </div>
+
+      <button type="button" onclick="toggleSolution()" id="solution-toggle-btn" aria-pressed="false" class="interactive-surface inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-800">
+        <span id="solution-toggle-dot" class="w-8 h-4.5 rounded-full bg-slate-200 p-0.5 transition-colors duration-200 flex items-center">
+          <span id="solution-toggle-knob" class="w-3.5 h-3.5 rounded-full bg-white shadow-xs transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"></span>
+        </span>
+        <span id="solution-toggle-label">Show Step-by-Step Solution</span>
+      </button>
+    </section>
+
+    <!-- Main Two-Column Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+
+      <!-- Left: Geometric Figure Stage -->
+      <section aria-label="Geometric Figure" class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-card overflow-hidden flex flex-col">
+        <div class="px-5 py-3 border-b border-slate-100 flex items-center justify-between gap-2 bg-white">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+            <span id="task-heading-label" class="text-xs font-bold uppercase tracking-wider text-slate-600">Task 1(a)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="stage-mode-pill" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+              Solution Values Shown
+            </span>
+            <span id="variant-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200/60">Original Worksheet</span>
+          </div>
+        </div>
+
+        <div id="svg-stage" class="w-full drafting-grid flex items-center justify-center p-4 sm:p-6 min-h-[320px] sm:min-h-[375px] relative overflow-hidden"></div>
+
+        <div id="diagram-caption" class="px-5 py-2.5 bg-slate-50/90 border-t border-slate-100 text-xs text-slate-500 min-h-[38px] flex items-center justify-between gap-2">
+          <span class="flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span>Hover dashed terms in the prompt or steps below to spotlight parts on the figure.</span>
+          </span>
+        </div>
+      </section>
+
+      <!-- Right: Problem Statement & Interactive Check -->
+      <section aria-label="Problem Prompt and Answer Check" class="lg:col-span-5 flex flex-col">
+        <div id="problem-card" class="bg-white rounded-2xl border border-slate-200/90 shadow-card-elevated border-t-4 border-t-teal-600 p-5 sm:p-6 flex flex-col gap-4 transition-colors duration-200 relative overflow-hidden">
+          <div id="problem-body-wrap" class="flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-2">
+              <span id="tier-tag" class="text-xs font-bold px-2.5 py-1 rounded-md bg-teal-100/80 text-teal-950 border border-teal-200/80">
+                Mild Tier
+              </span>
+              <span id="solved-status-pill" class="hidden items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 animate-check">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                <span>Solved</span>
+              </span>
+            </div>
+
+            <div id="problem-prompt" class="text-slate-800 text-[15px] readable-measure"></div>
+
+            <!-- Optional Student Work Box for Critique & Correct Problems -->
+            <div id="student-work-box" class="hidden bg-amber-50/80 border border-amber-200/90 rounded-xl p-4 flex flex-col gap-1.5 text-xs sm:text-sm text-slate-800"></div>
+
+            <!-- Answer Form Well -->
+            <div class="bg-slate-50/95 border border-slate-200/90 p-4 rounded-xl flex flex-col gap-3.5 relative">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Check Your Answer</span>
+                <span id="theorem-mini-hint" class="text-[11px] font-medium text-slate-400 truncate max-w-[13rem]"></span>
+              </div>
+
+              <div id="answer-inputs" class="flex flex-col gap-2.5"></div>
+
+              <div class="relative">
+                <canvas id="confetti-canvas" class="pointer-events-none absolute -inset-x-6 -top-20 h-32 w-[calc(100%+3rem)] z-20"></canvas>
+                <button id="check-answer-btn" onclick="checkUserAnswer()" class="tactile-btn relative z-10 w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm py-3 px-4 rounded-xl shadow-glow-blue flex items-center justify-center gap-2">
+                  <span>Check Answer</span>
+                  <kbd class="hidden sm:inline-block text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/20 text-white">Enter</kbd>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Feedback Banner -->
+          <div id="feedback-accordion" class="accordion-wrapper">
+            <div class="accordion-inner">
+              <div id="feedback-box" class="p-4 rounded-xl text-xs sm:text-sm leading-relaxed"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Step-by-Step Solution Section -->
+    <section id="solution-accordion" aria-label="Step-by-Step Solution" class="accordion-wrapper">
+      <div class="accordion-inner">
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-card overflow-hidden">
+          <div class="px-6 py-3.5 bg-slate-50/90 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-800">Step-by-Step Walkthrough</span>
+              <span id="solution-theorem-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-md bg-blue-100/80 text-blue-950 border border-blue-200/60">Concept</span>
+            </div>
+            <span class="text-xs text-slate-500">Hover or focus any step to trace its source on the diagram</span>
+          </div>
+          <div id="solution-steps" class="p-5 sm:p-6 flex flex-col gap-3.5"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // VECTOR GEOMETRY ENGINE (Exact atan2 SVG Angle Sectors)
+    // =========================================================================
+    function createAngleSector(V, P1, P2, r, opts = {}) {
+      const a1 = Math.atan2(P1.y - V.y, P1.x - V.x);
+      const a2 = Math.atan2(P2.y - V.y, P2.x - V.x);
+
+      const x1 = V.x + r * Math.cos(a1);
+      const y1 = V.y + r * Math.sin(a1);
+      const x2 = V.x + r * Math.cos(a2);
+      const y2 = V.y + r * Math.sin(a2);
+
+      let diff = a2 - a1;
+      while (diff <= -Math.PI) diff += 2 * Math.PI;
+      while (diff > Math.PI) diff -= 2 * Math.PI;
+
+      const sweepFlag = diff >= 0 ? 1 : 0;
+      const largeArcFlag = Math.abs(diff) > Math.PI ? 1 : 0;
+
+      const midAngle = a1 + diff / 2;
+      const bisector = {
+        x: V.x + (r * 0.62) * Math.cos(midAngle),
+        y: V.y + (r * 0.62) * Math.sin(midAngle)
+      };
+
+      const fill = opts.fill || 'rgba(37, 99, 235, 0.16)';
+      const stroke = opts.stroke || '#2563EB';
+      const strokeWidth = opts.strokeWidth || '1.8';
+      const dash = opts.dash ? `stroke-dasharray="${opts.dash}"` : '';
+      const cls = opts.className ? `class="${opts.className}"` : '';
+
+      const d = `M ${V.x.toFixed(2)},${V.y.toFixed(2)} L ${x1.toFixed(2)},${y1.toFixed(2)} A ${r},${r} 0 ${largeArcFlag},${sweepFlag} ${x2.toFixed(2)},${y2.toFixed(2)} Z`;
+
+      return {
+        svg: `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linejoin="round" ${dash} ${cls}/>`,
+        bisector,
+        midAngle
+      };
+    }
+
+    function gcd(a, b) {
+      a = Math.abs(a);
+      b = Math.abs(b);
+      while (b !== 0) {
+        const t = b;
+        b = a % b;
+        a = t;
+      }
+      return a || 1;
+    }
+
+    function fmtSign(n) {
+      return n >= 0 ? `+ ${n}` : `- ${Math.abs(n)}`;
+    }
+
+    // =========================================================================
+    // WORKSHEET BUILDERS (Original Worksheet + Practice Problem 1 + Practice 2)
+    // =========================================================================
+
+    // --- 4.1 Builders ---
+    function makeInteriorSumProb(angA, angB) {
+      const ansX = 180 - angA - angB;
+      return {
+        type: 'tri_sum',
+        theorem: 'Triangle Angle-Sum Theorem',
+        angA, angB, ansX,
+        prompt: `In $\\triangle ABC$, interior angles measure <span data-ref="angA">$m\\angle A = ${angA}^\\circ$</span> and <span data-ref="angB">$m\\angle B = ${angB}^\\circ$</span>. Find the missing interior angle <span data-ref="angC"><strong class="text-slate-900">$x$</strong></span>.`,
+        inputs: [{ id: 'x', label: '$x =$', suffix: '$^\\circ$' }],
+        check: (v) => v.x !== '' && Number(v.x) === ansX,
+        hint: `All three interior angles in a triangle sum to $180^\\circ$: $x = 180^\\circ - (${angA}^\\circ + ${angB}^\\circ)$.`,
+        steps: [
+          { title: 'Set up the Triangle Angle-Sum equation', refs: ['angA', 'angB', 'angC'], math: `$$${angA}^\\circ + ${angB}^\\circ + x = 180^\\circ$$`, desc: 'The sum of the measures of the three interior angles of any triangle is always $180^\\circ$.' },
+          { title: 'Combine the two known angles', refs: ['angA', 'angB'], math: `$$${angA + angB}^\\circ + x = 180^\\circ$$`, desc: `Add $${angA}^\\circ$ and $${angB}^\\circ$ together to get $${angA + angB}^\\circ$.` },
+          { title: 'Subtract from $180^\\circ$', refs: ['angC'], math: `$$\\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}^\\circ$}$$`, desc: `Subtract $${angA + angB}^\\circ$ from $180^\\circ$ to isolate $x$.` }
+        ]
+      };
+    }
+
+    function makeExteriorProb(angS, angT) {
+      const ansX = angS + angT;
+      return {
+        type: 'ext_basic',
+        theorem: 'Exterior Angle Theorem',
+        angS, angT, ansX,
+        prompt: `In $\\triangle STU$, <span data-ref="angS">$m\\angle S = ${angS}^\\circ$</span> and <span data-ref="angT">$m\\angle T = ${angT}^\\circ$</span>. Find the measure of the <span data-ref="extU">exterior angle <strong class="text-slate-900">$x$</strong></span> at vertex $U$.`,
+        inputs: [{ id: 'x', label: '$x =$', suffix: '$^\\circ$' }],
+        check: (v) => v.x !== '' && Number(v.x) === ansX,
+        hint: `An exterior angle equals the sum of its two non-adjacent (remote) interior angles: $x = ${angS}^\\circ + ${angT}^\\circ$.`,
+        steps: [
+          { title: 'Identify the two remote interior angles', refs: ['angS', 'angT'], math: `$$m\\angle S = ${angS}^\\circ, \\quad m\\angle T = ${angT}^\\circ$$`, desc: 'Both $\\angle S$ and $\\angle T$ are non-adjacent to the exterior angle at vertex $U$.' },
+          { title: 'Apply the Exterior Angle Theorem', refs: ['angS', 'angT', 'extU'], math: `$$x = ${angS}^\\circ + ${angT}^\\circ$$`, desc: 'The exterior angle of a triangle equals the sum of the two remote interior angles.' },
+          { title: 'Compute the sum', refs: ['extU'], math: `$$\\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}^\\circ$}$$`, desc: `Adding $${angS}^\\circ + ${angT}^\\circ$ gives $${ansX}^\\circ$.` }
+        ]
+      };
+    }
+
+    function makeIsoscelesBaseProb(vertexAng) {
+      const ansX = (180 - vertexAng) / 2;
+      return {
+        type: 'iso_base',
+        theorem: 'Base Angles Theorem & Angle-Sum',
+        vertexAng, ansX,
+        prompt: `In isosceles $\\triangle ABC$, <span data-ref="legs">$\\overline{AB} \\cong \\overline{AC}$</span> and the <span data-ref="angA">vertex angle measures $m\\angle A = ${vertexAng}^\\circ$</span>. Find the measure of each <span data-ref="baseAngs">base angle <strong class="text-slate-900">$x$</strong></span>.`,
+        inputs: [{ id: 'x', label: '$x =$', suffix: '$^\\circ$' }],
+        check: (v) => v.x !== '' && Number(v.x) === ansX,
+        hint: `Because $\\overline{AB} \\cong \\overline{AC}$, base angles $\\angle B$ and $\\angle C$ are equal ($x$). Solve $${vertexAng} + 2x = 180$.`,
+        steps: [
+          { title: 'Identify equal base angles', refs: ['legs', 'baseAngs'], math: `$$m\\angle B = m\\angle C = x$$`, desc: 'By the Base Angles Theorem, angles opposite congruent legs in an isosceles triangle are congruent.' },
+          { title: 'Use the Triangle Angle-Sum Theorem', refs: ['angA', 'baseAngs'], math: `$$${vertexAng}^\\circ + x + x = 180^\\circ \\implies ${vertexAng}^\\circ + 2x = 180^\\circ$$`, desc: 'Sum all three interior angles to $180^\\circ$.' },
+          { title: 'Solve for $x$', refs: ['baseAngs'], math: `$$\\begin{aligned} 2x &= ${180 - vertexAng}^\\circ \\\\[4pt] \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}^\\circ$} \\end{aligned}$$`, desc: `Subtract $${vertexAng}^\\circ$ from $180^\\circ$ and divide by $2$.` }
+        ]
+      };
+    }
+
+    function makeAlgebraicExteriorProb(c1, k1, c2, k2, ansX) {
+      const ang1 = c1 * ansX + k1;
+      const ang2 = c2 * ansX + k2;
+      const extVal = ang1 + ang2;
+      const s1 = fmtSign(k1), s2 = fmtSign(k2);
+      return {
+        type: 'ext_alg',
+        theorem: 'Exterior Angle Theorem (Algebraic)',
+        c1, k1, c2, k2, extVal, ansX, ansS: ang1,
+        prompt: `In $\\triangle RST$, <span data-ref="angS">$m\\angle S = (${c1}x ${s1})^\\circ$</span>, <span data-ref="angT">$m\\angle T = (${c2}x ${s2})^\\circ$</span>, and the <span data-ref="extR">exterior angle at $R$ measures $${extVal}^\\circ$</span>. Solve for <strong class="text-slate-900">$x$</strong> and find <strong class="text-slate-900">$m\\angle S$</strong>.`,
+        inputs: [
+          { id: 'x', label: '$x =$', suffix: '' },
+          { id: 'angS', label: '$m\\angle S =$', suffix: '$^\\circ$' }
+        ],
+        check: (v) => v.x !== '' && v.angS !== '' && Number(v.x) === ansX && Number(v.angS) === ang1,
+        hint: `Set $(${c1}x ${s1}) + (${c2}x ${s2}) = ${extVal}$, solve for $x$, then substitute $x$ into $${c1}x ${s1}$.`,
+        steps: [
+          { title: 'Equate remote interior angles to the exterior angle', refs: ['angS', 'angT', 'extR'], math: `$$(${c1}x ${s1}) + (${c2}x ${s2}) = ${extVal}$$`, desc: 'Apply the Exterior Angle Theorem at vertex $R$.' },
+          { title: 'Combine like terms and solve for $x$', refs: ['extR'], math: `$$\\begin{aligned} ${c1 + c2}x ${fmtSign(k1 + k2)} &= ${extVal} \\\\ ${c1 + c2}x &= ${extVal - (k1 + k2)} \\\\[4pt] \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$} \\end{aligned}$$`, desc: `Combine like terms and divide by $${c1 + c2}$.` },
+          { title: `Substitute $x = ${ansX}$ to find $m\\angle S$`, refs: ['angS'], math: `$$\\begin{aligned} m\\angle S &= ${c1}(${ansX}) ${s1} \\\\[4pt] \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} m\\angle S = ${ang1}^\\circ$} \\end{aligned}$$`, desc: `Plug $x = ${ansX}$ into the expression for $\\angle S$.` }
+        ]
+      };
+    }
+
+    function makeCritiqueExteriorProb(ang1, ang2, studentSum) {
+      const correctAns = 180 - (ang1 + ang2);
+      return {
+        type: 'critique_ext',
+        theorem: 'Critique & Correct: Linear Pair vs. Exterior Angle',
+        ang1, ang2, correctAns,
+        prompt: `A student tried to find the <span data-ref="adjInt">adjacent interior angle $y$</span> when the two remote interior angles measure <span data-ref="angS">$${ang1}^\\circ$</span> and <span data-ref="angT">$${ang2}^\\circ$</span>. Review the student's work below and enter the <strong class="text-slate-900">correct value of $y$</strong>.`,
+        studentWork: `<strong>Student Work:</strong><br/>"By the Exterior Angle Theorem, $y = ${ang1}^\\circ + ${ang2}^\\circ = ${studentSum}^\\circ$."`,
+        inputs: [{ id: 'y', label: 'Correct $y =$', suffix: '$^\\circ$' }],
+        check: (v) => v.y !== '' && Number(v.y) === correctAns,
+        hint: `The student calculated the <em>exterior</em> angle (${studentSum}°), not the <em>interior</em> angle $y$! Subtract ${studentSum}° from $180^\\circ$.`,
+        steps: [
+          { title: 'Diagnose the student error', refs: ['angS', 'angT', 'adjInt'], math: `$$\\text{Exterior Angle} = ${ang1}^\\circ + ${ang2}^\\circ = ${studentSum}^\\circ$$`, desc: `The student correctly found the exterior angle ($${studentSum}^\\circ$), but confused it with the interior angle $y$ inside the triangle.` },
+          { title: 'Subtract from $180^\\circ$ to find interior angle $y$', refs: ['adjInt'], math: `$$\\begin{aligned} y &= 180^\\circ - ${studentSum}^\\circ \\\\[4pt] \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} y = ${correctAns}^\\circ$} \\end{aligned}$$`, desc: 'Interior angles of a triangle sum to $180^\\circ$, so $y$ and the exterior angle form a linear pair.' }
+        ]
+      };
+    }
+
+    function makeSpicyVerticalExteriorProb(cA, kA, cX, kX, ansX) {
+      const angA = cA * ansX + kA;
+      const angX = cX * ansX + kX;
+      const extB = angA + angX;
+      const sA = fmtSign(kA), sX = fmtSign(kX);
+      return {
+        type: 'spicy_vert_ext',
+        theorem: 'Vertical Angles & Exterior Angle Theorem',
+        coefA: cA, constA: kA, coefX: cX, constX: kX, extB, ansX, ansA: angA,
+        prompt: `In $\\triangle ABX$, the <span data-ref="angX">angle vertical to $\\angle AXB$ measures $(${cX}x ${sX})^\\circ$</span>, <span data-ref="angA">$m\\angle A = (${cA}x ${sA})^\\circ$</span>, and the <span data-ref="extB">exterior angle at $B$ measures $${extB}^\\circ$</span>. Solve for <strong class="text-slate-900">$x$</strong> and <strong class="text-slate-900">$m\\angle A$</strong>.`,
+        inputs: [
+          { id: 'x', label: '$x =$', suffix: '' },
+          { id: 'angA', label: '$m\\angle A =$', suffix: '$^\\circ$' }
+        ],
+        check: (v) => v.x !== '' && v.angA !== '' && Number(v.x) === ansX && Number(v.angA) === angA,
+        hint: `Vertical angles are congruent, so $m\\angle AXB = (${cX}x ${sX})^\\circ$. Set $(${cA}x ${sA}) + (${cX}x ${sX}) = ${extB}$.`,
+        steps: [
+          { title: 'Transfer the vertical angle inside $\\triangle ABX$', refs: ['angX'], math: `$$m\\angle AXB = (${cX}x ${sX})^\\circ$$`, desc: 'Vertical angles formed by intersecting lines are congruent.' },
+          { title: 'Set up the Exterior Angle Theorem equation', refs: ['angA', 'angX', 'extB'], math: `$$(${cA}x ${sA}) + (${cX}x ${sX}) = ${extB}$$`, desc: `Sum the two remote interior angles to equal the $${extB}^\\circ$ exterior angle at $B$.` },
+          { title: 'Solve for $x$ and compute $m\\angle A$', refs: ['angA'], math: `$$\\begin{aligned} ${cA + cX}x ${fmtSign(kA + kX)} &= ${extB} \\implies \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$} \\\\[4pt] m\\angle A &= ${cA}(${ansX}) ${sA} = \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} ${angA}^\\circ$} \\end{aligned}$$`, desc: `Isolate $x = ${ansX}$ and substitute back into $\\angle A$.` }
+        ]
+      };
+    }
+
+    // --- 4.2 Builders ---
+    function makeCriterionProb(subtype, crit, theorem, prompt, hint, steps) {
+      return {
+        type: 'congruence_crit',
+        subtype,
+        theorem,
+        ansCrit: crit,
+        prompt,
+        inputs: [{ id: 'crit', type: 'select', label: 'Criterion', options: ['', 'SSS', 'SAS', 'ASA', 'AAS', 'NEI'] }],
+        check: (v) => v.crit === crit,
+        hint,
+        steps
+      };
+    }
+
+    function makeCpctcAlgProb(c1, k1, c2, k2, ansX) {
+      const ansAB = c1 * ansX + k1;
+      const s1 = fmtSign(k1), s2 = fmtSign(k2);
+      return {
+        type: 'cpctc_alg',
+        theorem: 'SAS Congruence & CPCTC',
+        coef1: c1, const1: k1, coef2: c2, const2: k2, ansX, ansAB,
+        prompt: `<span data-ref="bisect">Segments $\\overline{AC}$ and $\\overline{BD}$ bisect each other at $M$ ($\\overline{AM} \\cong \\overline{CM}$ and $\\overline{BM} \\cong \\overline{DM}$)</span>. Given <span data-ref="sideAB">$AB = ${c1}x ${s1}$</span> and <span data-ref="sideCD">$CD = ${c2}x ${s2}$</span>, identify the criterion proving $\\triangle ABM \\cong \\triangle CDM$, solve for <strong class="text-slate-900">$x$</strong>, and find <strong class="text-slate-900">$AB$</strong>.`,
+        inputs: [
+          { id: 'crit', type: 'select', label: 'Criterion', options: ['', 'SSS', 'SAS', 'ASA', 'AAS'] },
+          { id: 'x', label: '$x =$', suffix: '' },
+          { id: 'ab', label: '$AB =$', suffix: '' }
+        ],
+        check: (v) => v.crit === 'SAS' && v.x !== '' && v.ab !== '' && Number(v.x) === ansX && Number(v.ab) === ansAB,
+        hint: `Vertical angles at $M$ are included between the two pairs of congruent segments (SAS). By CPCTC, $${c1}x ${s1} = ${c2}x ${s2}$.`,
+        steps: [
+          { title: 'Prove $\\triangle ABM \\cong \\triangle CDM$ by SAS', refs: ['bisect'], math: `$$\\overline{AM} \\cong \\overline{CM}, \\; \\angle AMB \\cong \\angle CMD, \\; \\overline{BM} \\cong \\overline{DM} \\implies \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} \\mathbf{SAS}$}$$`, desc: 'Two pairs of congruent sides include the vertical angles at $M$.' },
+          { title: 'Set corresponding sides equal (CPCTC)', refs: ['sideAB', 'sideCD'], math: `$$${c1}x ${s1} = ${c2}x ${s2}$$`, desc: 'Corresponding Parts of Congruent Triangles are Congruent (CPCTC).' },
+          { title: 'Solve for $x$ and calculate $AB$', refs: ['sideAB'], math: `$$\\begin{aligned} ${c1 - c2}x &= ${k2 - k1} \\implies \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$} \\\\[4pt] AB &= ${c1}(${ansX}) ${s1} = \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} ${ansAB}$} \\end{aligned}$$`, desc: `Solve for $x = ${ansX}$ and substitute back into $AB$.` }
+        ]
+      };
+    }
+
+    function makeParallelQuadProofProb(angCAB, angB, cC, kC, ansX) {
+      const ansBCA = 180 - angB - angCAB;
+      const sC = fmtSign(kC);
+      return {
+        type: 'parallel_quad',
+        theorem: 'Alternate Interior Angles, SAS & CPCTC',
+        angCAB, angB, coefC: cC, constC: kC, ansX, ansBCA,
+        prompt: `In quadrilateral $ABCD$, <span data-ref="par">$\\overline{AB} \\parallel \\overline{DC}$</span> and <span data-ref="congSides">$\\overline{AB} \\cong \\overline{DC}$</span>. Given <span data-ref="angBAC">$m\\angle BAC = ${angCAB}^\\circ$</span>, <span data-ref="angB">$m\\angle B = ${angB}^\\circ$</span>, and <span data-ref="angACD">$m\\angle ACD = (${cC}x ${sC})^\\circ$</span>, solve for <strong class="text-slate-900">$x$</strong> and find <strong class="text-slate-900">$m\\angle BCA$</strong>.`,
+        inputs: [
+          { id: 'x', label: '$x =$', suffix: '' },
+          { id: 'bca', label: '$m\\angle BCA =$', suffix: '$^\\circ$' }
+        ],
+        check: (v) => v.x !== '' && v.bca !== '' && Number(v.x) === ansX && Number(v.bca) === ansBCA,
+        hint: `Alternate interior angles $\\angle ACD$ and $\\angle BAC$ are equal: $${cC}x ${sC} = ${angCAB}$. Then use Triangle Angle-Sum in $\\triangle ABC$.`,
+        steps: [
+          { title: 'Match alternate interior angles to solve for $x$', refs: ['par', 'angBAC', 'angACD'], math: `$$${cC}x ${sC} = ${angCAB} \\implies ${cC}x = ${angCAB - kC} \\implies \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$}$$`, desc: 'Parallel lines $\\overline{AB} \\parallel \\overline{DC}$ cut by transversal $\\overline{AC}$ form congruent alternate interior angles.' },
+          { title: 'Find $m\\angle BCA$ via Triangle Angle-Sum', refs: ['angB', 'angBAC'], math: `$$m\\angle BCA = 180^\\circ - ${angB}^\\circ - ${angCAB}^\\circ = \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} ${ansBCA}^\\circ$}$$`, desc: 'Subtract the two known angles in $\\triangle ABC$ from $180^\\circ$.' }
+        ]
+      };
+    }
+
+    // --- 4.3 Builders ---
+    function makeDilationOriginProb(pts, k, kLabel) {
+      const imgPts = pts.map(p => ({
+        name: `${p.name}'`,
+        x: Math.round(p.x * k * 100) / 100,
+        y: Math.round(p.y * k * 100) / 100
+      }));
+      const ansType = k > 1 ? 'Enlargement' : 'Reduction';
+      return {
+        type: 'dil_origin',
+        theorem: 'Coordinate Dilation Centered at Origin: $(kx, ky)$',
+        k, kLabel, pts, imgPts, ansType,
+        prompt: `Dilate $\\triangle ABC$ with <span data-ref="pts">vertices $A(${pts[0].x},${pts[0].y})$, $B(${pts[1].x},${pts[1].y})$, and $C(${pts[2].x},${pts[2].y})$</span> by <span data-ref="scaleK">scale factor <strong class="text-slate-900">$k = ${kLabel}$</strong></span> centered at $(0,0)$. Enter the image coordinates and classify the dilation.`,
+        inputs: [
+          { id: 'ax', label: "$A' x =$" }, { id: 'ay', label: "$A' y =$" },
+          { id: 'bx', label: "$B' x =$" }, { id: 'by', label: "$B' y =$" },
+          { id: 'cx', label: "$C' x =$" }, { id: 'cy', label: "$C' y =$" },
+          { id: 'cls', type: 'select', label: 'Classification', options: ['', 'Enlargement', 'Reduction'] }
+        ],
+        check: (v) =>
+          v.ax !== '' && v.ay !== '' && v.bx !== '' && v.by !== '' && v.cx !== '' && v.cy !== '' &&
+          Number(v.ax) === imgPts[0].x && Number(v.ay) === imgPts[0].y &&
+          Number(v.bx) === imgPts[1].x && Number(v.by) === imgPts[1].y &&
+          Number(v.cx) === imgPts[2].x && Number(v.cy) === imgPts[2].y &&
+          v.cls === ansType,
+        hint: `Multiply each coordinate by $k = ${kLabel}$. Since $${k > 1 ? 'k > 1' : '0 < k < 1'}$, it is an ${ansType}.`,
+        steps: [
+          { title: 'Apply coordinate dilation rule $(kx, ky)$', refs: ['pts'], math: `$$\\begin{aligned} A'(${imgPts[0].x}, ${imgPts[0].y}), \\quad B'(${imgPts[1].x}, ${imgPts[1].y}), \\quad C'(${imgPts[2].x}, ${imgPts[2].y}) \\end{aligned}$$`, desc: `Multiply both $x$ and $y$ of each preimage vertex by $k = ${kLabel}$.` },
+          { title: 'Classify the scale factor', refs: [], math: `$$\\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} \\mathbf{${ansType}}$}$$`, desc: k > 1 ? 'Since $k > 1$, the figure expands (Enlargement).' : 'Since $0 < k < 1$, the figure shrinks (Reduction).' }
+        ]
+      };
+    }
+
+    function makeSimProportionProb(pq, st, cPR, kPR, cSU, kSU, ansX) {
+      const ansPR = cPR * ansX + kPR;
+      const sPR = fmtSign(kPR), sSU = fmtSign(kSU);
+      const g = gcd(pq, st);
+      const r1 = pq / g, r2 = st / g;
+      return {
+        type: 'sim_prop',
+        theorem: 'Similar Triangles & Side Proportions',
+        pq, st, coefPR: cPR, constPR: kPR, coefSU: cSU, constSU: kSU, ansX, ansPR,
+        prompt: `Given <span data-ref="sim">$\\triangle PQR \\sim \\triangle STU$</span> with <span data-ref="pair1">$PQ = ${pq}$, $ST = ${st}$</span>, <span data-ref="pair2">$PR = ${cPR}x ${sPR}$, and $SU = ${cSU}x ${sSU}$</span>, solve for <strong class="text-slate-900">$x$</strong> and find <strong class="text-slate-900">$PR$</strong>.`,
+        inputs: [
+          { id: 'x', label: '$x =$' },
+          { id: 'pr', label: '$PR =$' }
+        ],
+        check: (v) => v.x !== '' && v.pr !== '' && Number(v.x) === ansX && Number(v.pr) === ansPR,
+        hint: `Set up $\\frac{PQ}{ST} = \\frac{PR}{SU}$, reduce $\\frac{${pq}}{${st}}$ to $\\frac{${r1}}{${r2}}$, and cross-multiply.`,
+        steps: [
+          { title: 'Write a proportion of corresponding sides', refs: ['sim', 'pair1', 'pair2'], math: `$$\\frac{${pq}}{${st}} = \\frac{${cPR}x ${sPR}}{${cSU}x ${sSU}} \\implies \\frac{${r1}}{${r2}} = \\frac{${cPR}x ${sPR}}{${cSU}x ${sSU}}$$`, desc: 'Corresponding sides of similar triangles are proportional.' },
+          { title: 'Cross-multiply and solve for $x$', refs: [], math: `$$${r1}(${cSU}x ${sSU}) = ${r2}(${cPR}x ${sPR}) \\implies \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$}$$`, desc: `Solve the linear equation to find $x = ${ansX}$.` },
+          { title: 'Compute $PR$', refs: ['pair2'], math: `$$PR = ${cPR}(${ansX}) ${sPR} = \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} ${ansPR}$}$$`, desc: `Substitute $x = ${ansX}$ into $PR$.` }
+        ]
+      };
+    }
+
+    function makeDilationCenterProb(pts, cx, cy, k) {
+      const imgPts = pts.map(p => ({
+        name: `${p.name}'`,
+        x: cx + k * (p.x - cx),
+        y: cy + k * (p.y - cy)
+      }));
+      const baseArea = 0.5 * Math.abs(
+        pts[0].x * (pts[1].y - pts[2].y) +
+        pts[1].x * (pts[2].y - pts[0].y) +
+        pts[2].x * (pts[0].y - pts[1].y)
+      );
+      const ansArea = baseArea * k * k;
+      return {
+        type: 'dil_center',
+        theorem: 'Dilation About Point $C(h,k)$ & Area Scaling ($k^2$)',
+        cx, cy, k, pts, imgPts, baseArea, ansArea,
+        prompt: `Dilate $\\triangle PQR$ with <span data-ref="pts">$P(${pts[0].x},${pts[0].y})$, $Q(${pts[1].x},${pts[1].y})$, and $R(${pts[2].x},${pts[2].y})$</span> from <span data-ref="centerC">center <strong class="text-slate-900">$C(${cx},${cy})$</strong></span> by scale factor <strong class="text-slate-900">$k = ${k}$</strong>. Given $\\text{Area}(\\triangle PQR) = ${baseArea}$, find the new vertices and <strong class="text-slate-900">$\\text{Area}(\\triangle P'Q'R')$</strong>.`,
+        inputs: [
+          { id: 'px', label: "$P' x =$" }, { id: 'py', label: "$P' y =$" },
+          { id: 'qx', label: "$Q' x =$" }, { id: 'qy', label: "$Q' y =$" },
+          { id: 'rx', label: "$R' x =$" }, { id: 'ry', label: "$R' y =$" },
+          { id: 'area', label: "$\\text{Area}(\\triangle P'Q'R') =$" }
+        ],
+        check: (v) =>
+          v.px !== '' && v.py !== '' && v.qx !== '' && v.qy !== '' && v.rx !== '' && v.ry !== '' && v.area !== '' &&
+          Number(v.px) === imgPts[0].x && Number(v.py) === imgPts[0].y &&
+          Number(v.qx) === imgPts[1].x && Number(v.qy) === imgPts[1].y &&
+          Number(v.rx) === imgPts[2].x && Number(v.ry) === imgPts[2].y &&
+          Math.abs(Number(v.area) - ansArea) < 0.01,
+        hint: `Use $(h + k(x - h),\\; k_y + k(y - k_y))$ from center $C(${cx},${cy})$. Area scales by $k^2 = ${k * k}$.`,
+        steps: [
+          { title: `Scale offsets from center $C(${cx},${cy})$ by $k = ${k}$`, refs: ['pts', 'centerC'], math: `$$P'(${imgPts[0].x},${imgPts[0].y}), \\quad Q'(${imgPts[1].x},${imgPts[1].y}), \\quad R'(${imgPts[2].x},${imgPts[2].y})$$`, desc: 'Subtract $C$, multiply by $k$, and add $C$ back.' },
+          { title: 'Multiply original area by $k^2$', refs: [], math: `$$\\text{Area}(\\triangle P'Q'R') = ${k}^2 \\times ${baseArea} = \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} ${ansArea}$}$$`, desc: `Area scales by the square of the scale factor ($k^2 = ${k * k}$).` }
+        ]
+      };
+    }
+
+    // --- 4.4 Builders ---
+    function makeMidsegmentProb(half, solveBase) {
+      const full = half * 2;
+      if (!solveBase) {
+        return {
+          type: 'midseg',
+          theorem: 'Triangle Midsegment Theorem',
+          midVal: 'x', baseVal: full, ansX: half,
+          prompt: `In $\\triangle PQR$, <span data-ref="midSeg">segment $\\overline{MN}$ joins the midpoints of $\\overline{PQ}$ and $\\overline{PR}$</span>. If <span data-ref="givenLen">$QR = ${full}$</span>, find the length of midsegment <strong class="text-slate-900">$x$</strong>.`,
+          inputs: [{ id: 'x', label: '$x =$' }],
+          check: (v) => v.x !== '' && Number(v.x) === half,
+          hint: `A midsegment is half the length of the parallel third side: $x = \\frac{1}{2}(${full})$.`,
+          steps: [
+            { title: 'Apply the Triangle Midsegment Theorem', refs: ['midSeg', 'givenLen'], math: `$$x = \\frac{1}{2} \\cdot QR = \\frac{1}{2}(${full}) = \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} ${half}$}$$`, desc: 'A midsegment is parallel to the third side and half as long.' }
+          ]
+        };
+      }
+      return {
+        type: 'midseg',
+        theorem: 'Triangle Midsegment Theorem',
+        midVal: half, baseVal: 'x', ansX: full,
+        prompt: `In $\\triangle PQR$, <span data-ref="midSeg">midsegment $\\overline{MN}$ is parallel to $\\overline{QR}$</span>. If <span data-ref="givenLen">$MN = ${half}$</span>, find the length of base <strong class="text-slate-900">$x$</strong>.`,
+        inputs: [{ id: 'x', label: '$x =$' }],
+        check: (v) => v.x !== '' && Number(v.x) === full,
+        hint: `The parallel third side is twice the midsegment: $x = 2(${half})$.`,
+        steps: [
+          { title: 'Apply the Triangle Midsegment Theorem', refs: ['midSeg', 'givenLen'], math: `$$x = 2 \\cdot MN = 2(${half}) = \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} ${full}$}$$`, desc: 'Double the midsegment length to find the parallel base.' }
+        ]
+      };
+    }
+
+    function makeSideSplitterProb(fj, fk, cJG, kJG, cKH, kKH, ansX) {
+      const sJG = fmtSign(kJG), sKH = fmtSign(kKH);
+      const jgExpr = cJG === 1 ? `x ${sJG}` : `${cJG}x ${sJG}`;
+      const khExpr = cKH === 1 ? `x ${sKH}` : `${cKH}x ${sKH}`;
+      const g = gcd(fj, fk);
+      const r1 = fj / g, r2 = fk / g;
+      return {
+        type: 'side_split',
+        theorem: 'Triangle Proportionality (Side-Splitter) Theorem',
+        fj, fk, coefJG: cJG, constJG: kJG, coefKH: cKH, constKH: kKH, ansX,
+        prompt: `In $\\triangle FGH$, <span data-ref="par">$\\overline{JK} \\parallel \\overline{GH}$</span> with <span data-ref="leftSide">$FJ = ${fj}$, $JG = ${jgExpr}$</span>, <span data-ref="rightSide">$FK = ${fk}$, and $KH = ${khExpr}$</span>. Solve for <strong class="text-slate-900">$x$</strong>.`,
+        inputs: [{ id: 'x', label: '$x =$' }],
+        check: (v) => v.x !== '' && Number(v.x) === ansX,
+        hint: `Set up $\\frac{FJ}{JG} = \\frac{FK}{KH} \\implies \\frac{${fj}}{${jgExpr}} = \\frac{${fk}}{${khExpr}}$, reduce $\\frac{${fj}}{${fk}}$ to $\\frac{${r1}}{${r2}}$, and cross-multiply.`,
+        steps: [
+          { title: 'Set up the side-splitter proportion', refs: ['par', 'leftSide', 'rightSide'], math: `$$\\frac{${fj}}{${jgExpr}} = \\frac{${fk}}{${khExpr}} \\implies \\frac{${r1}}{${r2}} = \\frac{${jgExpr}}{${khExpr}}$$`, desc: 'A line parallel to one side of a triangle divides the other two sides proportionally.' },
+          { title: 'Cross-multiply and solve for $x$', refs: [], math: `$$${r1}(${khExpr}) = ${r2}(${jgExpr}) \\implies \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$}$$`, desc: `Solve the resulting linear equation for $x$.` }
+        ]
+      };
+    }
+
+    function makeThreeParallelProb(ab, bc, de, ansX) {
+      const g = gcd(ab, bc);
+      const r1 = ab / g, r2 = bc / g;
+      return {
+        type: 'three_par',
+        theorem: 'Three Parallel Lines Corollary',
+        ab, bc, de, ansX,
+        prompt: `Three parallel lines <span data-ref="par">$\\overleftrightarrow{AD} \\parallel \\overleftrightarrow{BE} \\parallel \\overleftrightarrow{CF}$</span> cut two transversals. Given <span data-ref="trans1">$AB = ${ab}$, $BC = ${bc}$</span>, and <span data-ref="trans2">$DE = ${de}$, find $EF = x$</span>.`,
+        inputs: [{ id: 'x', label: '$x =$' }],
+        check: (v) => v.x !== '' && Number(v.x) === ansX,
+        hint: `Three parallel lines divide transversals proportionally: $\\frac{AB}{BC} = \\frac{DE}{EF} \\implies \\frac{${ab}}{${bc}} = \\frac{${de}}{x}$.`,
+        steps: [
+          { title: 'Set up the transversal proportion', refs: ['par', 'trans1', 'trans2'], math: `$$\\frac{${ab}}{${bc}} = \\frac{${de}}{x} \\implies \\frac{${r1}}{${r2}} = \\frac{${de}}{x}$$`, desc: 'Parallel lines cut any two transversals into proportional segments.' },
+          { title: 'Cross-multiply and solve for $x$', refs: ['trans2'], math: `$$${r1}x = ${r2 * de} \\implies \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$}$$`, desc: `Divide $${r2 * de}$ by $${r1}$ to find $x = ${ansX}$.` }
+        ]
+      };
+    }
+
+    // =========================================================================
+    // FULL CURRICULUM DATASET (Sections 4.1–4.4, Mild/Medium/Spicy, 3 Variants each)
+    // =========================================================================
+    const CURRICULUM = {
+      '4.1': {
+        code: '4.1',
+        shortTitle: 'Triangle Angle-Sum & Exterior Angles',
+        title: '4.1 - Triangle Angle-Sum and Exterior Angles',
+        standard: 'Standard G.CO.10',
+        tiers: {
+          mild: [
+            {
+              task: 'Task 1(a)',
+              variants: [
+                makeInteriorSumProb(65, 48),
+                makeInteriorSumProb(72, 53),
+                makeInteriorSumProb(41, 84)
+              ]
+            },
+            {
+              task: 'Task 1(b)',
+              variants: [
+                makeExteriorProb(68, 54),
+                makeExteriorProb(45, 62),
+                makeExteriorProb(73, 48)
+              ]
+            },
+            {
+              task: 'Task 2(a)',
+              variants: [
+                makeIsoscelesBaseProb(40),
+                makeIsoscelesBaseProb(52),
+                makeIsoscelesBaseProb(76)
+              ]
+            },
+            {
+              task: 'Task 2(b)',
+              variants: [
+                makeInteriorSumProb(90, 34),
+                makeInteriorSumProb(90, 58),
+                makeInteriorSumProb(90, 27)
+              ]
+            }
+          ],
+          medium: [
+            {
+              task: 'Task 1(a)',
+              variants: [
+                makeAlgebraicExteriorProb(3, 4, 8, 4, 12),
+                makeAlgebraicExteriorProb(4, 5, 6, 15, 10),
+                makeAlgebraicExteriorProb(2, 10, 7, 13, 9)
+              ]
+            },
+            {
+              task: 'Task 1(b)',
+              variants: [
+                makeAlgebraicExteriorProb(5, -3, 4, 11, 14),
+                makeAlgebraicExteriorProb(3, 8, 5, 12, 11),
+                makeAlgebraicExteriorProb(4, -2, 7, 10, 12)
+              ]
+            },
+            {
+              task: 'Task 2 (Critique)',
+              variants: [
+                makeCritiqueExteriorProb(55, 60, 115),
+                makeCritiqueExteriorProb(48, 67, 115),
+                makeCritiqueExteriorProb(70, 42, 112)
+              ]
+            }
+          ],
+          spicy: [
+            {
+              task: 'Task 1(a)',
+              variants: [
+                makeSpicyVerticalExteriorProb(3, -6, 8, 4, 12),
+                makeSpicyVerticalExteriorProb(4, -3, 7, 8, 11),
+                makeSpicyVerticalExteriorProb(2, 9, 6, 11, 13)
+              ]
+            },
+            {
+              task: 'Task 1(b)',
+              variants: [
+                makeSpicyVerticalExteriorProb(5, -10, 8, 6, 10),
+                makeSpicyVerticalExteriorProb(3, 5, 9, -7, 12),
+                makeSpicyVerticalExteriorProb(4, 2, 6, 14, 11)
+              ]
+            },
+            {
+              task: 'Task 2 (Critique)',
+              variants: [
+                makeCritiqueExteriorProb(64, 58, 122),
+                makeCritiqueExteriorProb(51, 74, 125),
+                makeCritiqueExteriorProb(68, 49, 117)
+              ]
+            }
+          ]
+        }
+      },
+
+      '4.2': {
+        code: '4.2',
+        shortTitle: 'Triangle Congruence & CPCTC',
+        title: '4.2 - Triangle Congruence & CPCTC',
+        standard: 'Standard G.CO.7 & G.CO.8',
+        tiers: {
+          mild: [
+            {
+              task: 'Task 1(a)',
+              variants: [
+                makeCriterionProb('bowtie_asa', 'ASA', 'ASA Congruence Criterion',
+                  `Segments $\\overline{AE}$ and $\\overline{BD}$ <span data-ref="vertC">intersect at $C$</span>. Given <span data-ref="given1">$\\angle A \\cong \\angle E$</span> and <span data-ref="given2">$\\overline{AC} \\cong \\overline{EC}$</span>, determine the criterion proving $\\triangle ABC \\cong \\triangle EDC$.`,
+                  'Vertical angles at $C$ give a second pair of angles with $\\overline{AC}$ included between them (ASA).',
+                  [
+                    { title: 'Identify vertical angles at $C$', refs: ['vertC'], math: `$$\\angle ACB \\cong \\angle ECD$$`, desc: 'Intersecting segments create congruent vertical angles at $C$.' },
+                    { title: 'Verify included side', refs: ['given1', 'given2', 'vertC'], math: `$$\\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} \\mathbf{ASA}$}$$`, desc: 'Side $\\overline{AC}$ lies directly between $\\angle A$ and $\\angle ACB$.' }
+                  ]),
+                makeCriterionProb('bowtie_sas', 'SAS', 'SAS Congruence Criterion',
+                  `Segments $\\overline{AE}$ and $\\overline{BD}$ <span data-ref="vertC">intersect at $C$</span>. Given <span data-ref="given1">$\\overline{AC} \\cong \\overline{EC}$</span> and <span data-ref="given2">$\\overline{BC} \\cong \\overline{DC}$</span>, determine the criterion proving $\\triangle ABC \\cong \\triangle EDC$.`,
+                  'Vertical angles at $C$ lie directly between the two pairs of congruent sides (SAS).',
+                  [
+                    { title: 'Identify included vertical angles', refs: ['vertC'], math: `$$\\angle ACB \\cong \\angle ECD$$`, desc: 'Vertical angles at $C$ sit between the congruent sides.' },
+                    { title: 'Apply SAS', refs: ['given1', 'given2', 'vertC'], math: `$$\\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} \\mathbf{SAS}$}$$`, desc: 'Two sides and the included angle prove congruence.' }
+                  ]),
+                makeCriterionProb('bowtie_aas', 'AAS', 'AAS Congruence Criterion',
+                  `Segments $\\overline{AE}$ and $\\overline{BD}$ <span data-ref="vertC">intersect at $C$</span>. Given <span data-ref="given1">$\\angle A \\cong \\angle E$</span> and <span data-ref="given2">$\\overline{BC} \\cong \\overline{DC}$</span>, determine the criterion proving $\\triangle ABC \\cong \\triangle EDC$.`,
+                  'Vertical angles at $C$ plus $\\angle A \\cong \\angle E$ and non-included side $\\overline{BC}$ give AAS.',
+                  [
+                    { title: 'Identify vertical angles at $C$', refs: ['vertC'], math: `$$\\angle ACB \\cong \\angle ECD$$`, desc: 'Vertical angles at $C$ are congruent.' },
+                    { title: 'Apply AAS', refs: ['given1', 'given2', 'vertC'], math: `$$\\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} \\mathbf{AAS}$}$$`, desc: 'Side $\\overline{BC}$ is non-included, giving AAS.' }
+                  ])
+              ]
+            },
+            {
+              task: 'Task 1(b)',
+              variants: [
+                makeCriterionProb('kite_sss', 'SSS', 'SSS Congruence Criterion',
+                  `In quadrilateral $ABCD$ with <span data-ref="sharedBD">diagonal $\\overline{BD}$</span>, given <span data-ref="given1">$\\overline{AB} \\cong \\overline{CB}$</span> and <span data-ref="given2">$\\overline{AD} \\cong \\overline{CD}$</span>, determine the criterion proving $\\triangle ABD \\cong \\triangle CBD$.`,
+                  'Shared diagonal $\\overline{BD} \\cong \\overline{BD}$ by the Reflexive Property gives three pairs of congruent sides (SSS).',
+                  [
+                    { title: 'Use the Reflexive Property', refs: ['sharedBD'], math: `$$\\overline{BD} \\cong \\overline{BD}$$`, desc: 'Both triangles share side $\\overline{BD}$.' },
+                    { title: 'Apply SSS', refs: ['given1', 'given2', 'sharedBD'], math: `$$\\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} \\mathbf{SSS}$}$$`, desc: 'All three pairs of corresponding sides are congruent.' }
+                  ]),
+                makeCriterionProb('kite_sas', 'SAS', 'SAS Congruence Criterion',
+                  `In quadrilateral $ABCD$ with <span data-ref="sharedAC">diagonal $\\overline{AC}$</span>, given <span data-ref="given1">$\\overline{AB} \\cong \\overline{AD}$</span> and <span data-ref="given2">$\\angle BAC \\cong \\angle DAC$</span>, determine the criterion proving $\\triangle ABC \\cong \\triangle ADC$.`,
+                  'Shared diagonal $\\overline{AC}$ places $\\angle BAC$ directly between two congruent sides (SAS).',
+                  [
+                    { title: 'Identify shared reflexive side', refs: ['sharedAC'], math: `$$\\overline{AC} \\cong \\overline{AC}$$`, desc: 'Diagonal $\\overline{AC}$ is shared.' },
+                    { title: 'Apply SAS', refs: ['given1', 'given2', 'sharedAC'], math: `$$\\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} \\mathbf{SAS}$}$$`, desc: 'Side-Angle-Side congruence.' }
+                  ]),
+                makeCriterionProb('kite_asa', 'ASA', 'ASA Congruence Criterion',
+                  `In quadrilateral $ABCD$ with <span data-ref="sharedAC">diagonal $\\overline{AC}$</span>, given <span data-ref="given1">$\\angle BAC \\cong \\angle DAC$</span> and <span data-ref="given2">$\\angle BCA \\cong \\angle DCA$</span>, determine the criterion proving $\\triangle ABC \\cong \\triangle ADC$.`,
+                  'Shared diagonal $\\overline{AC}$ lies between the two pairs of congruent angles (ASA).',
+                  [
+                    { title: 'Identify shared reflexive side', refs: ['sharedAC'], math: `$$\\overline{AC} \\cong \\overline{AC}$$`, desc: 'Diagonal $\\overline{AC}$ is included between the angles at $A$ and $C$.' },
+                    { title: 'Apply ASA', refs: ['given1', 'given2', 'sharedAC'], math: `$$\\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} \\mathbf{ASA}$}$$`, desc: 'Angle-Side-Angle congruence.' }
+                  ])
+              ]
+            },
+            {
+              task: 'Task 2 (NEI Check)',
+              variants: [
+                makeCriterionProb('kite_ssa_nei', 'NEI', 'SSA Case (Not Enough Information)',
+                  `In quadrilateral $ABCD$ with <span data-ref="sharedAC">diagonal $\\overline{AC}$</span>, given <span data-ref="given1">$\\overline{BC} \\cong \\overline{DC}$</span> and <span data-ref="given2">$\\angle BAC \\cong \\angle DAC$</span>, decide if $\\triangle ABC \\cong \\triangle ADC$ (choose <strong class="text-slate-900">NEI</strong> if invalid).`,
+                  'Two sides and a non-included angle form SSA, which is not a valid congruence theorem.',
+                  [
+                    { title: 'Check part arrangement', refs: ['given1', 'given2', 'sharedAC'], math: `$$\\text{Side} - \\text{Side} - \\text{Non-Included Angle} = \\mathbf{SSA}$$`, desc: 'SSA does not guarantee unique triangles.' },
+                    { title: 'Conclude NEI', refs: [], math: `$$\\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} \\mathbf{NEI}$}$$`, desc: 'Not Enough Information.' }
+                  ]),
+                makeCriterionProb('bowtie_aaa_nei', 'NEI', 'AAA Case (Not Enough Information)',
+                  `Segments $\\overline{AE}$ and $\\overline{BD}$ <span data-ref="vertC">intersect at $C$</span>. Given <span data-ref="given1">$\\angle A \\cong \\angle E$</span> and <span data-ref="given2">$\\angle B \\cong \\angle D$</span>, decide if $\\triangle ABC \\cong \\triangle EDC$ (choose <strong class="text-slate-900">NEI</strong> if invalid).`,
+                  'AAA only proves similarity, not congruence, because no side length is known.',
+                  [
+                    { title: 'Check for congruent sides', refs: ['given1', 'given2', 'vertC'], math: `$$\\mathbf{AAA} \\implies \\text{Similar, not necessarily congruent}$$`, desc: 'Without at least one pair of congruent sides, triangles can have different sizes.' },
+                    { title: 'Conclude NEI', refs: [], math: `$$\\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} \\mathbf{NEI}$}$$`, desc: 'Not Enough Information.' }
+                  ]),
+                makeCriterionProb('kite_aas', 'AAS', 'AAS Congruence Criterion',
+                  `In quadrilateral $ABCD$ with <span data-ref="sharedAC">diagonal $\\overline{AC}$</span>, given <span data-ref="given1">$\\angle B \\cong \\angle D$</span> and <span data-ref="given2">$\\angle BAC \\cong \\angle DAC$</span>, determine the criterion proving $\\triangle ABC \\cong \\triangle ADC$.`,
+                  'Shared side $\\overline{AC}$ is non-included, establishing AAS.',
+                  [
+                    { title: 'Identify shared reflexive side', refs: ['sharedAC'], math: `$$\\overline{AC} \\cong \\overline{AC}$$`, desc: 'Shared diagonal $\\overline{AC}$ is opposite $\\angle B$ and $\\angle D$.' },
+                    { title: 'Apply AAS', refs: ['given1', 'given2', 'sharedAC'], math: `$$\\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} \\mathbf{AAS}$}$$`, desc: 'Angle-Angle-Side congruence.' }
+                  ])
+              ]
+            }
+          ],
+          medium: [
+            {
+              task: 'Task 1(a)',
+              variants: [
+                makeCpctcAlgProb(4, -7, 2, 9, 8),
+                makeCpctcAlgProb(5, -3, 3, 11, 7),
+                makeCpctcAlgProb(6, -11, 2, 13, 6)
+              ]
+            },
+            {
+              task: 'Task 1(b)',
+              variants: [
+                makeCpctcAlgProb(3, 5, 2, 14, 9),
+                makeCpctcAlgProb(7, -8, 4, 13, 7),
+                makeCpctcAlgProb(4, 3, 3, 14, 11)
+              ]
+            }
+          ],
+          spicy: [
+            {
+              task: 'Task 1(a)',
+              variants: [
+                makeParallelQuadProofProb(34, 102, 2, 6, 14),
+                makeParallelQuadProofProb(28, 108, 3, 4, 8),
+                makeParallelQuadProofProb(38, 96, 4, 2, 9)
+              ]
+            },
+            {
+              task: 'Task 1(b)',
+              variants: [
+                makeParallelQuadProofProb(42, 94, 3, 6, 12),
+                makeParallelQuadProofProb(31, 105, 2, 9, 11),
+                makeParallelQuadProofProb(36, 98, 4, -4, 10)
+              ]
+            }
+          ]
+        }
+      },
+
+      '4.3': {
+        code: '4.3',
+        shortTitle: 'Coordinate Dilations & Similarity',
+        title: '4.3 - Coordinate Dilations & Triangle Similarity',
+        standard: 'Standard G.SRT.1 & G.SRT.2',
+        tiers: {
+          mild: [
+            {
+              task: 'Task 1(a) - Reduction',
+              variants: [
+                makeDilationOriginProb([{ name: 'A', x: -4, y: 2 }, { name: 'B', x: 2, y: 6 }, { name: 'C', x: 4, y: -2 }], 0.5, '\\frac{1}{2}'),
+                makeDilationOriginProb([{ name: 'A', x: -6, y: 4 }, { name: 'B', x: 4, y: 6 }, { name: 'C', x: 2, y: -4 }], 0.5, '\\frac{1}{2}'),
+                makeDilationOriginProb([{ name: 'A', x: -6, y: 3 }, { name: 'B', x: 3, y: 6 }, { name: 'C', x: 6, y: -3 }], 1 / 3, '\\frac{1}{3}')
+              ]
+            },
+            {
+              task: 'Task 1(b) - Enlargement',
+              variants: [
+                makeDilationOriginProb([{ name: 'A', x: -2, y: 1 }, { name: 'B', x: 1, y: 3 }, { name: 'C', x: 3, y: -2 }], 2, '2'),
+                makeDilationOriginProb([{ name: 'A', x: -3, y: 2 }, { name: 'B', x: 2, y: 3 }, { name: 'C', x: 2, y: -1 }], 2, '2'),
+                makeDilationOriginProb([{ name: 'A', x: -2, y: 1 }, { name: 'B', x: 1, y: 2 }, { name: 'C', x: 2, y: -1 }], 3, '3')
+              ]
+            }
+          ],
+          medium: [
+            {
+              task: 'Task 1(a)',
+              variants: [
+                makeSimProportionProb(9, 15, 2, -3, 3, 1, 18),
+                makeSimProportionProb(6, 10, 2, 1, 4, -5, 11),
+                makeSimProportionProb(8, 12, 3, -4, 4, 2, 14)
+              ]
+            },
+            {
+              task: 'Task 1(b)',
+              variants: [
+                makeSimProportionProb(10, 15, 2, 2, 3, 3, 12),
+                makeSimProportionProb(12, 16, 3, -3, 4, -4, 15),
+                makeSimProportionProb(6, 9, 2, 4, 3, 6, 10)
+              ]
+            }
+          ],
+          spicy: [
+            {
+              task: 'Task 1(a)',
+              variants: [
+                makeDilationCenterProb([{ name: 'P', x: 3, y: 5 }, { name: 'Q', x: 6, y: 4 }, { name: 'R', x: 4, y: 2 }], 2, 1, 2),
+                makeDilationCenterProb([{ name: 'P', x: 2, y: 5 }, { name: 'Q', x: 5, y: 4 }, { name: 'R', x: 3, y: 2 }], 1, 1, 2),
+                makeDilationCenterProb([{ name: 'P', x: 4, y: 5 }, { name: 'Q', x: 7, y: 4 }, { name: 'R', x: 5, y: 2 }], 3, 1, 2)
+              ]
+            },
+            {
+              task: 'Task 1(b)',
+              variants: [
+                makeDilationCenterProb([{ name: 'P', x: 2, y: 6 }, { name: 'Q', x: 5, y: 5 }, { name: 'R', x: 4, y: 3 }], 1, 2, 2),
+                makeDilationCenterProb([{ name: 'P', x: 2, y: 4 }, { name: 'Q', x: 4, y: 3 }, { name: 'R', x: 3, y: 2 }], 1, 1, 3),
+                makeDilationCenterProb([{ name: 'P', x: 3, y: 4 }, { name: 'Q', x: 6, y: 3 }, { name: 'R', x: 5, y: 1 }], 2, 0, 2)
+              ]
+            }
+          ]
+        }
+      },
+
+      '4.4': {
+        code: '4.4',
+        shortTitle: 'Proportional Parts & Midsegments',
+        title: '4.4 - Proportional Parts & Midsegments',
+        standard: 'Standard G.SRT.4 & G.SRT.5',
+        tiers: {
+          mild: [
+            {
+              task: 'Task 1(a) - Find Midsegment',
+              variants: [
+                makeMidsegmentProb(13, false),
+                makeMidsegmentProb(19, false),
+                makeMidsegmentProb(24, false)
+              ]
+            },
+            {
+              task: 'Task 1(b) - Find Base',
+              variants: [
+                makeMidsegmentProb(16, true),
+                makeMidsegmentProb(11, true),
+                makeMidsegmentProb(18, true)
+              ]
+            }
+          ],
+          medium: [
+            {
+              task: 'Task 1(a)',
+              variants: [
+                makeSideSplitterProb(8, 12, 1, 3, 2, -1, 11),
+                makeSideSplitterProb(6, 9, 1, 2, 2, -2, 10),
+                makeSideSplitterProb(10, 15, 1, 1, 2, -4, 11)
+              ]
+            },
+            {
+              task: 'Task 1(b)',
+              variants: [
+                makeSideSplitterProb(9, 12, 1, 4, 2, -4, 16),
+                makeSideSplitterProb(12, 18, 1, 5, 2, 1, 13),
+                makeSideSplitterProb(9, 15, 1, 3, 2, 1, 12)
+              ]
+            }
+          ],
+          spicy: [
+            {
+              task: 'Task 1(a)',
+              variants: [
+                makeThreeParallelProb(12, 18, 14, 21),
+                makeThreeParallelProb(15, 20, 18, 24),
+                makeThreeParallelProb(10, 25, 14, 35)
+              ]
+            },
+            {
+              task: 'Task 1(b)',
+              variants: [
+                makeThreeParallelProb(16, 20, 24, 30),
+                makeThreeParallelProb(9, 15, 12, 20),
+                makeThreeParallelProb(14, 21, 16, 24)
+              ]
+            }
+          ]
+        }
+      }
+    };
+
+    // =========================================================================
+    // APPLICATION STATE & PERSISTENT MASTERY
+    // =========================================================================
+    const TIER_META = {
+      mild:   { label: 'Mild Tier',   index: 0, topBorder: 'border-t-teal-600',  badgeBg: 'bg-teal-100/85 text-teal-950 border-teal-200/80' },
+      medium: { label: 'Medium Tier', index: 1, topBorder: 'border-t-amber-500', badgeBg: 'bg-amber-100/85 text-amber-950 border-amber-200/80' },
+      spicy:  { label: 'Spicy Tier',  index: 2, topBorder: 'border-t-rose-600',  badgeBg: 'bg-rose-100/85 text-rose-950 border-rose-200/80' }
+    };
+
+    const STORAGE_KEY = 'u4_geometry_solved_v1';
+
+    let state = {
+      section: '4.1',
+      tier: 'mild',
+      problemIdx: 0,
+      variantIdx: 0,
+      showSolution: false,
+      sectionMenuOpen: false,
+      currentProblem: null,
+      plottedPoints: [],
+      solvedSet: new Set()
+    };
+
+    function loadSolvedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) state.solvedSet = new Set(arr);
+        }
+      } catch (_) {}
+    }
+
+    function saveSolvedState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.solvedSet]));
+      } catch (_) {}
+    }
+
+    function problemKey(sec, tier, pIdx, vIdx) {
+      return `${sec}:${tier}:${pIdx}:${vIdx}`;
+    }
+
+    function countCurriculumTotals(secFilter = null) {
+      let total = 0;
+      let solved = 0;
+      Object.values(CURRICULUM).forEach(sec => {
+        if (secFilter && sec.code !== secFilter) return;
+        ['mild', 'medium', 'spicy'].forEach(t => {
+          sec.tiers[t].forEach((taskObj, pIdx) => {
+            taskObj.variants.forEach((_, vIdx) => {
+              total++;
+              if (state.solvedSet.has(problemKey(sec.code, t, pIdx, vIdx))) solved++;
+            });
+          });
+        });
+      });
+      return { total, solved };
+    }
+
+    function updateMasteryUI() {
+      const { total, solved } = countCurriculumTotals();
+      const label = document.getElementById('mastery-count-label');
+      const fill = document.getElementById('mastery-bar-fill');
+      if (label) label.textContent = `${solved} / ${total} Solved`;
+      if (fill) fill.style.width = `${total ? Math.round((solved / total) * 100) : 0}%`;
+
+      const curSolved = state.solvedSet.has(problemKey(state.section, state.tier, state.problemIdx, state.variantIdx));
+      const pill = document.getElementById('solved-status-pill');
+      if (pill) {
+        pill.classList.toggle('hidden', !curSolved);
+        pill.classList.toggle('inline-flex', curSolved);
+      }
+
+      [0, 1, 2].forEach(vIdx => {
+        const chk = document.getElementById(`var-check-${vIdx}`);
+        if (chk) {
+          const isVarSolved = state.solvedSet.has(problemKey(state.section, state.tier, state.problemIdx, vIdx));
+          chk.classList.toggle('hidden', !isVarSolved);
+        }
+      });
+    }
+
+    // =========================================================================
+    // MICRO-CONFETTI PARTICLE ENGINE (Zero-dependency Canvas Burst)
+    // =========================================================================
+    function fireSuccessConfetti() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const canvas = document.getElementById('confetti-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+
+      const colors = ['#2563EB', '#10B981', '#0D9488', '#F59E0B', '#6366F1'];
+      const particles = Array.from({ length: 28 }, () => {
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.5;
+        const speed = 3.2 + Math.random() * 4.2;
+        return {
+          x: rect.width / 2 + (Math.random() - 0.5) * 60,
+          y: rect.height - 22,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.2,
+          size: 4 + Math.random() * 3.5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI,
+          vRot: (Math.random() - 0.5) * 0.25,
+          alpha: 1
+        };
+      });
+
+      let frame = 0;
+      function tick() {
+        frame++;
+        ctx.clearRect(0, 0, rect.width, rect.height);
+        let alive = false;
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.22;
+          p.rot += p.vRot;
+          p.alpha = Math.max(0, 1 - frame / 38);
+          if (p.alpha > 0) {
+            alive = true;
+            ctx.save();
+            ctx.globalAlpha = p.alpha;
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+            ctx.restore();
+          }
+        });
+        if (alive && frame < 42) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, rect.width, rect.height);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // =========================================================================
+    // SLIDING PILL INDICATOR ENGINE
+    // =========================================================================
+    function syncFloatingIndicator(containerEl, targetEl, indicatorEl) {
+      if (!containerEl || !targetEl || !indicatorEl) return;
+      const cRect = containerEl.getBoundingClientRect();
+      const tRect = targetEl.getBoundingClientRect();
+      if (tRect.width === 0) return;
+      const x = tRect.left - cRect.left;
+      const y = tRect.top - cRect.top;
+      indicatorEl.style.width = `${tRect.width}px`;
+      indicatorEl.style.height = `${tRect.height}px`;
+      indicatorEl.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      indicatorEl.style.opacity = '1';
+    }
+
+    function syncAllIndicators() {
+      const pWrap = document.getElementById('problem-selector-wrap');
+      const pActive = document.querySelector('#problem-selector-strip [data-active="true"]');
+      const pInd = document.getElementById('problem-pill-indicator');
+      syncFloatingIndicator(pWrap, pActive, pInd);
+
+      const vWrap = document.getElementById('variant-strip-wrap');
+      const vActive = document.getElementById(`btn-var-${state.variantIdx}`);
+      const vInd = document.getElementById('variant-pill-indicator');
+      syncFloatingIndicator(vWrap, vActive, vInd);
+    }
+
+    window.addEventListener('resize', () => {
+      requestAnimationFrame(syncAllIndicators);
+    });
+
+    // =========================================================================
+    // VECTOR SVG RENDERER + CHOREOGRAPHY
+    // =========================================================================
+    function choreographSvgStage() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const stage = document.getElementById('svg-stage');
+      const svg = stage?.querySelector('svg');
+      if (!svg) return;
+
+      // Primary geometric outlines draw themselves in cleanly
+      const shapes = svg.querySelectorAll(':scope > polygon, :scope > line, g[data-ref="par"] > line, g[data-ref="midSeg"] > line, g[data-ref="sharedAC"] > line, g[data-ref="sharedBD"] > line');
+      shapes.forEach(el => {
+        if (!el.getAttribute('stroke-dasharray')) {
+          el.setAttribute('pathLength', '1');
+          el.classList.add('svg-draw-line');
+        }
+      });
+
+      // Stagger sectors, badges, and vertex labels
+      const items = svg.querySelectorAll(':scope > g, :scope > text');
+      items.forEach((el, idx) => {
+        el.classList.add('svg-stagger-item');
+        el.style.animationDelay = `${Math.min(idx * 28, 220)}ms`;
+      });
+    }
+
+    function renderDiagram(prob, opts = { animate: true }) {
+      const stage = document.getElementById('svg-stage');
+      const showSol = state.showSolution;
+      const modePill = document.getElementById('stage-mode-pill');
+      if (modePill) modePill.classList.toggle('hidden', !showSol);
+
+      if (prob.type === 'tri_sum') {
+        const A = { x: 75, y: 195 }, B = { x: 345, y: 195 }, C = { x: 225, y: 55 };
+        const arcA = createAngleSector(A, B, C, 38, { fill: 'rgba(37, 99, 235, 0.16)', stroke: '#2563EB' });
+        const arcB = createAngleSector(B, C, A, 38, { fill: 'rgba(13, 148, 136, 0.16)', stroke: '#0D9488' });
+        const arcC = createAngleSector(C, A, B, 36, { fill: 'rgba(225, 29, 72, 0.16)', stroke: '#E11D48', className: showSol ? 'animate-glow' : '' });
+
+        stage.innerHTML = `
+          <svg viewBox="0 0 420 245" class="w-full max-w-lg h-auto select-none">
+            <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="rgba(37, 99, 235, 0.05)" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round"/>
+            <g data-ref="angA">
+              ${arcA.svg}
+              <rect x="115" y="156" width="42" height="20" rx="5" fill="white" stroke="#DBEAFE" stroke-width="1.2"/>
+              <text x="136" y="170" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1D4ED8">${prob.angA}°</text>
+            </g>
+            <g data-ref="angB">
+              ${arcB.svg}
+              <rect x="266" y="156" width="42" height="20" rx="5" fill="white" stroke="#CCFBF1" stroke-width="1.2"/>
+              <text x="287" y="170" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F766E">${prob.angB}°</text>
+            </g>
+            <g data-ref="angC">
+              ${arcC.svg}
+              <rect x="198" y="96" width="52" height="22" rx="6" fill="white" stroke="#FECDD3" stroke-width="1.2"/>
+              <text x="224" y="111" text-anchor="middle" font-size="13" font-weight="800" fill="#BE123C">${showSol ? prob.ansX + '°' : 'x°'}</text>
+            </g>
+            <text x="58" y="205" font-size="14" font-weight="700" fill="#0F172A">A</text>
+            <text x="352" y="205" font-size="14" font-weight="700" fill="#0F172A">B</text>
+            <text x="220" y="42" font-size="14" font-weight="700" fill="#0F172A">C</text>
+          </svg>
+        `;
+        if (opts.animate) choreographSvgStage();
+        return;
+      }
+
+      if (prob.type === 'ext_basic' || prob.type === 'critique_ext') {
+        const S = { x: 75, y: 65 }, T = { x: 135, y: 205 }, U = { x: 275, y: 65 }, ExtU = { x: 385, y: 65 };
+        const ang1 = prob.angS ?? prob.ang1;
+        const ang2 = prob.angT ?? prob.ang2;
+        const arcS = createAngleSector(S, U, T, 38, { fill: 'rgba(37, 99, 235, 0.16)', stroke: '#2563EB' });
+        const arcT = createAngleSector(T, S, U, 36, { fill: 'rgba(13, 148, 136, 0.16)', stroke: '#0D9488' });
+        const arcExt = createAngleSector(U, T, ExtU, 38, { fill: 'rgba(225, 29, 72, 0.16)', stroke: '#E11D48', className: showSol ? 'animate-glow' : '' });
+        const arcAdj = createAngleSector(U, S, T, 34, { fill: 'rgba(217, 119, 6, 0.18)', stroke: '#D97706', className: showSol ? 'animate-glow' : '' });
+
+        stage.innerHTML = `
+          <svg viewBox="0 0 420 245" class="w-full max-w-lg h-auto select-none">
+            <polygon points="${S.x},${S.y} ${T.x},${T.y} ${U.x},${U.y}" fill="rgba(37, 99, 235, 0.06)" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round"/>
+            <line x1="${U.x}" y1="${U.y}" x2="${ExtU.x}" y2="${ExtU.y}" stroke="#64748B" stroke-width="2" stroke-dasharray="5,5"/>
+            <g data-ref="angS">
+              ${arcS.svg}
+              <rect x="104" y="72" width="40" height="20" rx="5" fill="white" stroke="#DBEAFE" stroke-width="1.2"/>
+              <text x="124" y="86" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1D4ED8">${ang1}°</text>
+            </g>
+            <g data-ref="angT">
+              ${arcT.svg}
+              <rect x="128" y="148" width="40" height="20" rx="5" fill="white" stroke="#CCFBF1" stroke-width="1.2"/>
+              <text x="148" y="162" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F766E">${ang2}°</text>
+            </g>
+            ${prob.type === 'ext_basic' ? `
+              <g data-ref="extU">
+                ${arcExt.svg}
+                <rect x="304" y="84" width="52" height="22" rx="6" fill="white" stroke="#FECDD3" stroke-width="1.2"/>
+                <text x="330" y="99" text-anchor="middle" font-size="13" font-weight="800" fill="#BE123C">${showSol ? prob.ansX + '°' : 'x°'}</text>
+              </g>
+            ` : `
+              <g data-ref="adjInt">
+                ${arcAdj.svg}
+                <rect x="210" y="84" width="52" height="22" rx="6" fill="white" stroke="#FDE68A" stroke-width="1.2"/>
+                <text x="236" y="99" text-anchor="middle" font-size="13" font-weight="800" fill="#B45309">${showSol ? prob.correctAns + '°' : 'y°'}</text>
+              </g>
+            `}
+            <text x="58" y="68" font-size="14" font-weight="700" fill="#0F172A">S</text>
+            <text x="128" y="226" font-size="14" font-weight="700" fill="#0F172A">T</text>
+            <text x="271" y="52" font-size="14" font-weight="700" fill="#0F172A">U</text>
+          </svg>
+        `;
+        if (opts.animate) choreographSvgStage();
+        return;
+      }
+
+      if (prob.type === 'iso_base') {
+        const A = { x: 210, y: 45 }, B = { x: 95, y: 200 }, C = { x: 325, y: 200 };
+        const arcA = createAngleSector(A, B, C, 38, { fill: 'rgba(37, 99, 235, 0.16)', stroke: '#2563EB' });
+        const arcB = createAngleSector(B, C, A, 36, { fill: 'rgba(13, 148, 136, 0.16)', stroke: '#0D9488' });
+        const arcC = createAngleSector(C, A, B, 36, { fill: 'rgba(13, 148, 136, 0.16)', stroke: '#0D9488' });
+
+        stage.innerHTML = `
+          <svg viewBox="0 0 420 245" class="w-full max-w-lg h-auto select-none">
+            <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="rgba(13, 148, 136, 0.06)" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round"/>
+            <g data-ref="legs">
+              <line x1="145" y1="118" x2="160" y2="128" stroke="#2563EB" stroke-width="2.5"/>
+              <line x1="275" y1="118" x2="260" y2="128" stroke="#2563EB" stroke-width="2.5"/>
+            </g>
+            <g data-ref="angA">
+              ${arcA.svg}
+              <rect x="188" y="88" width="44" height="20" rx="5" fill="white" stroke="#DBEAFE" stroke-width="1.2"/>
+              <text x="210" y="102" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1D4ED8">${prob.vertexAng}°</text>
+            </g>
+            <g data-ref="baseAngs">
+              ${arcB.svg}
+              ${arcC.svg}
+              <rect x="132" y="164" width="44" height="20" rx="5" fill="white" stroke="#CCFBF1" stroke-width="1.2"/>
+              <text x="154" y="178" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F766E">${showSol ? prob.ansX + '°' : 'x°'}</text>
+              <rect x="244" y="164" width="44" height="20" rx="5" fill="white" stroke="#CCFBF1" stroke-width="1.2"/>
+              <text x="266" y="178" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F766E">${showSol ? prob.ansX + '°' : 'x°'}</text>
+            </g>
+            <text x="205" y="34" font-size="14" font-weight="700" fill="#0F172A">A</text>
+            <text x="76" y="208" font-size="14" font-weight="700" fill="#0F172A">B</text>
+            <text x="332" y="208" font-size="14" font-weight="700" fill="#0F172A">C</text>
+          </svg>
+        `;
+        if (opts.animate) choreographSvgStage();
+        return;
+      }
+
+      if (prob.type === 'ext_alg') {
+        const signS = fmtSign(prob.k1), signT = fmtSign(prob.k2);
+        const R = { x: 120, y: 195 }, T = { x: 330, y: 195 }, S = { x: 360, y: 55 }, ExtR = { x: 25, y: 195 };
+        const arcS = createAngleSector(S, R, T, 36, { fill: 'rgba(217, 119, 6, 0.18)', stroke: '#D97706' });
+        const arcT = createAngleSector(T, R, S, 36, { fill: 'rgba(37, 99, 235, 0.16)', stroke: '#2563EB' });
+        const arcExtR = createAngleSector(R, ExtR, S, 38, { fill: 'rgba(225, 29, 72, 0.16)', stroke: '#E11D48', className: showSol ? 'animate-glow' : '' });
+
+        stage.innerHTML = `
+          <svg viewBox="0 0 430 245" class="w-full max-w-lg h-auto select-none">
+            <polygon points="${R.x},${R.y} ${T.x},${T.y} ${S.x},${S.y}" fill="rgba(217, 119, 6, 0.06)" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round"/>
+            <line x1="${R.x}" y1="${R.y}" x2="${ExtR.x}" y2="${ExtR.y}" stroke="#64748B" stroke-width="2" stroke-dasharray="5,5"/>
+            <g data-ref="angS">
+              ${arcS.svg}
+              <rect x="212" y="30" width="84" height="22" rx="6" fill="white" stroke="#FDE68A" stroke-width="1.2"/>
+              <text x="254" y="45" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309">${showSol ? prob.ansS + '°' : `(${prob.c1}x ${signS})°`}</text>
+            </g>
+            <g data-ref="angT">
+              ${arcT.svg}
+              <rect x="172" y="132" width="84" height="22" rx="6" fill="white" stroke="#DBEAFE" stroke-width="1.2"/>
+              <text x="214" y="147" text-anchor="middle" font-size="12" font-weight="700" fill="#1D4ED8">(${prob.c2}x ${signT})°</text>
+            </g>
+            <g data-ref="extR">
+              ${arcExtR.svg}
+              <rect x="30" y="126" width="54" height="22" rx="6" fill="white" stroke="#FECDD3" stroke-width="1.2"/>
+              <text x="57" y="141" text-anchor="middle" font-size="13" font-weight="800" fill="#BE123C">${prob.extVal}°</text>
+            </g>
+            <text x="115" y="214" font-size="14" font-weight="700" fill="#0F172A">R</text>
+            <text x="330" y="214" font-size="14" font-weight="700" fill="#0F172A">T</text>
+            <text x="366" y="55" font-size="14" font-weight="700" fill="#0F172A">S</text>
+          </svg>
+        `;
+        if (opts.animate) choreographSvgStage();
+        return;
+      }
+
+      if (prob.type === 'spicy_vert_ext') {
+        const signA = fmtSign(prob.constA), signX = fmtSign(prob.constX);
+        const A = { x: 55, y: 70 }, B = { x: 295, y: 70 }, X = { x: 205, y: 160 }, ExtB = { x: 395, y: 70 };
+        const RayAX_ext = { x: 290, y: 211 }, RayBX_ext = { x: 120, y: 245 };
+        const arcA = createAngleSector(A, B, X, 42, { fill: 'rgba(217, 119, 6, 0.18)', stroke: '#D97706' });
+        const arcX_vert = createAngleSector(X, RayBX_ext, RayAX_ext, 34, { fill: 'rgba(37, 99, 235, 0.18)', stroke: '#2563EB' });
+        const arcX_int = createAngleSector(X, A, B, 34, { fill: `rgba(37, 99, 235, ${showSol ? '0.24' : '0.07'})`, stroke: '#2563EB', dash: showSol ? '' : '3,3' });
+        const arcExtB = createAngleSector(B, X, ExtB, 36, { fill: 'rgba(225, 29, 72, 0.18)', stroke: '#E11D48' });
+
+        stage.innerHTML = `
+          <svg viewBox="0 0 430 265" class="w-full max-w-lg h-auto select-none">
+            <polygon points="${A.x},${A.y} ${B.x},${B.y} ${X.x},${X.y}" fill="rgba(225, 29, 72, 0.05)" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round"/>
+            <line x1="${B.x}" y1="${B.y}" x2="${ExtB.x}" y2="${ExtB.y}" stroke="#64748B" stroke-width="2" stroke-dasharray="5,5"/>
+            <line x1="${X.x}" y1="${X.y}" x2="${RayAX_ext.x}" y2="${RayAX_ext.y}" stroke="#0F172A" stroke-width="2"/>
+            <line x1="${X.x}" y1="${X.y}" x2="${RayBX_ext.x}" y2="${RayBX_ext.y}" stroke="#0F172A" stroke-width="2"/>
+            <g data-ref="angA">
+              ${arcA.svg}
+              <rect x="22" y="124" width="84" height="22" rx="6" fill="white" stroke="#FDE68A" stroke-width="1.2"/>
+              <text x="64" y="139" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309">${showSol ? prob.ansA + '°' : `(${prob.coefA}x ${signA})°`}</text>
+            </g>
+            <g data-ref="angX">
+              ${arcX_vert.svg}
+              <rect x="163" y="204" width="84" height="22" rx="6" fill="white" stroke="#DBEAFE" stroke-width="1.2"/>
+              <text x="205" y="219" text-anchor="middle" font-size="12" font-weight="700" fill="#1D4ED8">(${prob.coefX}x ${signX})°</text>
+              ${arcX_int.svg}
+            </g>
+            <g data-ref="extB">
+              ${arcExtB.svg}
+              <rect x="316" y="110" width="54" height="22" rx="6" fill="white" stroke="#FECDD3" stroke-width="1.2"/>
+              <text x="343" y="125" text-anchor="middle" font-size="13" font-weight="800" fill="#BE123C">${prob.extB}°</text>
+            </g>
+            <text x="42" y="64" font-size="14" font-weight="700" fill="#0F172A">A</text>
+            <text x="290" y="56" font-size="14" font-weight="700" fill="#0F172A">B</text>
+            <text x="184" y="164" font-size="14" font-weight="700" fill="#0F172A">X</text>
+          </svg>
+        `;
+        if (opts.animate) choreographSvgStage();
+        return;
+      }
+
+      if (prob.type === 'congruence_crit') {
+        const isBowtie = prob.subtype.startsWith('bowtie');
+        if (isBowtie) {
+          const A = { x: 55, y: 45 }, B = { x: 55, y: 195 }, C = { x: 210, y: 120 }, D = { x: 365, y: 45 }, E = { x: 365, y: 195 };
+          const arcA = createAngleSector(A, B, C, 32, { fill: 'rgba(37, 99, 235, 0.20)', stroke: '#2563EB' });
+          const arcE = createAngleSector(E, D, C, 32, { fill: 'rgba(37, 99, 235, 0.20)', stroke: '#2563EB' });
+          const arcB = createAngleSector(B, A, C, 32, { fill: 'rgba(13, 148, 136, 0.20)', stroke: '#0D9488' });
+          const arcD = createAngleSector(D, E, C, 32, { fill: 'rgba(13, 148, 136, 0.20)', stroke: '#0D9488' });
+          const arcACB = createAngleSector(C, A, B, 32, { fill: 'rgba(225, 29, 72, 0.24)', stroke: '#E11D48', className: 'animate-pop' });
+          const arcECD = createAngleSector(C, D, E, 32, { fill: 'rgba(225, 29, 72, 0.24)', stroke: '#E11D48', className: 'animate-pop' });
+          const tickAC = `<line x1="129" y1="88" x2="136" y2="75" stroke="#2563EB" stroke-width="2.6"/><line x1="284" y1="163" x2="291" y2="150" stroke="#2563EB" stroke-width="2.6"/>`;
+          const tickBC = `<line x1="127" y1="152" x2="134" y2="165" stroke="#0D9488" stroke-width="2.4"/><line x1="280" y1="78" x2="287" y2="91" stroke="#0D9488" stroke-width="2.4"/>`;
+
+          let marks = '';
+          if (prob.subtype === 'bowtie_asa') marks = `<g data-ref="given1">${arcA.svg}${arcE.svg}</g><g data-ref="given2">${tickAC}</g>`;
+          else if (prob.subtype === 'bowtie_sas') marks = `<g data-ref="given1">${tickAC}</g><g data-ref="given2">${tickBC}</g>`;
+          else if (prob.subtype === 'bowtie_aas') marks = `<g data-ref="given1">${arcA.svg}${arcE.svg}</g><g data-ref="given2">${tickBC}</g>`;
+          else marks = `<g data-ref="given1">${arcA.svg}${arcE.svg}</g><g data-ref="given2">${arcB.svg}${arcD.svg}</g>`;
+
+          stage.innerHTML = `
+            <svg viewBox="0 0 420 240" class="w-full max-w-lg h-auto select-none">
+              <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="rgba(37, 99, 235, 0.06)" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round"/>
+              <polygon points="${D.x},${D.y} ${E.x},${E.y} ${C.x},${C.y}" fill="rgba(13, 148, 136, 0.06)" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round"/>
+              ${marks}
+              <g data-ref="vertC">${showSol ? `${arcACB.svg}${arcECD.svg}` : `<circle cx="210" cy="120" r="4" fill="#0F172A"/>`}</g>
+              <text x="38" y="45" font-size="14" font-weight="700" fill="#0F172A">A</text>
+              <text x="38" y="202" font-size="14" font-weight="700" fill="#0F172A">B</text>
+              <text x="205" y="102" font-size="14" font-weight="700" fill="#0F172A">C</text>
+              <text x="372" y="45" font-size="14" font-weight="700" fill="#0F172A">D</text>
+              <text x="372" y="202" font-size="14" font-weight="700" fill="#0F172A">E</text>
+            </svg>
+          `;
+        } else {
+          const A = { x: 75, y: 120 }, B = { x: 210, y: 35 }, C = { x: 345, y: 120 }, D = { x: 210, y: 205 };
+          const arcBAC = createAngleSector(A, B, C, 36, { fill: 'rgba(37, 99, 235, 0.20)', stroke: '#2563EB' });
+          const arcDAC = createAngleSector(A, D, C, 36, { fill: 'rgba(37, 99, 235, 0.20)', stroke: '#2563EB' });
+          const arcBCA = createAngleSector(C, B, A, 36, { fill: 'rgba(13, 148, 136, 0.20)', stroke: '#0D9488' });
+          const arcDCA = createAngleSector(C, D, A, 36, { fill: 'rgba(13, 148, 136, 0.20)', stroke: '#0D9488' });
+          const arcB = createAngleSector(B, A, C, 30, { fill: 'rgba(217, 119, 6, 0.20)', stroke: '#D97706' });
+          const arcD = createAngleSector(D, A, C, 30, { fill: 'rgba(217, 119, 6, 0.20)', stroke: '#D97706' });
+
+          const diagAC = `<g data-ref="sharedAC"><line x1="75" y1="120" x2="345" y2="120" stroke="${showSol ? '#E11D48' : '#0F172A'}" stroke-width="2.4"/></g>`;
+          let kiteMarks = '';
+          if (prob.subtype === 'kite_sss') {
+            kiteMarks = `<g data-ref="sharedBD"><line x1="210" y1="35" x2="210" y2="205" stroke="${showSol ? '#E11D48' : '#0F172A'}" stroke-width="2.4"/></g>
+              <g data-ref="given1"><line x1="138" y1="71" x2="147" y2="84" stroke="#2563EB" stroke-width="2.5"/><line x1="282" y1="71" x2="273" y2="84" stroke="#2563EB" stroke-width="2.5"/></g>
+              <g data-ref="given2"><line x1="136" y1="166" x2="145" y2="153" stroke="#0D9488" stroke-width="2.4"/><line x1="284" y1="166" x2="275" y2="153" stroke="#0D9488" stroke-width="2.4"/></g>`;
+          } else if (prob.subtype === 'kite_sas') {
+            kiteMarks = `${diagAC}<g data-ref="given1"><line x1="138" y1="71" x2="147" y2="84" stroke="#2563EB" stroke-width="2.5"/><line x1="138" y1="169" x2="147" y2="156" stroke="#2563EB" stroke-width="2.5"/></g><g data-ref="given2">${arcBAC.svg}${arcDAC.svg}</g>`;
+          } else if (prob.subtype === 'kite_asa') {
+            kiteMarks = `${diagAC}<g data-ref="given1">${arcBAC.svg}${arcDAC.svg}</g><g data-ref="given2">${arcBCA.svg}${arcDCA.svg}</g>`;
+          } else if (prob.subtype === 'kite_aas') {
+            kiteMarks = `${diagAC}<g data-ref="given1">${arcB.svg}${arcD.svg}</g><g data-ref="given2">${arcBAC.svg}${arcDAC.svg}</g>`;
+          } else {
+            kiteMarks = `${diagAC}<g data-ref="given1"><line x1="282" y1="71" x2="273" y2="84" stroke="#2563EB" stroke-width="2.5"/><line x1="282" y1="169" x2="273" y2="156" stroke="#2563EB" stroke-width="2.5"/></g><g data-ref="given2">${arcBAC.svg}${arcDAC.svg}</g>`;
+          }
+
+          stage.innerHTML = `
+            <svg viewBox="0 0 420 245" class="w-full max-w-lg h-auto select-none">
+              <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y} ${D.x},${D.y}" fill="rgba(37, 99, 235, 0.06)" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round"/>
+              ${kiteMarks}
+              <text x="56" y="125" font-size="14" font-weight="700" fill="#0F172A">A</text>
+              <text x="205" y="25" font-size="14" font-weight="700" fill="#0F172A">B</text>
+              <text x="353" y="125" font-size="14" font-weight="700" fill="#0F172A">C</text>
+              <text x="205" y="220" font-size="14" font-weight="700" fill="#0F172A">D</text>
+            </svg>
+          `;
+        }
+        if (opts.animate) choreographSvgStage();
+        return;
+      }
+
+      if (prob.type === 'cpctc_alg') {
+        const s1 = fmtSign(prob.const1), s2 = fmtSign(prob.const2);
+        const A = { x: 55, y: 125 }, B = { x: 180, y: 35 }, M = { x: 215, y: 125 }, C = { x: 375, y: 125 }, D = { x: 250, y: 215 };
+        const arcAMB = createAngleSector(M, A, B, 30, { fill: 'rgba(217, 119, 6, 0.18)', stroke: '#D97706' });
+        const arcCMD = createAngleSector(M, C, D, 30, { fill: 'rgba(217, 119, 6, 0.18)', stroke: '#D97706' });
+
+        stage.innerHTML = `
+          <svg viewBox="0 0 420 245" class="w-full max-w-lg h-auto select-none">
+            <polygon points="${A.x},${A.y} ${B.x},${B.y} ${M.x},${M.y}" fill="rgba(37, 99, 235, 0.06)" stroke="#0F172A" stroke-width="2.2"/>
+            <polygon points="${C.x},${C.y} ${D.x},${D.y} ${M.x},${M.y}" fill="rgba(13, 148, 136, 0.06)" stroke="#0F172A" stroke-width="2.2"/>
+            <g data-ref="bisect">
+              <line x1="135" y1="117" x2="135" y2="133" stroke="#2563EB" stroke-width="2.5"/>
+              <line x1="295" y1="117" x2="295" y2="133" stroke="#2563EB" stroke-width="2.5"/>
+              ${arcAMB.svg}${arcCMD.svg}
+            </g>
+            <g data-ref="sideAB">
+              <rect x="65" y="54" width="66" height="22" rx="6" fill="white" stroke="#DBEAFE" stroke-width="1.2"/>
+              <text x="98" y="69" text-anchor="middle" font-size="12" font-weight="700" fill="#1D4ED8">${showSol ? prob.ansAB : `${prob.coef1}x ${s1}`}</text>
+            </g>
+            <g data-ref="sideCD">
+              <rect x="302" y="170" width="66" height="22" rx="6" fill="white" stroke="#CCFBF1" stroke-width="1.2"/>
+              <text x="335" y="185" text-anchor="middle" font-size="12" font-weight="700" fill="#0F766E">${prob.coef2}x ${s2}</text>
+            </g>
+            <text x="38" y="130" font-size="14" font-weight="700" fill="#0F172A">A</text>
+            <text x="174" y="25" font-size="14" font-weight="700" fill="#0F172A">B</text>
+            <text x="382" y="130" font-size="14" font-weight="700" fill="#0F172A">C</text>
+            <text x="246" y="233" font-size="14" font-weight="700" fill="#0F172A">D</text>
+            <text x="214" y="112" font-size="13" font-weight="700" fill="#B45309">M</text>
+          </svg>
+        `;
+        if (opts.animate) choreographSvgStage();
+        return;
+      }
+
+      if (prob.type === 'parallel_quad') {
+        const A = { x: 55, y: 190 }, B = { x: 135, y: 55 }, C = { x: 365, y: 55 }, D = { x: 285, y: 190 };
+        const arcBAC = createAngleSector(A, B, C, 38, { fill: 'rgba(37, 99, 235, 0.18)', stroke: '#2563EB' });
+        const arcB = createAngleSector(B, A, C, 34, { fill: 'rgba(13, 148, 136, 0.18)', stroke: '#0D9488' });
+        const arcACD = createAngleSector(C, A, D, 38, { fill: 'rgba(217, 119, 6, 0.18)', stroke: '#D97706' });
+
+        stage.innerHTML = `
+          <svg viewBox="0 0 420 245" class="w-full max-w-lg h-auto select-none">
+            <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y} ${D.x},${D.y}" fill="rgba(37, 99, 235, 0.05)" stroke="#0F172A" stroke-width="2.2"/>
+            <line x1="${A.x}" y1="${A.y}" x2="${C.x}" y2="${C.y}" stroke="#0F172A" stroke-width="2.2"/>
+            <g data-ref="congSides">
+              <line x1="88" y1="118" x2="102" y2="127" stroke="#2563EB" stroke-width="2.5"/>
+              <line x1="318" y1="118" x2="332" y2="127" stroke="#2563EB" stroke-width="2.5"/>
+            </g>
+            <g data-ref="par">
+              <polyline points="103,95 113,92 115,102" fill="none" stroke="#2563EB" stroke-width="2"/>
+              <polyline points="333,95 343,92 345,102" fill="none" stroke="#2563EB" stroke-width="2"/>
+            </g>
+            <g data-ref="angBAC">
+              ${arcBAC.svg}
+              <rect x="85" y="138" width="40" height="20" rx="5" fill="white" stroke="#DBEAFE"/>
+              <text x="105" y="152" text-anchor="middle" font-size="12" font-weight="700" fill="#1D4ED8">${prob.angCAB}°</text>
+            </g>
+            <g data-ref="angB">
+              ${arcB.svg}
+              <rect x="135" y="75" width="46" height="20" rx="5" fill="white" stroke="#CCFBF1"/>
+              <text x="158" y="89" text-anchor="middle" font-size="12" font-weight="700" fill="#0F766E">${prob.angB}°</text>
+            </g>
+            <g data-ref="angACD">
+              ${arcACD.svg}
+              <rect x="255" y="88" width="76" height="22" rx="6" fill="white" stroke="#FDE68A"/>
+              <text x="293" y="103" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309">(${prob.coefC}x ${fmtSign(prob.constC)})°</text>
+            </g>
+            <text x="38" y="198" font-size="14" font-weight="700" fill="#0F172A">A</text>
+            <text x="122" y="45" font-size="14" font-weight="700" fill="#0F172A">B</text>
+            <text x="372" y="52" font-size="14" font-weight="700" fill="#0F172A">C</text>
+            <text x="288" y="205" font-size="14" font-weight="700" fill="#0F172A">D</text>
+          </svg>
+        `;
+        if (opts.animate) choreographSvgStage();
+        return;
+      }
+
+      if (prob.type === 'dil_origin' || prob.type === 'dil_center') {
+        const isCenter = prob.type === 'dil_center';
+        const minX = isCenter ? 0 : -6, maxX = isCenter ? 12 : 8;
+        const minY = isCenter ? 0 : -5, maxY = isCenter ? 11 : 8;
+        const w = 420, h = 340, pad = 28;
+        const cellW = (w - 2 * pad) / (maxX - minX);
+        const cellH = (h - 2 * pad) / (maxY - minY);
+        const toSvgX = (x) => pad + (x - minX) * cellW;
+        const toSvgY = (y) => h - pad - (y - minY) * cellH;
+
+        let gridLines = '';
+        for (let gx = minX; gx <= maxX; gx++) {
+          const sx = toSvgX(gx);
+          gridLines += `<line x1="${sx}" y1="${pad}" x2="${sx}" y2="${h - pad}" stroke="${gx === 0 ? '#64748B' : '#E2E8F0'}" stroke-width="${gx === 0 ? 1.8 : 1}"/>`;
+          if (gx % 2 === 0 && (isCenter || gx !== 0)) gridLines += `<text x="${sx}" y="${toSvgY(0) + 13}" text-anchor="middle" font-size="10" fill="#64748B">${gx}</text>`;
+        }
+        for (let gy = minY; gy <= maxY; gy++) {
+          const sy = toSvgY(gy);
+          gridLines += `<line x1="${pad}" y1="${sy}" x2="${w - pad}" y2="${sy}" stroke="${gy === 0 ? '#64748B' : '#E2E8F0'}" stroke-width="${gy === 0 ? 1.8 : 1}"/>`;
+          if (gy % 2 === 0 && (isCenter || gy !== 0)) gridLines += `<text x="${toSvgX(0) - 8}" y="${sy + 3}" text-anchor="end" font-size="10" fill="#64748B">${gy}</text>`;
+        }
+
+        const prePoly = prob.pts.map(p => `${toSvgX(p.x)},${toSvgY(p.y)}`).join(' ');
+        const imgPoly = prob.imgPts.map(p => `${toSvgX(p.x)},${toSvgY(p.y)}`).join(' ');
+        const plotted = state.plottedPoints;
+        const userPoly = plotted.length === 3 ? plotted.map(p => `${toSvgX(p.x)},${toSvgY(p.y)}`).join(' ') : '';
+
+        stage.innerHTML = `
+          <svg viewBox="0 0 ${w} ${h}" class="w-full max-w-lg h-auto select-none">
+            ${gridLines}
+            <g data-ref="pts">
+              <polygon points="${prePoly}" fill="rgba(37, 99, 235, 0.14)" stroke="#2563EB" stroke-width="2.2"/>
+              ${prob.pts.map(p => `<circle cx="${toSvgX(p.x)}" cy="${toSvgY(p.y)}" r="4" fill="#2563EB"/><text x="${toSvgX(p.x) + 5}" y="${toSvgY(p.y) - 6}" font-size="11" font-weight="700" fill="#1D4ED8">${p.name}(${p.x},${p.y})</text>`).join('')}
+            </g>
+            ${isCenter ? `<g data-ref="centerC"><circle cx="${toSvgX(prob.cx)}" cy="${toSvgY(prob.cy)}" r="5" fill="#E11D48"/><text x="${toSvgX(prob.cx) - 8}" y="${toSvgY(prob.cy) + 15}" font-size="11" font-weight="700" fill="#BE123C">C(${prob.cx},${prob.cy})</text></g>` : `<circle cx="${toSvgX(0)}" cy="${toSvgY(0)}" r="3.5" fill="#0F172A"/>`}
+            ${userPoly ? `<polygon points="${userPoly}" fill="rgba(217, 119, 6, 0.14)" stroke="#D97706" stroke-width="2" stroke-dasharray="4,3"/>` : ''}
+            ${plotted.map(p => `<circle cx="${toSvgX(p.x)}" cy="${toSvgY(p.y)}" r="4.5" fill="#D97706"/><text x="${toSvgX(p.x) - 8}" y="${toSvgY(p.y) - 7}" font-size="11" font-weight="700" fill="#B45309">${p.name}(${p.x},${p.y})</text>`).join('')}
+            ${showSol ? `<polygon points="${imgPoly}" fill="rgba(13, 148, 136, 0.18)" stroke="#0D9488" stroke-width="2.2" class="animate-pop"/>${prob.imgPts.map(p => `<circle cx="${toSvgX(p.x)}" cy="${toSvgY(p.y)}" r="4" fill="#0D9488"/><text x="${toSvgX(p.x) + 6}" y="${toSvgY(p.y) + 13}" font-size="11" font-weight="700" fill="#0F766E">${p.name}(${p.x},${p.y})</text>`).join('')}` : ''}
+          </svg>
+        `;
+        return;
+      }
+
+      if (prob.type === 'sim_prop') {
+        const sPR = fmtSign(prob.constPR), sSU = fmtSign(prob.constSU);
+        stage.innerHTML = `
+          <svg viewBox="0 0 430 230" class="w-full max-w-lg h-auto select-none">
+            <g data-ref="sim">
+              <polygon points="35,175 150,175 68,85" fill="rgba(37, 99, 235, 0.08)" stroke="#0F172A" stroke-width="2.2"/>
+              <polygon points="225,175 395,175 348,45" fill="rgba(13, 148, 136, 0.08)" stroke="#0F172A" stroke-width="2.2"/>
+            </g>
+            <g data-ref="pair1">
+              <rect x="14" y="114" width="32" height="20" rx="5" fill="white" stroke="#DBEAFE"/>
+              <text x="30" y="128" text-anchor="middle" font-size="12" font-weight="700" fill="#1D4ED8">${prob.pq}</text>
+              <rect x="364" y="96" width="36" height="20" rx="5" fill="white" stroke="#DBEAFE"/>
+              <text x="382" y="110" text-anchor="middle" font-size="12" font-weight="700" fill="#1D4ED8">${prob.st}</text>
+            </g>
+            <g data-ref="pair2">
+              <rect x="92" y="112" width="66" height="20" rx="5" fill="white" stroke="#FDE68A"/>
+              <text x="125" y="126" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309">${showSol ? prob.ansPR : `${prob.coefPR}x ${sPR}`}</text>
+              <rect x="234" y="94" width="66" height="20" rx="5" fill="white" stroke="#FDE68A"/>
+              <text x="267" y="108" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309">${prob.coefSU}x ${sSU}</text>
+            </g>
+            <text x="62" y="76" font-size="14" font-weight="700" fill="#0F172A">P</text>
+            <text x="24" y="190" font-size="14" font-weight="700" fill="#0F172A">Q</text>
+            <text x="152" y="190" font-size="14" font-weight="700" fill="#0F172A">R</text>
+            <text x="344" y="36" font-size="14" font-weight="700" fill="#0F172A">S</text>
+            <text x="398" y="190" font-size="14" font-weight="700" fill="#0F172A">T</text>
+            <text x="212" y="190" font-size="14" font-weight="700" fill="#0F172A">U</text>
+          </svg>
+        `;
+        if (opts.animate) choreographSvgStage();
+        return;
+      }
+
+      if (prob.type === 'midseg') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 420 245" class="w-full max-w-lg h-auto select-none">
+            <polygon points="75,55 345,55 210,205" fill="rgba(13, 148, 136, 0.06)" stroke="#0F172A" stroke-width="2.2"/>
+            <g data-ref="midSeg">
+              <line x1="142.5" y1="130" x2="277.5" y2="130" stroke="#2563EB" stroke-width="2.6"/>
+              <line x1="103" y1="97" x2="115" y2="87" stroke="#2563EB" stroke-width="2.3"/>
+              <line x1="170" y1="172" x2="182" y2="162" stroke="#2563EB" stroke-width="2.3"/>
+            </g>
+            <g data-ref="givenLen">
+              <rect x="188" y="26" width="44" height="22" rx="6" fill="white" stroke="#CBD5E1"/>
+              <text x="210" y="41" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">${prob.baseVal === 'x' && showSol ? prob.ansX : prob.baseVal}</text>
+              <rect x="188" y="138" width="44" height="22" rx="6" fill="white" stroke="#DBEAFE"/>
+              <text x="210" y="153" text-anchor="middle" font-size="13" font-weight="700" fill="#1D4ED8">${prob.midVal === 'x' && showSol ? prob.ansX : prob.midVal}</text>
+            </g>
+            <text x="58" y="55" font-size="14" font-weight="700" fill="#0F172A">Q</text>
+            <text x="352" y="55" font-size="14" font-weight="700" fill="#0F172A">R</text>
+            <text x="205" y="224" font-size="14" font-weight="700" fill="#0F172A">P</text>
+            <text x="124" y="135" font-size="14" font-weight="700" fill="#1D4ED8">M</text>
+            <text x="284" y="135" font-size="14" font-weight="700" fill="#1D4ED8">N</text>
+          </svg>
+        `;
+        if (opts.animate) choreographSvgStage();
+        return;
+      }
+
+      if (prob.type === 'side_split') {
+        const sJG = fmtSign(prob.constJG), sKH = fmtSign(prob.constKH);
+        stage.innerHTML = `
+          <svg viewBox="0 0 420 245" class="w-full max-w-lg h-auto select-none">
+            <polygon points="75,45 345,45 210,210" fill="rgba(217, 119, 6, 0.06)" stroke="#0F172A" stroke-width="2.2"/>
+            <g data-ref="par">
+              <line x1="145" y1="130" x2="275" y2="130" stroke="#2563EB" stroke-width="2.4"/>
+              <polyline points="204,40 212,45 204,50" fill="none" stroke="#2563EB" stroke-width="2"/>
+              <polyline points="204,125 212,130 204,135" fill="none" stroke="#2563EB" stroke-width="2"/>
+            </g>
+            <g data-ref="leftSide">
+              <rect x="62" y="76" width="58" height="22" rx="6" fill="white" stroke="#CCFBF1"/>
+              <text x="91" y="91" text-anchor="middle" font-size="12" font-weight="700" fill="#0F766E">x ${sJG}</text>
+              <rect x="132" y="162" width="34" height="22" rx="6" fill="white" stroke="#DBEAFE"/>
+              <text x="149" y="177" text-anchor="middle" font-size="12" font-weight="700" fill="#1D4ED8">${prob.fj}</text>
+            </g>
+            <g data-ref="rightSide">
+              <rect x="254" y="162" width="34" height="22" rx="6" fill="white" stroke="#DBEAFE"/>
+              <text x="271" y="177" text-anchor="middle" font-size="12" font-weight="700" fill="#1D4ED8">${prob.fk}</text>
+              <rect x="302" y="76" width="66" height="22" rx="6" fill="white" stroke="#CCFBF1"/>
+              <text x="335" y="91" text-anchor="middle" font-size="12" font-weight="700" fill="#0F766E">${prob.coefKH}x ${sKH}</text>
+            </g>
+            <text x="58" y="45" font-size="14" font-weight="700" fill="#0F172A">G</text>
+            <text x="352" y="45" font-size="14" font-weight="700" fill="#0F172A">H</text>
+            <text x="205" y="228" font-size="14" font-weight="700" fill="#0F172A">F</text>
+            <text x="128" y="135" font-size="14" font-weight="700" fill="#1D4ED8">J</text>
+            <text x="281" y="135" font-size="14" font-weight="700" fill="#1D4ED8">K</text>
+          </svg>
+        `;
+        if (opts.animate) choreographSvgStage();
+        return;
+      }
+
+      if (prob.type === 'three_par') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 430 255" class="w-full max-w-lg h-auto select-none">
+            <g data-ref="par">
+              <line x1="35" y1="55" x2="395" y2="55" stroke="#2563EB" stroke-width="2.4"/>
+              <line x1="35" y1="128" x2="395" y2="128" stroke="#2563EB" stroke-width="2.4"/>
+              <line x1="35" y1="205" x2="395" y2="205" stroke="#2563EB" stroke-width="2.4"/>
+              <polyline points="212,50 220,55 212,60" fill="none" stroke="#2563EB" stroke-width="2.2"/>
+              <polyline points="212,123 220,128 212,133" fill="none" stroke="#2563EB" stroke-width="2.2"/>
+              <polyline points="212,200 220,205 212,210" fill="none" stroke="#2563EB" stroke-width="2.2"/>
+            </g>
+            <line x1="158" y1="22" x2="108" y2="238" stroke="#0F172A" stroke-width="2.4"/>
+            <line x1="268" y1="22" x2="328" y2="238" stroke="#0F172A" stroke-width="2.4"/>
+            <g data-ref="trans1">
+              <rect x="82" y="81" width="44" height="22" rx="6" fill="white" stroke="#CCFBF1"/>
+              <text x="104" y="96" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F766E">${prob.ab}</text>
+              <rect x="64" y="156" width="44" height="22" rx="6" fill="white" stroke="#CCFBF1"/>
+              <text x="86" y="171" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F766E">${prob.bc}</text>
+            </g>
+            <g data-ref="trans2">
+              <rect x="302" y="81" width="44" height="22" rx="6" fill="white" stroke="#FDE68A"/>
+              <text x="324" y="96" text-anchor="middle" font-size="12.5" font-weight="700" fill="#B45309">${prob.de}</text>
+              <rect x="322" y="156" width="46" height="22" rx="6" fill="white" stroke="#FECDD3"/>
+              <text x="345" y="171" text-anchor="middle" font-size="13" font-weight="800" fill="#BE123C">${showSol ? prob.ansX : 'x'}</text>
+            </g>
+            <text x="160" y="47" font-size="13.5" font-weight="700" fill="#0F172A">A</text>
+            <text x="143" y="120" font-size="13.5" font-weight="700" fill="#0F172A">B</text>
+            <text x="125" y="197" font-size="13.5" font-weight="700" fill="#0F172A">C</text>
+            <text x="260" y="47" text-anchor="end" font-size="13.5" font-weight="700" fill="#0F172A">D</text>
+            <text x="280" y="120" text-anchor="end" font-size="13.5" font-weight="700" fill="#0F172A">E</text>
+            <text x="301" y="197" text-anchor="end" font-size="13.5" font-weight="700" fill="#0F172A">F</text>
+          </svg>
+        `;
+        if (opts.animate) choreographSvgStage();
+      }
+    }
+
+    // =========================================================================
+    // UI RENDERING & INTERACTION CONTROLLERS
+    // =========================================================================
+    function renderMathInContainer(el) {
+      if (!el) return;
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      } else {
+        setTimeout(() => renderMathInContainer(el), 60);
+      }
+    }
+
+    function renderSectionMenu() {
+      const curSec = CURRICULUM[state.section];
+      document.getElementById('header-sec-code').textContent = curSec.code;
+      document.getElementById('header-sec-title').textContent = curSec.shortTitle;
+
+      const listEl = document.getElementById('section-options-list');
+      listEl.innerHTML = Object.values(CURRICULUM).map(sec => {
+        const active = sec.code === state.section;
+        const { total, solved } = countCurriculumTotals(sec.code);
+        return `
+          <button
+            type="button"
+            role="option"
+            aria-selected="${active}"
+            onclick="selectSection('${sec.code}')"
+            class="tactile-btn w-full px-3 py-2.5 rounded-xl flex items-center justify-between gap-3 text-left ${
+              active ? 'bg-blue-50/90 text-blue-950 border border-blue-200/80' : 'hover:bg-slate-50 text-slate-800 border border-transparent'
+            }"
+          >
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-[11px] font-extrabold font-mono px-2 py-0.5 rounded-md ${active ? 'bg-blue-600 text-white' : 'bg-slate-200/80 text-slate-700'} shrink-0">${sec.code}</span>
+              <div class="flex flex-col min-w-0">
+                <span class="text-xs sm:text-sm font-semibold truncate">${sec.shortTitle}</span>
+                <span class="text-[10px] font-mono text-slate-500">${sec.standard}</span>
+              </div>
+            </div>
+            <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full ${solved === total ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'} shrink-0">
+              ${solved}/${total}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleSectionMenu(forceState) {
+      state.sectionMenuOpen = typeof forceState === 'boolean' ? forceState : !state.sectionMenuOpen;
+      const pop = document.getElementById('section-popover');
+      const btn = document.getElementById('section-picker-btn');
+      const chev = document.getElementById('section-picker-chevron');
+      if (state.sectionMenuOpen) renderSectionMenu();
+      pop.classList.toggle('is-open', state.sectionMenuOpen);
+      btn.setAttribute('aria-expanded', String(state.sectionMenuOpen));
+      chev.style.transform = state.sectionMenuOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    function syncDilationAutoPlot() {
+      const prob = state.currentProblem;
+      if (!prob || (prob.type !== 'dil_origin' && prob.type !== 'dil_center')) return;
+      const autoPts = [];
+      prob.pts.forEach(pt => {
+        const l = pt.name.toLowerCase();
+        const xEl = document.getElementById(`inp-${l}x`);
+        const yEl = document.getElementById(`inp-${l}y`);
+        if (xEl && yEl && xEl.value.trim() !== '' && yEl.value.trim() !== '' && !isNaN(Number(xEl.value)) && !isNaN(Number(yEl.value))) {
+          autoPts.push({ name: `${pt.name}'`, x: Number(xEl.value), y: Number(yEl.value) });
+        }
+      });
+      state.plottedPoints = autoPts;
+      renderDiagram(prob, { animate: false });
+    }
+
+    // Highlight specific data-ref keys across Prompt & SVG Stage
+    function highlightRefsByNames(refs) {
+      clearStepRefs();
+      if (!Array.isArray(refs) || refs.length === 0) return;
+
+      const promptEl = document.getElementById('problem-prompt');
+      const overlayEl = document.getElementById('prompt-highlight-overlay');
+      const svgStage = document.getElementById('svg-stage');
+
+      if (promptEl && overlayEl) {
+        const promptRect = promptEl.getBoundingClientRect();
+        refs.forEach(ref => {
+          promptEl.querySelectorAll(`[data-ref="${ref}"]`).forEach(span => {
+            span.classList.add('is-highlighted');
+            for (const r of span.getClientRects()) {
+              if (r.width === 0 || r.height === 0) continue;
+              const pill = document.createElement('div');
+              pill.className = 'prompt-highlight-pill';
+              pill.style.left = `${r.left - promptRect.left - 3}px`;
+              pill.style.top = `${r.top - promptRect.top - 1}px`;
+              pill.style.width = `${r.width + 6}px`;
+              pill.style.height = `${r.height + 2}px`;
+              overlayEl.appendChild(pill);
+            }
+          });
+        });
+      }
+
+      if (svgStage) {
+        svgStage.classList.add('has-ref-highlight');
+        refs.forEach(ref => {
+          svgStage.querySelectorAll(`[data-ref="${ref}"]`).forEach(el => el.classList.add('is-highlighted'));
+        });
+      }
+    }
+
+    function highlightStepRefs(stepIdx) {
+      const step = state.currentProblem?.steps?.[stepIdx];
+      if (!step) return;
+      highlightRefsByNames(step.refs);
+    }
+
+    function bindPromptRefHover() {
+      const promptEl = document.getElementById('problem-prompt');
+      if (!promptEl) return;
+      promptEl.querySelectorAll('[data-ref]').forEach(span => {
+        const refName = span.getAttribute('data-ref');
+        span.addEventListener('mouseenter', () => highlightRefsByNames([refName]));
+        span.addEventListener('mouseleave', () => clearStepRefs());
+      });
+    }
+
+    function clearStepRefs() {
+      const promptEl = document.getElementById('problem-prompt');
+      const overlayEl = document.getElementById('prompt-highlight-overlay');
+      const svgStage = document.getElementById('svg-stage');
+      if (overlayEl) overlayEl.innerHTML = '';
+      if (promptEl) promptEl.querySelectorAll('.is-highlighted').forEach(el => el.classList.remove('is-highlighted'));
+      if (svgStage) {
+        svgStage.classList.remove('has-ref-highlight');
+        svgStage.querySelectorAll('.is-highlighted').forEach(el => el.classList.remove('is-highlighted'));
+      }
+    }
+
+    function syncSolutionToggleUI() {
+      const btn = document.getElementById('solution-toggle-btn');
+      const dot = document.getElementById('solution-toggle-dot');
+      const knob = document.getElementById('solution-toggle-knob');
+      const label = document.getElementById('solution-toggle-label');
+      btn.setAttribute('aria-pressed', String(state.showSolution));
+      if (label) label.textContent = state.showSolution ? 'Hide Step-by-Step Solution' : 'Show Step-by-Step Solution';
+      if (state.showSolution) {
+        dot.classList.remove('bg-slate-200');
+        dot.classList.add('bg-blue-600');
+        knob.style.transform = 'translateX(14px)';
+      } else {
+        dot.classList.remove('bg-blue-600');
+        dot.classList.add('bg-slate-200');
+        knob.style.transform = 'translateX(0px)';
+      }
+    }
+
+    // Tactile Chip Selection Handler (Replaces native <select>)
+    function selectChoiceChip(inputId, val) {
+      const hidden = document.getElementById(`inp-${inputId}`);
+      if (hidden) hidden.value = val;
+      document.querySelectorAll(`[data-chip-group="${inputId}"]`).forEach(btn => {
+        const active = btn.getAttribute('data-chip-val') === val;
+        btn.classList.toggle('is-selected', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+    }
+
+    function renderChoiceChipsHTML(inp) {
+      const opts = inp.options.filter(o => o !== '');
+      return `
+        <div class="flex flex-col gap-1.5">
+          <span class="text-xs font-semibold text-slate-700">${inp.label}</span>
+          <input type="hidden" id="inp-${inp.id}" value="" />
+          <div class="flex flex-wrap gap-1.5" role="group" aria-label="${inp.label}">
+            ${opts.map(opt => `
+              <button
+                type="button"
+                data-chip-group="${inp.id}"
+                data-chip-val="${opt}"
+                aria-pressed="false"
+                onclick="selectChoiceChip('${inp.id}', '${opt}')"
+                class="choice-chip px-3 py-1.5 rounded-lg border border-slate-300/90 bg-white hover:border-slate-400 text-xs font-bold text-slate-700 shadow-2xs"
+              >
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function animateProblemBodyEntrance() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const wrap = document.getElementById('problem-body-wrap');
+      if (wrap && typeof wrap.animate === 'function') {
+        wrap.animate(
+          [
+            { opacity: 0.25, transform: 'translateY(6px)' },
+            { opacity: 1, transform: 'translateY(0)' }
+          ],
+          { duration: 190, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+        );
+      }
+    }
+
+    function renderWorkspace(opts = { animateSwap: true }) {
+      const sec = CURRICULUM[state.section];
+      const taskList = sec.tiers[state.tier];
+      if (state.problemIdx >= taskList.length) state.problemIdx = 0;
+
+      const taskObj = taskList[state.problemIdx];
+      const prob = taskObj.variants[state.variantIdx];
+      state.currentProblem = prob;
+      state.plottedPoints = [];
+      state.showSolution = false;
+      syncSolutionToggleUI();
+      clearStepRefs();
+
+      // Update Header & Badges
+      renderSectionMenu();
+      document.getElementById('section-badge').textContent = sec.code;
+      document.getElementById('standard-badge').textContent = sec.standard;
+      document.getElementById('section-title').textContent = sec.title;
+
+      // Tier Slider
+      const tierObj = TIER_META[state.tier];
+      document.getElementById('tier-slider').style.transform = `translateX(${tierObj.index * 100}%)`;
+      ['mild', 'medium', 'spicy'].forEach(t => {
+        const btn = document.getElementById(`btn-tier-${t}`);
+        btn.classList.toggle('text-slate-900', t === state.tier);
+        btn.classList.toggle('text-slate-600', t !== state.tier);
+      });
+
+      // Problem Selector Strip with Mastery Checkmarks
+      document.getElementById('problem-count-label').textContent = `${taskList.length} Tasks`;
+      const stripEl = document.getElementById('problem-selector-strip');
+      stripEl.innerHTML = taskList.map((item, idx) => {
+        const active = idx === state.problemIdx;
+        const anySolved = [0, 1, 2].some(v => state.solvedSet.has(problemKey(state.section, state.tier, idx, v)));
+        const allSolved = [0, 1, 2].every(v => state.solvedSet.has(problemKey(state.section, state.tier, idx, v)));
+        return `
+          <button
+            onclick="selectProblem(${idx})"
+            data-active="${active}"
+            class="tactile-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 ${
+              active
+                ? 'text-white border-transparent'
+                : 'bg-slate-50/80 text-slate-700 border-slate-200/90 hover:bg-white hover:border-slate-300'
+            }"
+          >
+            <span>${item.task}</span>
+            ${allSolved
+              ? `<span class="inline-flex items-center justify-center w-4 h-4 rounded-full ${active ? 'bg-emerald-400/25 text-emerald-300' : 'bg-emerald-100 text-emerald-700'} text-[10px] font-extrabold">✓</span>`
+              : anySolved
+                ? `<span class="w-1.5 h-1.5 rounded-full ${active ? 'bg-emerald-400' : 'bg-emerald-500'}"></span>`
+                : ''
+            }
+          </button>
+        `;
+      }).join('');
+
+      // Variant Buttons (text color adapts over blue sliding indicator)
+      const variantLabels = ['Original Worksheet', 'Practice Problem 1', 'Practice Problem 2'];
+      [0, 1, 2].forEach(vIdx => {
+        const vBtn = document.getElementById(`btn-var-${vIdx}`);
+        const active = vIdx === state.variantIdx;
+        vBtn.className = `tactile-btn relative z-10 text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors ${
+          active ? 'text-white' : 'text-slate-600 hover:text-slate-900'
+        }`;
+      });
+
+      document.getElementById('task-heading-label').textContent = taskObj.task;
+      document.getElementById('variant-badge').textContent = variantLabels[state.variantIdx];
+
+      // Card Styling
+      const card = document.getElementById('problem-card');
+      card.className = `bg-white rounded-2xl border border-slate-200/90 shadow-card-elevated border-t-4 ${tierObj.topBorder} p-5 sm:p-6 flex flex-col gap-4 transition-colors duration-200 relative overflow-hidden`;
+      const tag = document.getElementById('tier-tag');
+      tag.textContent = tierObj.label;
+      tag.className = `text-xs font-bold px-2.5 py-1 rounded-md border ${tierObj.badgeBg}`;
+
+      // Prompt
+      const promptEl = document.getElementById('problem-prompt');
+      promptEl.innerHTML = `<div id="prompt-highlight-overlay" aria-hidden="true"></div>${prob.prompt}`;
+      renderMathInContainer(promptEl);
+      bindPromptRefHover();
+
+      // Mini Theorem Hint
+      const miniHint = document.getElementById('theorem-mini-hint');
+      if (miniHint) {
+        miniHint.textContent = prob.theorem.replace(/\$[^$]*\$/g, '').trim();
+      }
+
+      // Optional Student Work Box
+      const swBox = document.getElementById('student-work-box');
+      if (prob.studentWork) {
+        swBox.innerHTML = prob.studentWork;
+        swBox.classList.remove('hidden');
+        renderMathInContainer(swBox);
+      } else {
+        swBox.classList.add('hidden');
+      }
+
+      // Answer Inputs (Tactile Choice Chips + Crisp Monospace Inputs)
+      const inputsContainer = document.getElementById('answer-inputs');
+      if (prob.type === 'dil_origin' || prob.type === 'dil_center') {
+        const rowsHtml = prob.pts.map(pt => {
+          const l = pt.name.toLowerCase();
+          return `
+            <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 bg-white px-3.5 py-2 rounded-xl border border-slate-200/90 shadow-2xs">
+              <span class="text-xs sm:text-sm font-semibold text-slate-700">$${pt.name}(${pt.x}, ${pt.y})$</span>
+              <div class="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-900">
+                <span>$${pt.name}' = ($</span>
+                <input id="inp-${l}x" type="text" inputmode="decimal" autocomplete="off" oninput="syncDilationAutoPlot()" onkeydown="if(event.key==='Enter') checkUserAnswer()" class="w-12 rounded-lg border border-slate-300 bg-slate-50/80 px-1.5 py-1 text-center text-sm font-mono font-bold tabular-nums transition focus:bg-white focus:border-blue-600 focus:ring-3 focus:ring-blue-600/15 focus:outline-none" />
+                <span>$,$</span>
+                <input id="inp-${l}y" type="text" inputmode="decimal" autocomplete="off" oninput="syncDilationAutoPlot()" onkeydown="if(event.key==='Enter') checkUserAnswer()" class="w-12 rounded-lg border border-slate-300 bg-slate-50/80 px-1.5 py-1 text-center text-sm font-mono font-bold tabular-nums transition focus:bg-white focus:border-blue-600 focus:ring-3 focus:ring-blue-600/15 focus:outline-none" />
+                <span>$)$</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+        const extraInp = prob.inputs.find(i => i.id === 'cls' || i.id === 'area');
+        const extraHtml = extraInp.type === 'select'
+          ? `<div class="pt-1">${renderChoiceChipsHTML(extraInp)}</div>`
+          : `<div class="flex items-center justify-between gap-2 pt-1"><label for="inp-${extraInp.id}" class="text-xs sm:text-sm font-semibold text-slate-700">${extraInp.label}</label><input id="inp-${extraInp.id}" type="text" inputmode="decimal" autocomplete="off" onkeydown="if(event.key==='Enter') checkUserAnswer()" class="w-24 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-mono font-bold tabular-nums transition focus:border-blue-600 focus:ring-3 focus:ring-blue-600/15 focus:outline-none" /></div>`;
+        inputsContainer.innerHTML = `<div class="space-y-2">${rowsHtml}${extraHtml}</div>`;
+      } else {
+        inputsContainer.innerHTML = `<div class="space-y-3">` + prob.inputs.map(inp => {
+          if (inp.type === 'select') {
+            return renderChoiceChipsHTML(inp);
+          }
+          return `<div class="flex items-center gap-2.5"><label for="inp-${inp.id}" class="text-xs sm:text-sm font-semibold text-slate-700 min-w-[4rem] text-right">${inp.label}</label><div class="flex items-center gap-1.5"><input id="inp-${inp.id}" type="text" inputmode="decimal" autocomplete="off" onkeydown="if(event.key==='Enter') checkUserAnswer()" class="w-28 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-mono font-bold tabular-nums shadow-2xs transition focus:border-blue-600 focus:ring-4 focus:ring-blue-600/15 focus:outline-none" />${inp.suffix ? `<span class="text-xs font-semibold text-slate-500">${inp.suffix}</span>` : ''}</div></div>`;
+        }).join('') + `</div>`;
+      }
+      renderMathInContainer(inputsContainer);
+
+      // Hide Feedback & Render Solution + SVG
+      document.getElementById('feedback-accordion').classList.remove('is-open');
+      updateMasteryUI();
+      renderSolutionSteps();
+      renderDiagram(prob, { animate: opts.animateSwap });
+      if (opts.animateSwap) animateProblemBodyEntrance();
+
+      requestAnimationFrame(syncAllIndicators);
+    }
+
+    function renderSolutionSteps() {
+      const prob = state.currentProblem;
+      const accordion = document.getElementById('solution-accordion');
+      const stepsEl = document.getElementById('solution-steps');
+      const badge = document.getElementById('solution-theorem-badge');
+
+      badge.innerHTML = prob.theorem;
+      renderMathInContainer(badge);
+
+      stepsEl.innerHTML = prob.steps.map((st, idx) => {
+        const hasRefs = Array.isArray(st.refs) && st.refs.length > 0;
+        const hoverAttrs = hasRefs
+          ? `tabindex="0" onmouseenter="highlightStepRefs(${idx})" onmouseleave="clearStepRefs()" onfocus="highlightStepRefs(${idx})" onblur="clearStepRefs()"`
+          : '';
+        const staggerStyle = state.showSolution ? `style="animation-delay: ${idx * 55}ms"` : '';
+        const staggerClass = state.showSolution ? 'step-stagger-card' : '';
+        return `
+          <div ${hoverAttrs} ${staggerStyle} class="${staggerClass} p-4 sm:p-5 rounded-xl bg-slate-50/90 border border-slate-200/80 ${hasRefs ? 'hover:border-blue-400 hover:bg-blue-50/40 hover:shadow-xs cursor-pointer' : ''} grid grid-cols-1 lg:grid-cols-12 gap-4 items-center transition-all duration-150">
+            <div class="lg:col-span-6 flex flex-col gap-1.5">
+              <div class="flex items-center gap-3">
+                <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-bold tabular-nums flex items-center justify-center shrink-0">${idx + 1}</span>
+                <h4 class="font-bold text-slate-900 text-sm sm:text-base">${st.title}</h4>
+              </div>
+              <p class="pl-9 text-sm text-slate-700 readable-measure">${st.desc}</p>
+            </div>
+            <div class="lg:col-span-6 ml-9 lg:ml-0 px-4 py-3 rounded-xl bg-white border border-slate-200/80 text-sm text-blue-950 flex items-center justify-center shadow-2xs">
+              ${st.math}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderMathInContainer(stepsEl);
+      accordion.classList.toggle('is-open', state.showSolution);
+    }
+
+    function selectSection(code) {
+      state.section = code;
+      state.problemIdx = 0;
+      state.variantIdx = 0;
+      toggleSectionMenu(false);
+      renderWorkspace();
+    }
+
+    function selectTier(tier) {
+      if (state.tier === tier) return;
+      state.tier = tier;
+      state.problemIdx = 0;
+      state.variantIdx = 0;
+      renderWorkspace();
+    }
+
+    function selectProblem(idx) {
+      if (state.problemIdx === idx) return;
+      state.problemIdx = idx;
+      state.variantIdx = 0;
+      renderWorkspace();
+    }
+
+    function selectVariant(vIdx) {
+      if (state.variantIdx === vIdx) return;
+      state.variantIdx = vIdx;
+      renderWorkspace();
+    }
+
+    function advanceNext() {
+      const taskList = CURRICULUM[state.section].tiers[state.tier];
+      if (state.variantIdx < 2) {
+        selectVariant(state.variantIdx + 1);
+      } else if (state.problemIdx + 1 < taskList.length) {
+        selectProblem(state.problemIdx + 1);
+      } else {
+        const order = ['mild', 'medium', 'spicy'];
+        const nextTierIdx = order.indexOf(state.tier) + 1;
+        if (nextTierIdx < order.length) selectTier(order[nextTierIdx]);
+      }
+    }
+
+    function toggleSolution() {
+      state.showSolution = !state.showSolution;
+      syncSolutionToggleUI();
+      if (!state.showSolution) clearStepRefs();
+      renderSolutionSteps();
+      renderDiagram(state.currentProblem, { animate: false });
+    }
+
+    function checkUserAnswer() {
+      const prob = state.currentProblem;
+      const vals = {};
+      prob.inputs.forEach(inp => {
+        const el = document.getElementById(`inp-${inp.id}`);
+        vals[inp.id] = el ? el.value.trim() : '';
+      });
+
+      const isCorrect = prob.check(vals);
+      const accordion = document.getElementById('feedback-accordion');
+      const fb = document.getElementById('feedback-box');
+      const card = document.getElementById('problem-card');
+
+      accordion.classList.add('is-open');
+
+      if (isCorrect) {
+        const key = problemKey(state.section, state.tier, state.problemIdx, state.variantIdx);
+        state.solvedSet.add(key);
+        saveSolvedState();
+        updateMasteryUI();
+        renderSectionMenu();
+
+        // Refresh strip checkmarks without resetting current inputs
+        const stripBtns = document.querySelectorAll('#problem-selector-strip button');
+        if (stripBtns[state.problemIdx]) {
+          const allSolved = [0, 1, 2].every(v => state.solvedSet.has(problemKey(state.section, state.tier, state.problemIdx, v)));
+          const label = CURRICULUM[state.section].tiers[state.tier][state.problemIdx].task;
+          stripBtns[state.problemIdx].innerHTML = `
+            <span>${label}</span>
+            ${allSolved
+              ? `<span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-400/25 text-emerald-300 text-[10px] font-extrabold">✓</span>`
+              : `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>`
+            }
+          `;
+          requestAnimationFrame(syncAllIndicators);
+        }
+
+        fireSuccessConfetti();
+
+        const nextLabel = state.variantIdx < 2 ? `Try Practice ${state.variantIdx + 1} →` : 'Next Task →';
+        fb.className = 'p-4 rounded-xl text-xs sm:text-sm bg-emerald-50 border border-emerald-200 text-emerald-950 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3';
+        fb.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 animate-check">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8" d="M5 13l4 4L19 7"/></svg>
+            </span>
+            <div>
+              <div class="font-bold text-emerald-950">Correct! Nice work.</div>
+              <div class="text-xs text-emerald-800">Progress saved to your Unit 4 mastery bar.</div>
+            </div>
+          </div>
+          <button type="button" onclick="advanceNext()" class="tactile-btn shrink-0 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-2xs">
+            ${nextLabel}
+          </button>
+        `;
+      } else {
+        card.classList.remove('animate-shake');
+        void card.offsetWidth;
+        card.classList.add('animate-shake');
+        fb.className = 'p-4 rounded-xl text-xs sm:text-sm bg-amber-50 border border-amber-200/90 border-l-4 border-l-amber-500 text-amber-950';
+        fb.innerHTML = `<div class="font-bold text-amber-950 mb-1">Not quite yet — quick hint:</div><div class="text-xs font-medium text-amber-900">${prob.hint}</div>`;
+        renderMathInContainer(fb);
+      }
+    }
+
+    // Global Keyboard Shortcuts & Click-Outside Popover Closing
+    document.addEventListener('click', (e) => {
+      if (!state.sectionMenuOpen) return;
+      const root = document.getElementById('section-picker-root');
+      if (root && !root.contains(e.target)) toggleSectionMenu(false);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && state.sectionMenuOpen) {
+        toggleSectionMenu(false);
+        return;
+      }
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      const taskList = CURRICULUM[state.section].tiers[state.tier];
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        selectProblem((state.problemIdx + 1) % taskList.length);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        selectProblem((state.problemIdx - 1 + taskList.length) % taskList.length);
+      } else if (e.key === 's' || e.key === 'S') {
+        e.preventDefault();
+        toggleSolution();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSolvedState();
+      renderWorkspace({ animateSwap: true });
+    });
+  </script>
+</body>
+</html>

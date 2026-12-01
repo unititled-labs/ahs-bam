@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AHS BAM — Math 2 &amp; Math 3</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          boxShadow: {
+            'card': '0 1px 2px hsla(222, 47%, 11%, 0.04), 0 8px 24px -6px hsla(222, 47%, 11%, 0.06)',
+            'card-elevated': '0 2px 6px hsla(222, 47%, 11%, 0.05), 0 16px 36px -8px hsla(222, 47%, 11%, 0.09)',
+            'pill': '0 1px 2px hsla(222, 47%, 11%, 0.08), 0 2px 6px hsla(222, 47%, 11%, 0.05)',
+            'glow-blue': '0 4px 14px -2px hsla(221, 83%, 53%, 0.38)',
+            'glow-teal': '0 4px 14px -2px hsla(172, 66%, 35%, 0.35)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    h1, h2, h3, h4, p { margin: 0; }
+    body {
+      background-color: hsl(216, 33%, 96.5%);
+      background-image:
+        radial-gradient(at 15% 0%, hsla(217, 91%, 60%, 0.07) 0px, transparent 48%),
+        radial-gradient(at 85% 5%, hsla(172, 66%, 50%, 0.06) 0px, transparent 45%);
+      background-attachment: fixed;
+      color: hsl(222, 47%, 11%);
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Subtle Drafting Grid Accent */
+    .drafting-header-strip {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(to right, hsla(214, 32%, 91%, 0.45) 1px, transparent 1px),
+        linear-gradient(to bottom, hsla(214, 32%, 91%, 0.45) 1px, transparent 1px),
+        radial-gradient(hsl(214, 24%, 81%) 1px, transparent 1px);
+      background-size: 80px 80px, 80px 80px, 20px 20px;
+      background-position: center center;
+    }
+
+    /* Tactile Surfaces & Buttons */
+    .interactive-surface {
+      background-color: #FFFFFF;
+      border: 1px solid hsl(214, 24%, 84%);
+      box-shadow: 0 1px 2px hsla(222, 47%, 11%, 0.04);
+      transition:
+        transform 0.14s var(--ease-spring),
+        background-color 0.14s ease,
+        border-color 0.14s ease,
+        box-shadow 0.14s ease;
+    }
+    .interactive-surface:hover {
+      border-color: hsl(215, 25%, 70%);
+      background-color: hsl(210, 40%, 99.5%);
+      box-shadow: 0 3px 8px -2px hsla(222, 47%, 11%, 0.07);
+      transform: translateY(-1px);
+    }
+    .interactive-surface:active { transform: scale(0.975); }
+
+    .tactile-btn {
+      transition:
+        transform 0.14s var(--ease-spring),
+        background-color 0.15s ease,
+        box-shadow 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease;
+    }
+    .tactile-btn:hover { transform: translateY(-1px); }
+    .tactile-btn:active { transform: scale(0.97); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-950">
+
+  <!-- Sticky Header (Matches Unit 4 Studio) -->
+  <header class="bg-white/85 backdrop-blur-xl border-b border-slate-200/80 sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <!-- Brand & Subtitle -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-slate-900 to-slate-700 text-white flex items-center justify-center font-extrabold text-xs tracking-tight shadow-pill shrink-0 ring-1 ring-slate-900/10">
+          BAM
+        </div>
+        <div class="flex flex-col min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-[-0.02em] text-slate-900 truncate">AHS BAM</h1>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200/80">
+              Math 2 &amp; Math 3
+            </span>
+          </div>
+          <span class="text-[11px] font-medium text-slate-500 truncate">Notes • Problem Set • Unit Exam Study Guide</span>
+        </div>
+      </div>
+
+      <!-- Course Filter Segmented Control -->
+      <div class="relative inline-grid grid-cols-3 p-1 bg-slate-200/75 border border-slate-300/60 rounded-xl w-full sm:w-auto" role="tablist" aria-label="Course Filter">
+        <div id="course-slider" class="absolute top-1 bottom-1 left-1 w-[calc(33.333%-2.67px)] bg-white rounded-lg shadow-pill border border-slate-200/80 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"></div>
+
+        <button type="button" role="tab" onclick="filterCourse('all')" id="tab-course-all" class="relative z-10 px-4 py-1.5 text-xs font-semibold rounded-lg text-slate-900 transition-colors">
+          All Courses
+        </button>
+
+        <button type="button" role="tab" onclick="filterCourse('math2')" id="tab-course-math2" class="relative z-10 flex items-center justify-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-colors">
+          <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+          <span>Math 2</span>
+        </button>
+
+        <button type="button" role="tab" onclick="filterCourse('math3')" id="tab-course-math3" class="relative z-10 flex items-center justify-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-colors">
+          <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+          <span>Math 3</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-8">
+
+    <!-- Overview Banner -->
+    <section class="drafting-header-strip rounded-2xl border border-slate-200/90 shadow-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="flex flex-col gap-1">
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-blue-100/90 text-blue-950 border border-blue-200/70">Curriculum Directory</span>
+          <span class="text-xs font-mono font-medium text-slate-500">10 Units</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-extrabold tracking-[-0.03em] text-slate-900 mt-1">
+          Select Your Course &amp; Unit
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 max-w-2xl">
+          Every unit includes structured <strong>Notes</strong>, an interactive tiered <strong>Problem Set</strong> (Mild, Medium, Spicy), and a <strong>Unit Exam Study Guide</strong>.
+        </p>
+      </div>
+    </section>
+
+    <!-- Course Sections Container -->
+    <div id="courses-root" class="flex flex-col gap-10"></div>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // COURSE & UNIT DIRECTORY CONFIGURATION
+    // Set `available: true` as you finish building each unit's HTML files.
+    // =========================================================================
+    const COURSES = [
+      {
+        id: 'math2',
+        badge: 'IM2',
+        title: 'Integrated Math 2',
+        subtitle: 'Geometry, Triangle Relationships & Quadratic Foundations',
+        accent: 'blue',
+        units: [
+          {
+            folder: 'math2/unit4',
+            num: 'Unit 4',
+            title: 'Triangles, Congruence & Similarity',
+            desc: 'Angle-sum, exterior angles, triangle congruence & CPCTC, coordinate dilations, and midsegments.',
+            available: true
+          },
+          {
+            folder: 'math2/unit5',
+            num: 'Unit 5',
+            title: 'Unit 5 — TBA',
+            desc: 'Notes, interactive problem set, and unit exam study guide coming soon.',
+            available: false
+          },
+          {
+            folder: 'math2/unit6',
+            num: 'Unit 6',
+            title: 'Unit 6 — TBA',
+            desc: 'Notes, interactive problem set, and unit exam study guide coming soon.',
+            available: false
+          }
+        ]
+      },
+      {
+        id: 'math3',
+        badge: 'IM3',
+        title: 'Integrated Math 3',
+        subtitle: 'Functions, Polynomials & Rational/Radical Relationships',
+        accent: 'teal',
+        units: [
+          {
+            folder: 'math3/unit0',
+            num: 'Unit 0',
+            title: 'Unit 0 — TBA',
+            desc: 'Notes, interactive problem set, and unit exam study guide coming soon.',
+            available: false
+          },
+          {
+            folder: 'math3/unit1',
+            num: 'Unit 1',
+            title: 'Unit 1 — TBA',
+            desc: 'Notes, interactive problem set, and unit exam study guide coming soon.',
+            available: false
+          },
+          {
+            folder: 'math3/unit2',
+            num: 'Unit 2',
+            title: 'Unit 2 — TBA',
+            desc: 'Notes, interactive problem set, and unit exam study guide coming soon.',
+            available: false
+          },
+          {
+            folder: 'math3/unit3',
+            num: 'Unit 3',
+            title: 'Unit 3 — TBA',
+            desc: 'Notes, interactive problem set, and unit exam study guide coming soon.',
+            available: false
+          },
+          {
+            folder: 'math3/unit4',
+            num: 'Unit 4',
+            title: 'Unit 4 — TBA',
+            desc: 'Notes, interactive problem set, and unit exam study guide coming soon.',
+            available: false
+          },
+          {
+            folder: 'math3/unit5',
+            num: 'Unit 5',
+            title: 'Unit 5 — TBA',
+            desc: 'Notes, interactive problem set, and unit exam study guide coming soon.',
+            available: false
+          },
+          {
+            folder: 'math3/unit6',
+            num: 'Unit 6',
+            title: 'Unit 6 — TBA',
+            desc: 'Notes, interactive problem set, and unit exam study guide coming soon.',
+            available: false
+          }
+        ]
+      }
+    ];
+
+    let activeFilter = 'all';
+
+    function filterCourse(filter) {
+      activeFilter = filter;
+      const indexMap = { all: 0, math2: 1, math3: 2 };
+      const slider = document.getElementById('course-slider');
+      if (slider) {
+        slider.style.transform = `translateX(${indexMap[filter] * 100}%)`;
+      }
+
+      ['all', 'math2', 'math3'].forEach(key => {
+        const btn = document.getElementById(`tab-course-${key}`);
+        if (btn) {
+          btn.classList.toggle('text-slate-900', key === filter);
+          btn.classList.toggle('text-slate-600', key !== filter);
+        }
+      });
+
+      renderCourses();
+    }
+
+    function renderCourses() {
+      const root = document.getElementById('courses-root');
+
+      const visibleCourses = activeFilter === 'all'
+        ? COURSES
+        : COURSES.filter(c => c.id === activeFilter);
+
+      root.innerHTML = visibleCourses.map(course => {
+        const isBlue = course.accent === 'blue';
+        const badgeBg = isBlue ? 'bg-blue-600' : 'bg-teal-600';
+        const topBorder = isBlue ? 'border-t-blue-600' : 'border-t-teal-600';
+        const unitPill = isBlue
+          ? 'bg-blue-100/90 text-blue-950 border-blue-200/70'
+          : 'bg-teal-100/85 text-teal-950 border-teal-200/80';
+        const primaryBtn = isBlue
+          ? 'bg-blue-600 hover:bg-blue-700 text-white border-blue-600 shadow-glow-blue'
+          : 'bg-teal-600 hover:bg-teal-700 text-white border-teal-600 shadow-glow-teal';
+
+        const cardsHtml = course.units.map(u => {
+          if (!u.available) {
+            return `
+              <article class="bg-white/75 rounded-2xl border border-slate-200/80 shadow-card border-t-4 border-t-slate-300 p-5 flex flex-col justify-between gap-5">
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-md border bg-slate-100 text-slate-600 border-slate-200/80">${u.num}</span>
+                    <span class="text-[11px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 border border-slate-200/70">TBA</span>
+                  </div>
+                  <h3 class="text-base font-extrabold tracking-tight text-slate-500 mt-1">${u.title}</h3>
+                  <p class="text-xs text-slate-400 leading-relaxed">${u.desc}</p>
+                </div>
+
+                <!-- Disabled TBA Placeholders -->
+                <div class="bg-slate-50/70 border border-slate-200/70 p-3 rounded-xl flex flex-col gap-2 select-none">
+                  <div aria-disabled="true" class="w-full px-3.5 py-2 rounded-xl bg-white/70 border border-slate-200/70 text-xs font-semibold text-slate-400 flex items-center justify-between cursor-not-allowed">
+                    <span class="flex items-center gap-2">
+                      <svg class="w-3.5 h-3.5 text-slate-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                      <span>Notes</span>
+                    </span>
+                    <span class="text-[10px] font-mono uppercase">TBA</span>
+                  </div>
+
+                  <div aria-disabled="true" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-200/70 border border-slate-200 text-xs font-bold text-slate-400 flex items-center justify-between cursor-not-allowed">
+                    <span class="flex items-center gap-2">
+                      <svg class="w-3.5 h-3.5 text-slate-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                      <span>Problem Set</span>
+                    </span>
+                    <span class="text-[10px] font-mono uppercase">TBA</span>
+                  </div>
+
+                  <div aria-disabled="true" class="w-full px-3.5 py-2 rounded-xl bg-white/70 border border-slate-200/70 text-xs font-semibold text-slate-400 flex items-center justify-between cursor-not-allowed">
+                    <span class="flex items-center gap-2">
+                      <svg class="w-3.5 h-3.5 text-slate-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                      <span>Unit Exam Study Guide</span>
+                    </span>
+                    <span class="text-[10px] font-mono uppercase">TBA</span>
+                  </div>
+                </div>
+              </article>
+            `;
+          }
+
+          return `
+            <article class="bg-white rounded-2xl border border-slate-200/90 shadow-card-elevated border-t-4 ${topBorder} p-5 flex flex-col justify-between gap-5">
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-md border ${unitPill}">${u.num}</span>
+                  <span class="text-[11px] font-mono font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/80">Available</span>
+                </div>
+                <h3 class="text-base font-extrabold tracking-tight text-slate-900 mt-1">${u.title}</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">${u.desc}</p>
+              </div>
+
+              <!-- 3 Material Links: Notes, Problem Set, Unit Exam Study Guide -->
+              <div class="bg-slate-50/95 border border-slate-200/90 p-3 rounded-xl flex flex-col gap-2">
+                <a href="${u.folder}/notes.html" class="interactive-surface w-full px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-800 flex items-center justify-between">
+                  <span class="flex items-center gap-2">
+                    <svg class="w-3.5 h-3.5 text-slate-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                    <span>Notes</span>
+                  </span>
+                  <span class="text-slate-400 font-bold">→</span>
+                </a>
+
+                <a href="${u.folder}/problem-sets.html" class="tactile-btn w-full px-3.5 py-2.5 rounded-xl border text-xs font-bold flex items-center justify-between ${primaryBtn}">
+                  <span class="flex items-center gap-2">
+                    <svg class="w-3.5 h-3.5 opacity-95 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                    <span>Problem Set</span>
+                  </span>
+                  <span>→</span>
+                </a>
+
+                <a href="${u.folder}/study-guide.html" class="interactive-surface w-full px-3.5 py-2 rounded-xl text-xs font-semibold text-amber-950 bg-amber-50/70 hover:bg-amber-50 border-amber-200/90 flex items-center justify-between">
+                  <span class="flex items-center gap-2">
+                    <svg class="w-3.5 h-3.5 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                    <span>Unit Exam Study Guide</span>
+                  </span>
+                  <span class="text-amber-700 font-bold">→</span>
+                </a>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        return `
+          <section id="${course.id}" class="flex flex-col gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 border-b border-slate-200/90 pb-3">
+              <div class="flex items-center gap-3">
+                <span class="px-2.5 py-1 rounded-lg ${badgeBg} text-white font-mono text-xs font-bold shadow-pill">${course.badge}</span>
+                <div>
+                  <h2 class="text-lg sm:text-xl font-extrabold tracking-[-0.02em] text-slate-900">${course.title}</h2>
+                  <p class="text-xs text-slate-500">${course.subtitle}</p>
+                </div>
+              </div>
+              <span class="text-xs font-mono font-semibold text-slate-500">${course.units.length} Units</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+              ${cardsHtml}
+            </div>
+          </section>
+        `;
+      }).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', renderCourses);
+  </script>
+</body>
+</html>
