@@ -31,8 +31,10 @@
     :root {
       --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
       --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
     }
     *, *::before, *::after { box-sizing: border-box; }
+    html { scrollbar-gutter: stable; }
     h1, h2, h3, h4, p { margin: 0; }
     body {
       background-color: hsl(216, 33%, 96.5%);
@@ -43,6 +45,7 @@
       color: hsl(222, 47%, 11%);
       font-feature-settings: "cv02", "cv03", "cv04", "cv11";
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
 
@@ -86,11 +89,28 @@
     }
     .tactile-btn:hover { transform: translateY(-1px); }
     .tactile-btn:active { transform: scale(0.97); }
+
+    @keyframes cardEntrance {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .stagger-card {
+      opacity: 0;
+      animation: cardEntrance 0.28s var(--ease-out-expo) forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-950">
 
-  <!-- Sticky Header (Matches Unit 4 Studio) -->
+  <!-- Sticky Header -->
   <header class="bg-white/85 backdrop-blur-xl border-b border-slate-200/80 sticky top-0 z-40">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <!-- Brand & Subtitle -->
@@ -113,17 +133,17 @@
       <div class="relative inline-grid grid-cols-3 p-1 bg-slate-200/75 border border-slate-300/60 rounded-xl w-full sm:w-auto" role="tablist" aria-label="Course Filter">
         <div id="course-slider" class="absolute top-1 bottom-1 left-1 w-[calc(33.333%-2.67px)] bg-white rounded-lg shadow-pill border border-slate-200/80 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"></div>
 
-        <button type="button" role="tab" onclick="filterCourse('all')" id="tab-course-all" class="relative z-10 px-4 py-1.5 text-xs font-semibold rounded-lg text-slate-900 transition-colors">
+        <button type="button" role="tab" aria-selected="true" onclick="filterCourse('all')" id="tab-course-all" class="tactile-btn relative z-10 px-4 py-1.5 text-xs font-semibold rounded-lg text-slate-900 transition-colors">
           All Courses
         </button>
 
-        <button type="button" role="tab" onclick="filterCourse('math2')" id="tab-course-math2" class="relative z-10 flex items-center justify-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-colors">
-          <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+        <button type="button" role="tab" aria-selected="false" onclick="filterCourse('math2')" id="tab-course-math2" class="tactile-btn relative z-10 flex items-center justify-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-colors">
+          <span class="w-2 h-2 rounded-full bg-blue-600 ring-2 ring-blue-600/20"></span>
           <span>Math 2</span>
         </button>
 
-        <button type="button" role="tab" onclick="filterCourse('math3')" id="tab-course-math3" class="relative z-10 flex items-center justify-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-colors">
-          <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+        <button type="button" role="tab" aria-selected="false" onclick="filterCourse('math3')" id="tab-course-math3" class="tactile-btn relative z-10 flex items-center justify-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-colors">
+          <span class="w-2 h-2 rounded-full bg-teal-600 ring-2 ring-teal-600/20"></span>
           <span>Math 3</span>
         </button>
       </div>
@@ -265,6 +285,7 @@
         if (btn) {
           btn.classList.toggle('text-slate-900', key === filter);
           btn.classList.toggle('text-slate-600', key !== filter);
+          btn.setAttribute('aria-selected', String(key === filter));
         }
       });
 
@@ -289,10 +310,11 @@
           ? 'bg-blue-600 hover:bg-blue-700 text-white border-blue-600 shadow-glow-blue'
           : 'bg-teal-600 hover:bg-teal-700 text-white border-teal-600 shadow-glow-teal';
 
-        const cardsHtml = course.units.map(u => {
+        const cardsHtml = course.units.map((u, idx) => {
+          const delayStyle = `style="animation-delay: ${Math.min(idx * 40, 240)}ms"`;
           if (!u.available) {
             return `
-              <article class="bg-white/75 rounded-2xl border border-slate-200/80 shadow-card border-t-4 border-t-slate-300 p-5 flex flex-col justify-between gap-5">
+              <article ${delayStyle} class="stagger-card bg-white/75 rounded-2xl border border-slate-200/80 shadow-card border-t-4 border-t-slate-300 p-5 flex flex-col justify-between gap-5">
                 <div class="flex flex-col gap-2">
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-md border bg-slate-100 text-slate-600 border-slate-200/80">${u.num}</span>
@@ -335,7 +357,7 @@
           const unitPrefix = u.folder.split('/')[1];
 
           return `
-            <article class="bg-white rounded-2xl border border-slate-200/90 shadow-card-elevated border-t-4 ${topBorder} p-5 flex flex-col justify-between gap-5">
+            <article ${delayStyle} class="stagger-card bg-white rounded-2xl border border-slate-200/90 shadow-card-elevated border-t-4 ${topBorder} p-5 flex flex-col justify-between gap-5">
               <div class="flex flex-col gap-2">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-md border ${unitPill}">${u.num}</span>

@@ -37,6 +37,7 @@
       --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
     }
     *, *::before, *::after { box-sizing: border-box; }
+    html { scrollbar-gutter: stable; }
     h1, h2, h3, h4, p { margin: 0; }
     body {
       background-color: hsl(216, 33%, 96.5%);
@@ -458,10 +459,16 @@
 
               <div class="relative">
                 <canvas id="confetti-canvas" class="pointer-events-none absolute -inset-x-6 -top-20 h-32 w-[calc(100%+3rem)] z-20"></canvas>
-                <button id="check-answer-btn" onclick="checkUserAnswer()" class="tactile-btn relative z-10 w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm py-3 px-4 rounded-xl shadow-glow-blue flex items-center justify-center gap-2">
-                  <span>Check Answer</span>
-                  <kbd class="hidden sm:inline-block text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/20 text-white">Enter</kbd>
-                </button>
+                <div class="relative z-10 flex items-center gap-2">
+                  <button type="button" id="check-answer-btn" onclick="checkUserAnswer()" class="tactile-btn flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm py-3 px-4 rounded-xl shadow-glow-blue flex items-center justify-center gap-2">
+                    <span>Check Answer</span>
+                    <kbd class="hidden sm:inline-block text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/20 text-white">Enter</kbd>
+                  </button>
+                  <button type="button" id="hint-btn" onclick="revealHint()" class="interactive-surface shrink-0 font-semibold text-sm text-slate-700 hover:text-blue-700 py-3 px-3.5 rounded-xl flex items-center justify-center gap-1.5">
+                    <svg class="w-4 h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                    <span>Hint</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -2232,7 +2239,13 @@
       }
       renderMathInContainer(inputsContainer);
 
-      // Hide Feedback & Render Solution + SVG
+      // Hide Feedback & Pre-render Solution Steps + SVG
+      if (hintSpotlightTimer) clearTimeout(hintSpotlightTimer);
+      const fbReset = document.getElementById('feedback-box');
+      if (fbReset) {
+        fbReset.onmouseenter = null;
+        fbReset.onmouseleave = null;
+      }
       document.getElementById('feedback-accordion').classList.remove('is-open');
       renderSolutionSteps();
       renderDiagram(prob, { animate: opts.animateSwap });
@@ -2255,10 +2268,8 @@
         const hoverAttrs = hasRefs
           ? `tabindex="0" onmouseenter="highlightStepRefs(${idx})" onmouseleave="clearStepRefs()" onfocus="highlightStepRefs(${idx})" onblur="clearStepRefs()"`
           : '';
-        const staggerStyle = state.showSolution ? `style="animation-delay: ${idx * 55}ms"` : '';
-        const staggerClass = state.showSolution ? 'step-stagger-card' : '';
         return `
-          <div ${hoverAttrs} ${staggerStyle} class="${staggerClass} p-4 sm:p-5 rounded-xl bg-slate-50/90 border border-slate-200/80 ${hasRefs ? 'hover:border-blue-400 hover:bg-blue-50/40 hover:shadow-xs cursor-pointer' : ''} grid grid-cols-1 lg:grid-cols-12 gap-4 items-center transition-all duration-150">
+          <div ${hoverAttrs} class="p-4 sm:p-5 rounded-xl bg-slate-50/90 border border-slate-200/80 ${hasRefs ? 'hover:border-blue-400 hover:bg-blue-50/40 hover:shadow-xs cursor-pointer' : ''} grid grid-cols-1 lg:grid-cols-12 gap-4 items-center transition-all duration-150">
             <div class="lg:col-span-6 flex flex-col gap-1.5">
               <div class="flex items-center gap-3">
                 <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-bold tabular-nums flex items-center justify-center shrink-0">${idx + 1}</span>
@@ -2273,8 +2284,9 @@
         `;
       }).join('');
 
+      // Pre-render KaTeX on load while accordion is closed so 0fr -> 1fr measures exact height on frame 1
       renderMathInContainer(stepsEl);
-      accordion.classList.toggle('is-open', state.showSolution);
+      accordion.classList.remove('is-open');
     }
 
     function selectSection(code) {
@@ -2319,12 +2331,59 @@
       }
     }
 
+    let hintSpotlightTimer = null;
+
     function toggleSolution() {
       state.showSolution = !state.showSolution;
       syncSolutionToggleUI();
       if (!state.showSolution) clearStepRefs();
-      renderSolutionSteps();
+
+      const accordion = document.getElementById('solution-accordion');
+      if (state.showSolution) {
+        document.querySelectorAll('#solution-steps > div').forEach((cardEl, idx) => {
+          cardEl.classList.remove('step-stagger-card');
+          void cardEl.offsetWidth;
+          cardEl.style.animationDelay = `${idx * 55}ms`;
+          cardEl.classList.add('step-stagger-card');
+        });
+      }
+      accordion.classList.toggle('is-open', state.showSolution);
       renderDiagram(state.currentProblem, { animate: false });
+    }
+
+    function revealHint() {
+      const prob = state.currentProblem;
+      if (!prob) return;
+      const accordion = document.getElementById('feedback-accordion');
+      const fb = document.getElementById('feedback-box');
+
+      const firstRefs = Array.isArray(prob.steps?.[0]?.refs) ? prob.steps[0].refs : [];
+      const hasRefs = firstRefs.length > 0;
+
+      fb.className = `p-4 rounded-xl text-xs sm:text-sm leading-relaxed bg-blue-50/90 border border-blue-200/90 border-l-4 border-l-blue-600 text-blue-950 ${hasRefs ? 'cursor-pointer transition-shadow hover:shadow-xs' : ''}`;
+      fb.onmouseenter = hasRefs ? () => highlightRefsByNames(firstRefs) : null;
+      fb.onmouseleave = hasRefs ? () => clearStepRefs() : null;
+
+      fb.innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <div class="flex items-center gap-1.5 font-bold text-blue-950">
+            <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+            <span>Strategy Hint</span>
+          </div>
+          ${hasRefs ? `<span class="text-[10px] font-semibold text-blue-700/80">Hover to spotlight figure</span>` : ''}
+        </div>
+        <div class="text-xs font-medium text-blue-900">${prob.hint}</div>
+      `;
+      renderMathInContainer(fb);
+      accordion.classList.add('is-open');
+
+      if (hintSpotlightTimer) clearTimeout(hintSpotlightTimer);
+      if (hasRefs) {
+        highlightRefsByNames(firstRefs);
+        hintSpotlightTimer = setTimeout(() => {
+          if (!fb.matches(':hover')) clearStepRefs();
+        }, 1800);
+      }
     }
 
     function checkUserAnswer() {
@@ -2340,7 +2399,9 @@
       const fb = document.getElementById('feedback-box');
       const card = document.getElementById('problem-card');
 
-      accordion.classList.add('is-open');
+      if (hintSpotlightTimer) clearTimeout(hintSpotlightTimer);
+      fb.onmouseenter = null;
+      fb.onmouseleave = null;
 
       if (isCorrect) {
         fireSuccessConfetti();
@@ -2366,6 +2427,8 @@
         fb.innerHTML = `<div class="font-bold text-amber-950 mb-1">Not quite yet — quick hint:</div><div class="text-xs font-medium text-amber-900">${prob.hint}</div>`;
         renderMathInContainer(fb);
       }
+
+      accordion.classList.add('is-open');
     }
 
     // Global Keyboard Shortcuts & Click-Outside Popover Closing
