@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Unit 4 Problem Sets — Interactive Geometry Studio</title>
+  <title>AHS BAM — Math 2 Unit 4 Problem Sets</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -293,34 +293,13 @@
   <!-- Header -->
   <header class="bg-white/85 backdrop-blur-xl border-b border-slate-200/80 sticky top-0 z-40">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <!-- Brand & Mastery Progress -->
-      <div class="flex items-center justify-between sm:justify-start gap-4 min-w-0">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-slate-900 to-slate-700 text-white flex items-center justify-center font-extrabold text-xs tracking-tight shadow-pill shrink-0 ring-1 ring-slate-900/10">
-            U4
-          </div>
-          <div class="flex flex-col min-w-0">
-            <div class="flex items-center gap-2">
-              <h1 class="text-sm sm:text-base font-extrabold tracking-[-0.02em] text-slate-900 truncate">Unit 4 Problem Sets</h1>
-              <span class="hidden lg:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200/80">
-                Interactive Studio
-              </span>
-            </div>
-            <span class="text-[11px] font-medium text-slate-500 truncate">Worksheet + 2 Practice Variants per Task</span>
-          </div>
-        </div>
-
-        <!-- Live Mastery Meter -->
-        <div class="flex items-center gap-2.5 pl-3 sm:border-l border-slate-200/90 shrink-0" title="Problems solved in this browser">
-          <div class="flex flex-col items-end sm:items-start gap-1">
-            <div class="flex items-center gap-1.5 text-[11px] font-bold tabular-nums text-slate-700">
-              <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              <span id="mastery-count-label">0 / 87 Solved</span>
-            </div>
-            <div class="w-24 h-1.5 rounded-full bg-slate-200/90 overflow-hidden">
-              <div id="mastery-bar-fill" class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-300 ease-out" style="width: 0%"></div>
-            </div>
-          </div>
+      <!-- Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="../../index.html" class="w-9 h-9 rounded-xl bg-gradient-to-br from-slate-900 to-slate-700 text-white flex items-center justify-center font-extrabold text-xs tracking-tight shadow-pill shrink-0 ring-1 ring-slate-900/10">
+          BAM
+        </a>
+        <div class="flex items-center gap-2 min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-[-0.02em] text-slate-900 truncate">Unit 4 Problem Sets</h1>
         </div>
       </div>
 
@@ -364,12 +343,6 @@
         <div class="flex items-center gap-2 flex-wrap">
           <span id="section-badge" class="text-xs font-bold tracking-wide uppercase px-2.5 py-0.5 rounded-md bg-blue-100/90 text-blue-950 border border-blue-200/70">4.1</span>
           <span id="standard-badge" class="text-xs font-mono font-medium text-slate-500">Standard G.CO.10</span>
-          <span class="hidden sm:inline text-slate-300">•</span>
-          <span class="hidden sm:inline-flex items-center gap-1 text-[11px] text-slate-500">
-            Use <kbd class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600 shadow-2xs">←</kbd>
-            <kbd class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600 shadow-2xs">→</kbd> to switch tasks,
-            <kbd class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600 shadow-2xs">S</kbd> for solution
-          </span>
         </div>
         <h2 id="section-title" class="text-xl sm:text-2xl font-extrabold tracking-[-0.03em] leading-tight text-slate-900">
           4.1 - Triangle Angle-Sum and Exterior Angles
@@ -418,15 +391,12 @@
         <div id="variant-pill-indicator" class="sliding-indicator rounded-lg bg-blue-600 shadow-glow-blue opacity-0"></div>
         <button onclick="selectVariant(0)" id="btn-var-0" class="tactile-btn relative z-10 text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5">
           <span>Worksheet Problem</span>
-          <span id="var-check-0" class="hidden text-[10px]">✓</span>
         </button>
         <button onclick="selectVariant(1)" id="btn-var-1" class="tactile-btn relative z-10 text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5">
           <span>Practice 1</span>
-          <span id="var-check-1" class="hidden text-[10px]">✓</span>
         </button>
         <button onclick="selectVariant(2)" id="btn-var-2" class="tactile-btn relative z-10 text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5">
           <span>Practice 2</span>
-          <span id="var-check-2" class="hidden text-[10px]">✓</span>
         </button>
       </div>
 
@@ -473,10 +443,6 @@
             <div class="flex items-center justify-between gap-2">
               <span id="tier-tag" class="text-xs font-bold px-2.5 py-1 rounded-md bg-teal-100/80 text-teal-950 border border-teal-200/80">
                 Mild Tier
-              </span>
-              <span id="solved-status-pill" class="hidden items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 animate-check">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                <span>Solved</span>
               </span>
             </div>
 
@@ -1297,8 +1263,6 @@
       spicy:  { label: 'Spicy Tier',  index: 2, topBorder: 'border-t-rose-600',  badgeBg: 'bg-rose-100/85 text-rose-950 border-rose-200/80' }
     };
 
-    const STORAGE_KEY = 'u4_geometry_solved_v1';
-
     let state = {
       section: '4.1',
       tier: 'mild',
@@ -1307,69 +1271,8 @@
       showSolution: false,
       sectionMenuOpen: false,
       currentProblem: null,
-      plottedPoints: [],
-      solvedSet: new Set()
+      plottedPoints: []
     };
-
-    function loadSolvedState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const arr = JSON.parse(raw);
-          if (Array.isArray(arr)) state.solvedSet = new Set(arr);
-        }
-      } catch (_) {}
-    }
-
-    function saveSolvedState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.solvedSet]));
-      } catch (_) {}
-    }
-
-    function problemKey(sec, tier, pIdx, vIdx) {
-      return `${sec}:${tier}:${pIdx}:${vIdx}`;
-    }
-
-    function countCurriculumTotals(secFilter = null) {
-      let total = 0;
-      let solved = 0;
-      Object.values(CURRICULUM).forEach(sec => {
-        if (secFilter && sec.code !== secFilter) return;
-        ['mild', 'medium', 'spicy'].forEach(t => {
-          sec.tiers[t].forEach((taskObj, pIdx) => {
-            taskObj.variants.forEach((_, vIdx) => {
-              total++;
-              if (state.solvedSet.has(problemKey(sec.code, t, pIdx, vIdx))) solved++;
-            });
-          });
-        });
-      });
-      return { total, solved };
-    }
-
-    function updateMasteryUI() {
-      const { total, solved } = countCurriculumTotals();
-      const label = document.getElementById('mastery-count-label');
-      const fill = document.getElementById('mastery-bar-fill');
-      if (label) label.textContent = `${solved} / ${total} Solved`;
-      if (fill) fill.style.width = `${total ? Math.round((solved / total) * 100) : 0}%`;
-
-      const curSolved = state.solvedSet.has(problemKey(state.section, state.tier, state.problemIdx, state.variantIdx));
-      const pill = document.getElementById('solved-status-pill');
-      if (pill) {
-        pill.classList.toggle('hidden', !curSolved);
-        pill.classList.toggle('inline-flex', curSolved);
-      }
-
-      [0, 1, 2].forEach(vIdx => {
-        const chk = document.getElementById(`var-check-${vIdx}`);
-        if (chk) {
-          const isVarSolved = state.solvedSet.has(problemKey(state.section, state.tier, state.problemIdx, vIdx));
-          chk.classList.toggle('hidden', !isVarSolved);
-        }
-      });
-    }
 
     // =========================================================================
     // MICRO-CONFETTI PARTICLE ENGINE (Zero-dependency Canvas Burst)
@@ -2028,7 +1931,6 @@
       const listEl = document.getElementById('section-options-list');
       listEl.innerHTML = Object.values(CURRICULUM).map(sec => {
         const active = sec.code === state.section;
-        const { total, solved } = countCurriculumTotals(sec.code);
         return `
           <button
             type="button"
@@ -2046,9 +1948,6 @@
                 <span class="text-[10px] font-mono text-slate-500">${sec.standard}</span>
               </div>
             </div>
-            <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full ${solved === total ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'} shrink-0">
-              ${solved}/${total}
-            </span>
           </button>
         `;
       }).join('');
@@ -2240,13 +2139,11 @@
         btn.classList.toggle('text-slate-600', t !== state.tier);
       });
 
-      // Problem Selector Strip with Mastery Checkmarks
+      // Problem Selector Strip
       document.getElementById('problem-count-label').textContent = `${taskList.length} Tasks`;
       const stripEl = document.getElementById('problem-selector-strip');
       stripEl.innerHTML = taskList.map((item, idx) => {
         const active = idx === state.problemIdx;
-        const anySolved = [0, 1, 2].some(v => state.solvedSet.has(problemKey(state.section, state.tier, idx, v)));
-        const allSolved = [0, 1, 2].every(v => state.solvedSet.has(problemKey(state.section, state.tier, idx, v)));
         return `
           <button
             onclick="selectProblem(${idx})"
@@ -2258,12 +2155,6 @@
             }"
           >
             <span>${item.task}</span>
-            ${allSolved
-              ? `<span class="inline-flex items-center justify-center w-4 h-4 rounded-full ${active ? 'bg-emerald-400/25 text-emerald-300' : 'bg-emerald-100 text-emerald-700'} text-[10px] font-extrabold">✓</span>`
-              : anySolved
-                ? `<span class="w-1.5 h-1.5 rounded-full ${active ? 'bg-emerald-400' : 'bg-emerald-500'}"></span>`
-                : ''
-            }
           </button>
         `;
       }).join('');
@@ -2345,7 +2236,6 @@
 
       // Hide Feedback & Render Solution + SVG
       document.getElementById('feedback-accordion').classList.remove('is-open');
-      updateMasteryUI();
       renderSolutionSteps();
       renderDiagram(prob, { animate: opts.animateSwap });
       if (opts.animateSwap) animateProblemBodyEntrance();
@@ -2455,27 +2345,6 @@
       accordion.classList.add('is-open');
 
       if (isCorrect) {
-        const key = problemKey(state.section, state.tier, state.problemIdx, state.variantIdx);
-        state.solvedSet.add(key);
-        saveSolvedState();
-        updateMasteryUI();
-        renderSectionMenu();
-
-        // Refresh strip checkmarks without resetting current inputs
-        const stripBtns = document.querySelectorAll('#problem-selector-strip button');
-        if (stripBtns[state.problemIdx]) {
-          const allSolved = [0, 1, 2].every(v => state.solvedSet.has(problemKey(state.section, state.tier, state.problemIdx, v)));
-          const label = CURRICULUM[state.section].tiers[state.tier][state.problemIdx].task;
-          stripBtns[state.problemIdx].innerHTML = `
-            <span>${label}</span>
-            ${allSolved
-              ? `<span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-400/25 text-emerald-300 text-[10px] font-extrabold">✓</span>`
-              : `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>`
-            }
-          `;
-          requestAnimationFrame(syncAllIndicators);
-        }
-
         fireSuccessConfetti();
 
         const nextLabel = state.variantIdx < 2 ? `Try Practice ${state.variantIdx + 1} →` : 'Next Task →';
@@ -2485,10 +2354,7 @@
             <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 animate-check">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8" d="M5 13l4 4L19 7"/></svg>
             </span>
-            <div>
-              <div class="font-bold text-emerald-950">Correct! Nice work.</div>
-              <div class="text-xs text-emerald-800">Progress saved to your Unit 4 mastery bar.</div>
-            </div>
+            <div class="font-bold text-emerald-950">Correct! Nice work.</div>
           </div>
           <button type="button" onclick="advanceNext()" class="tactile-btn shrink-0 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-2xs">
             ${nextLabel}
@@ -2533,7 +2399,6 @@
     });
 
     window.addEventListener('DOMContentLoaded', () => {
-      loadSolvedState();
       renderWorkspace({ animateSwap: true });
     });
   </script>
