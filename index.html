@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AHS BAM — Math 2 &amp; Math 3</title>
+  <title>AHS BAM — Math 2, Math 3 &amp; Precalculus</title>
+  <link rel="icon" type="image/png" href="assets/images/ahs-logo.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,6 +23,7 @@
             'pill': '0 1px 2px hsla(222, 47%, 11%, 0.08), 0 2px 6px hsla(222, 47%, 11%, 0.05)',
             'glow-blue': '0 4px 14px -2px hsla(221, 83%, 53%, 0.38)',
             'glow-teal': '0 4px 14px -2px hsla(172, 66%, 35%, 0.35)',
+            'glow-violet': '0 4px 14px -2px hsla(262, 83%, 58%, 0.36)',
           }
         }
       }
@@ -40,6 +42,7 @@
       background-color: hsl(216, 33%, 96.5%);
       background-image:
         radial-gradient(at 15% 0%, hsla(217, 91%, 60%, 0.07) 0px, transparent 48%),
+        radial-gradient(at 55% 0%, hsla(262, 83%, 58%, 0.045) 0px, transparent 45%),
         radial-gradient(at 85% 5%, hsla(172, 66%, 50%, 0.06) 0px, transparent 45%);
       background-attachment: fixed;
       color: hsl(222, 47%, 11%);
@@ -49,16 +52,21 @@
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
 
-    /* Subtle Drafting Grid Accent */
-    .drafting-header-strip {
-      background-color: #ffffff;
-      background-image:
-        linear-gradient(to right, hsla(214, 32%, 91%, 0.45) 1px, transparent 1px),
-        linear-gradient(to bottom, hsla(214, 32%, 91%, 0.45) 1px, transparent 1px),
-        radial-gradient(hsl(214, 24%, 81%) 1px, transparent 1px);
-      background-size: 80px 80px, 80px 80px, 20px 20px;
-      background-position: center center;
+    /* Sliding Segmented Control Indicator */
+    .sliding-indicator {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      will-change: transform, width, height;
+      transition:
+        transform 0.24s var(--ease-spring),
+        width 0.24s var(--ease-spring),
+        height 0.24s var(--ease-spring),
+        opacity 0.15s ease;
     }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
     /* Tactile Surfaces & Buttons */
     .interactive-surface {
@@ -115,36 +123,38 @@
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <!-- Brand & Subtitle -->
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-slate-900 to-slate-700 text-white flex items-center justify-center font-extrabold text-xs tracking-tight shadow-pill shrink-0 ring-1 ring-slate-900/10">
-          BAM
-        </div>
-        <div class="flex flex-col min-w-0">
-          <div class="flex items-center gap-2">
-            <h1 class="text-sm sm:text-base font-extrabold tracking-[-0.02em] text-slate-900 truncate">AHS BAM</h1>
-            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200/80">
-              Math 2 &amp; Math 3
-            </span>
-          </div>
-          <span class="text-[11px] font-medium text-slate-500 truncate">Notes • Problem Set • Unit Exam Study Guide</span>
+        <a href="index.html" title="AHS BAM Home" class="tactile-btn shrink-0 flex items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40">
+          <img src="assets/images/ahs-logo.png" alt="Avenal High School" class="w-10 h-10 object-contain" />
+        </a>
+        <div class="flex items-center gap-2 min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-[-0.02em] text-slate-900 truncate">AHS BAM</h1>
+          <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200/80">
+            Math 2 • Math 3 • Precalculus
+          </span>
         </div>
       </div>
 
-      <!-- Course Filter Segmented Control -->
-      <div class="relative inline-grid grid-cols-3 p-1 bg-slate-200/75 border border-slate-300/60 rounded-xl w-full sm:w-auto" role="tablist" aria-label="Course Filter">
-        <div id="course-slider" class="absolute top-1 bottom-1 left-1 w-[calc(33.333%-2.67px)] bg-white rounded-lg shadow-pill border border-slate-200/80 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"></div>
+      <!-- 4-Course Filter Segmented Control -->
+      <div id="course-filter-wrap" class="relative inline-flex items-center gap-1 p-1 bg-slate-200/75 border border-slate-300/60 rounded-xl w-full sm:w-auto overflow-x-auto no-scrollbar" role="tablist" aria-label="Course Filter">
+        <div id="course-slider" class="sliding-indicator bg-white rounded-lg shadow-pill border border-slate-200/80 opacity-0"></div>
 
-        <button type="button" role="tab" aria-selected="true" onclick="filterCourse('all')" id="tab-course-all" class="tactile-btn relative z-10 px-4 py-1.5 text-xs font-semibold rounded-lg text-slate-900 transition-colors">
-          All Courses
+        <button type="button" role="tab" aria-selected="true" onclick="filterCourse('all')" id="tab-course-all" class="tactile-btn relative z-10 px-3.5 py-1.5 text-xs font-semibold rounded-lg text-slate-900 whitespace-nowrap transition-colors">
+          All
         </button>
 
-        <button type="button" role="tab" aria-selected="false" onclick="filterCourse('math2')" id="tab-course-math2" class="tactile-btn relative z-10 flex items-center justify-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-colors">
-          <span class="w-2 h-2 rounded-full bg-blue-600 ring-2 ring-blue-600/20"></span>
+        <button type="button" role="tab" aria-selected="false" onclick="filterCourse('math2')" id="tab-course-math2" class="tactile-btn relative z-10 flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 whitespace-nowrap transition-colors">
+          <span class="w-2 h-2 rounded-full bg-blue-600 ring-2 ring-blue-600/20 shrink-0"></span>
           <span>Math 2</span>
         </button>
 
-        <button type="button" role="tab" aria-selected="false" onclick="filterCourse('math3')" id="tab-course-math3" class="tactile-btn relative z-10 flex items-center justify-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-colors">
-          <span class="w-2 h-2 rounded-full bg-teal-600 ring-2 ring-teal-600/20"></span>
+        <button type="button" role="tab" aria-selected="false" onclick="filterCourse('math3')" id="tab-course-math3" class="tactile-btn relative z-10 flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 whitespace-nowrap transition-colors">
+          <span class="w-2 h-2 rounded-full bg-teal-600 ring-2 ring-teal-600/20 shrink-0"></span>
           <span>Math 3</span>
+        </button>
+
+        <button type="button" role="tab" aria-selected="false" onclick="filterCourse('precalculus')" id="tab-course-precalculus" class="tactile-btn relative z-10 flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 whitespace-nowrap transition-colors">
+          <span class="w-2 h-2 rounded-full bg-violet-600 ring-2 ring-violet-600/20 shrink-0"></span>
+          <span>Precalculus</span>
         </button>
       </div>
     </div>
@@ -153,19 +163,121 @@
   <!-- Main Workspace -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-8">
 
-    <!-- Overview Banner -->
-    <section class="drafting-header-strip rounded-2xl border border-slate-200/90 shadow-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-      <div class="flex flex-col gap-1">
-        <div class="flex items-center gap-2">
-          <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-blue-100/90 text-blue-950 border border-blue-200/70">Curriculum Directory</span>
-          <span class="text-xs font-mono font-medium text-slate-500">10 Units</span>
+    <!-- Simple Light-Mode Overview Banner -->
+    <section class="relative rounded-2xl bg-white border border-slate-200/90 shadow-card overflow-hidden">
+      <div class="h-[3px] w-full bg-gradient-to-r from-blue-600 via-teal-500 to-violet-600"></div>
+      <div class="relative bg-gradient-to-br from-blue-50/40 via-white to-violet-50/40">
+        <!-- Banner Illustration -->
+        <img
+          src="assets/images/gojo-doodle.jpg"
+          alt=""
+          aria-hidden="true"
+          class="hidden md:block absolute right-6 top-1/2 -translate-y-1/2 h-36 lg:h-40 w-auto object-contain select-none pointer-events-none mix-blend-multiply opacity-25"
+        />
+
+        <div class="relative z-10 p-5 sm:p-7 md:pr-52 flex flex-col gap-4">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-slate-400">Avenal High School</p>
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-[-0.03em] text-slate-900 mt-0.5">
+              BAM Math Resources
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 max-w-xl leading-relaxed mt-1">
+              Guided notes, tiered problem sets, and practice exams for Math 2, Math 3, and Precalculus.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100/90 text-slate-700 border border-slate-200/80">
+              <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+              <span>Notes</span>
+            </span>
+
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50/80 text-blue-900 border border-blue-200/70">
+              <span class="inline-flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+              </span>
+              <span>Mild • Medium • Spicy</span>
+            </span>
+
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50/80 text-amber-950 border border-amber-200/80">
+              <svg class="w-3.5 h-3.5 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+              <span>Exam Study Guides</span>
+            </span>
+          </div>
         </div>
-        <h2 class="text-xl sm:text-2xl font-extrabold tracking-[-0.03em] text-slate-900 mt-1">
-          Select Your Course &amp; Unit
-        </h2>
-        <p class="text-xs sm:text-sm text-slate-600 max-w-2xl">
-          Every unit includes structured <strong>Notes</strong>, an interactive tiered <strong>Problem Set</strong> (Mild, Medium, Spicy), and a <strong>Unit Exam Study Guide</strong>.
-        </p>
+      </div>
+    </section>
+
+    <!-- Running Pacing Calendar -->
+    <section id="pacing-calendar" aria-label="Running Pacing Calendar" class="bg-white rounded-2xl border border-slate-200/90 shadow-card overflow-hidden">
+      <!-- Calendar Header Bar -->
+      <div class="px-5 py-3.5 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-slate-100 border border-slate-200/80 text-slate-700 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 min-w-0">
+            <h3 id="calendar-month-label" class="text-base sm:text-lg font-extrabold tracking-[-0.02em] text-slate-900"></h3>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200/80">Pacing Calendar</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="calendar-jump-scheduled" onclick="jumpCalendarScheduled()" class="hidden interactive-surface px-2.5 py-1.5 rounded-lg text-xs font-semibold text-blue-700">
+            Scheduled Month
+          </button>
+          <button type="button" onclick="shiftCalendarMonth(-1)" aria-label="Previous month" class="interactive-surface w-8 h-8 rounded-lg flex items-center justify-center text-slate-600">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <button type="button" id="calendar-today-btn" onclick="jumpCalendarToday()" class="interactive-surface px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700">
+            Today
+          </button>
+          <button type="button" onclick="shiftCalendarMonth(1)" aria-label="Next month" class="interactive-surface w-8 h-8 rounded-lg flex items-center justify-center text-slate-600">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Traditional 7-Column Monthly Calendar Grid -->
+      <div class="overflow-x-auto">
+        <div class="min-w-[680px]">
+          <div class="grid grid-cols-7 border-b border-slate-200/90 bg-slate-50/70 text-center">
+            <div class="py-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Sun</div>
+            <div class="py-2 text-[11px] font-bold uppercase tracking-wider text-slate-600">Mon</div>
+            <div class="py-2 text-[11px] font-bold uppercase tracking-wider text-slate-600">Tue</div>
+            <div class="py-2 text-[11px] font-bold uppercase tracking-wider text-slate-600">Wed</div>
+            <div class="py-2 text-[11px] font-bold uppercase tracking-wider text-slate-600">Thu</div>
+            <div class="py-2 text-[11px] font-bold uppercase tracking-wider text-slate-600">Fri</div>
+            <div class="py-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Sat</div>
+          </div>
+          <div id="calendar-month-grid" class="divide-y divide-slate-200/85"></div>
+        </div>
+      </div>
+
+      <!-- Compact Legend -->
+      <div class="px-5 py-2 bg-slate-50/70 border-t border-slate-200/80 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-xs bg-blue-100 border border-blue-300"></span>
+          <span>Lesson</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-xs bg-amber-100 border border-amber-300"></span>
+          <span>Review</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-xs bg-rose-600"></span>
+          <span>Exam</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-xs bg-slate-800"></span>
+          <span>BAM Meeting</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-xs bg-emerald-600"></span>
+          <span>Important Dates</span>
+        </span>
       </div>
     </section>
 
@@ -182,7 +294,6 @@
     const COURSES = [
       {
         id: 'math2',
-        badge: 'IM2',
         title: 'Integrated Math 2',
         subtitle: 'Geometry, Triangle Relationships & Quadratic Foundations',
         accent: 'blue',
@@ -212,7 +323,6 @@
       },
       {
         id: 'math3',
-        badge: 'IM3',
         title: 'Integrated Math 3',
         subtitle: 'Functions, Polynomials & Rational/Radical Relationships',
         accent: 'teal',
@@ -267,20 +377,183 @@
             available: false
           }
         ]
+      },
+      {
+        id: 'precalculus',
+        title: 'Precalculus',
+        subtitle: 'Trigonometry, Vectors, Polar Coordinates, Conics & Limits',
+        accent: 'violet',
+        units: [
+          {
+            folder: 'precalculus/unit1',
+            num: 'Unit 1',
+            title: 'Unit 1 — TBA',
+            desc: 'Notes, interactive problem set, and unit exam study guide coming soon.',
+            available: false
+          },
+          {
+            folder: 'precalculus/unit2',
+            num: 'Unit 2',
+            title: 'Unit 2 — TBA',
+            desc: 'Notes, interactive problem set, and unit exam study guide coming soon.',
+            available: false
+          },
+          {
+            folder: 'precalculus/unit3',
+            num: 'Unit 3',
+            title: 'Unit 3 — TBA',
+            desc: 'Notes, interactive problem set, and unit exam study guide coming soon.',
+            available: false
+          },
+          {
+            folder: 'precalculus/unit4',
+            num: 'Unit 4',
+            title: 'Unit 4 — TBA',
+            desc: 'Notes, interactive problem set, and unit exam study guide coming soon.',
+            available: false
+          },
+          {
+            folder: 'precalculus/unit5',
+            num: 'Unit 5',
+            title: 'Unit 5 — TBA',
+            desc: 'Notes, interactive problem set, and unit exam study guide coming soon.',
+            available: false
+          },
+          {
+            folder: 'precalculus/unit6',
+            num: 'Unit 6',
+            title: 'Unit 6 — TBA',
+            desc: 'Notes, interactive problem set, and unit exam study guide coming soon.',
+            available: false
+          }
+        ]
       }
     ];
 
+    const ACCENT_STYLES = {
+      blue: {
+        topBorder: 'border-t-blue-600',
+        unitPill: 'bg-blue-100/90 text-blue-950 border-blue-200/70',
+        primaryBtn: 'bg-blue-600 hover:bg-blue-700 text-white border-blue-600 shadow-glow-blue'
+      },
+      teal: {
+        topBorder: 'border-t-teal-600',
+        unitPill: 'bg-teal-100/85 text-teal-950 border-teal-200/80',
+        primaryBtn: 'bg-teal-600 hover:bg-teal-700 text-white border-teal-600 shadow-glow-teal'
+      },
+      violet: {
+        topBorder: 'border-t-violet-600',
+        unitPill: 'bg-violet-100/85 text-violet-950 border-violet-200/80',
+        primaryBtn: 'bg-violet-600 hover:bg-violet-700 text-white border-violet-600 shadow-glow-violet'
+      }
+    };
+
+    // =========================================================================
+    // RUNNING PACING CALENDAR EVENTS (Multi-day range bars)
+    // =========================================================================
+    const PACING_EVENTS = [
+      // December 2026 — Unit 4 & Finals
+      { start: '2026-12-01', end: '2026-12-02', label: '4.2 Congruence & CPCTC', course: 'math2', type: 'lesson', href: 'math2/unit4/unit4-problem-sets.html?section=4.2' },
+      { start: '2026-12-03', end: '2026-12-04', label: '4.3 Dilations & Similarity', course: 'math2', type: 'lesson', href: 'math2/unit4/unit4-problem-sets.html?section=4.3' },
+      { start: '2026-12-05', end: '2026-12-05', label: 'BAM Meeting', course: 'all', type: 'meeting' },
+      { start: '2026-12-05', end: '2026-12-06', label: '4.4 Proportional Parts', course: 'math2', type: 'lesson', href: 'math2/unit4/unit4-problem-sets.html?section=4.4' },
+      { start: '2026-12-07', end: '2026-12-11', label: 'Unit 4 Review', course: 'math2', type: 'review', href: 'math2/unit4/unit4-study-guide.html' },
+      { start: '2026-12-12', end: '2026-12-12', label: 'BAM Meeting', course: 'all', type: 'meeting' },
+      { start: '2026-12-12', end: '2026-12-12', label: 'Unit 4 Exam', course: 'math2', type: 'exam' },
+      { start: '2026-12-14', end: '2026-12-18', label: 'No Assignments — Focus on Other Finals', course: 'all', type: 'notice' },
+      { start: '2026-12-19', end: '2026-12-19', label: 'BAM Meeting', course: 'all', type: 'meeting' },
+
+      // December 2026 — Unit 5
+      { start: '2026-12-20', end: '2026-12-21', label: 'Unit 5.1', course: 'math2', type: 'lesson' },
+      { start: '2026-12-22', end: '2026-12-23', label: 'Unit 5.2', course: 'math2', type: 'lesson' },
+      { start: '2026-12-27', end: '2026-12-28', label: 'Unit 5.3', course: 'math2', type: 'lesson' },
+      { start: '2026-12-29', end: '2026-12-30', label: 'Unit 5.4', course: 'math2', type: 'lesson' },
+
+      // January 2027 — Unit 6 & Spring Semester
+      { start: '2027-01-03', end: '2027-01-04', label: 'Unit 6.1', course: 'math2', type: 'lesson' },
+      { start: '2027-01-05', end: '2027-01-06', label: 'Unit 6.2', course: 'math2', type: 'lesson' },
+      { start: '2027-01-07', end: '2027-01-08', label: 'Unit 6.3', course: 'math2', type: 'lesson' },
+      { start: '2027-01-09', end: '2027-01-09', label: 'BAM Meeting', course: 'all', type: 'meeting' },
+      { start: '2027-01-09', end: '2027-01-10', label: 'Unit 6.4', course: 'math2', type: 'lesson' },
+      { start: '2027-01-11', end: '2027-01-11', label: 'FIRST DAY OF SPRING SEMESTER', course: 'all', type: 'milestone' },
+      { start: '2027-01-11', end: '2027-01-15', label: 'Unit 5 Review', course: 'math2', type: 'review' },
+      { start: '2027-01-16', end: '2027-01-16', label: 'BAM Meeting', course: 'all', type: 'meeting' },
+      { start: '2027-01-16', end: '2027-01-16', label: 'Unit 5 Exam', course: 'math2', type: 'exam' },
+      { start: '2027-01-18', end: '2027-01-22', label: 'Unit 6 Review', course: 'math2', type: 'review' },
+      { start: '2027-01-23', end: '2027-01-23', label: 'BAM Meeting', course: 'all', type: 'meeting' },
+      { start: '2027-01-23', end: '2027-01-23', label: 'Unit 6 Exam', course: 'math2', type: 'exam' }
+    ];
+
+    function getEventRibbonClass(ev) {
+      const isClickable = Boolean(ev.href) && ev.type !== 'exam';
+      if (ev.type === 'exam') {
+        return 'bg-rose-600 text-white border border-rose-700 font-bold shadow-2xs';
+      }
+      if (ev.type === 'meeting') {
+        return 'bg-slate-800 text-white border border-slate-900 font-semibold shadow-2xs';
+      }
+      if (ev.type === 'milestone') {
+        return 'bg-emerald-600 text-white border border-emerald-700 font-bold shadow-2xs';
+      }
+      if (ev.type === 'review') {
+        return `bg-amber-100 text-amber-950 border border-amber-300/90 ${isClickable ? 'hover:bg-amber-200/80 ' : ''}font-semibold`;
+      }
+      if (ev.type === 'notice') {
+        return 'bg-slate-100 text-slate-600 border border-dashed border-slate-300 font-medium';
+      }
+      if (ev.course === 'math3') {
+        return `bg-teal-100 text-teal-950 border border-teal-200/90 ${isClickable ? 'hover:bg-teal-200/80 ' : ''}font-semibold`;
+      }
+      if (ev.course === 'precalculus') {
+        return `bg-violet-100 text-violet-950 border border-violet-200/90 ${isClickable ? 'hover:bg-violet-200/80 ' : ''}font-semibold`;
+      }
+      return `bg-blue-100 text-blue-950 border border-blue-200/90 ${isClickable ? 'hover:bg-blue-200/80 ' : ''}font-semibold`;
+    }
+
+    function toLocalISO(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseLocalISO(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDays(d, n) {
+      return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+    }
+
+    function diffDays(d1, d2) {
+      const a = new Date(d1.getFullYear(), d1.getMonth(), d1.getDate());
+      const b = new Date(d2.getFullYear(), d2.getMonth(), d2.getDate());
+      return Math.round((b - a) / 86400000);
+    }
+
     let activeFilter = 'all';
+    const initialToday = new Date();
+    let calendarYear = initialToday.getFullYear();
+    let calendarMonth = initialToday.getMonth();
+
+    function syncCourseSlider() {
+      const wrap = document.getElementById('course-filter-wrap');
+      const activeBtn = document.getElementById(`tab-course-${activeFilter}`);
+      const slider = document.getElementById('course-slider');
+      if (!wrap || !activeBtn || !slider) return;
+      if (activeBtn.offsetWidth === 0) return;
+
+      slider.style.width = `${activeBtn.offsetWidth}px`;
+      slider.style.height = `${activeBtn.offsetHeight}px`;
+      slider.style.transform = `translate3d(${activeBtn.offsetLeft}px, ${activeBtn.offsetTop}px, 0)`;
+      slider.style.opacity = '1';
+    }
 
     function filterCourse(filter) {
       activeFilter = filter;
-      const indexMap = { all: 0, math2: 1, math3: 2 };
-      const slider = document.getElementById('course-slider');
-      if (slider) {
-        slider.style.transform = `translateX(${indexMap[filter] * 100}%)`;
-      }
 
-      ['all', 'math2', 'math3'].forEach(key => {
+      ['all', 'math2', 'math3', 'precalculus'].forEach(key => {
         const btn = document.getElementById(`tab-course-${key}`);
         if (btn) {
           btn.classList.toggle('text-slate-900', key === filter);
@@ -289,7 +562,198 @@
         }
       });
 
+      syncCourseSlider();
+      renderPacingCalendar();
       renderCourses();
+    }
+
+    function shiftCalendarMonth(deltaMonths) {
+      const d = new Date(calendarYear, calendarMonth + deltaMonths, 1);
+      calendarYear = d.getFullYear();
+      calendarMonth = d.getMonth();
+      renderPacingCalendar();
+    }
+
+    function jumpCalendarToday() {
+      const today = new Date();
+      calendarYear = today.getFullYear();
+      calendarMonth = today.getMonth();
+      renderPacingCalendar();
+    }
+
+    function jumpCalendarScheduled() {
+      if (PACING_EVENTS.length === 0) return;
+      const sorted = [...PACING_EVENTS].sort((a, b) => a.start.localeCompare(b.start));
+      const todayISO = toLocalISO(new Date());
+      const nearest = sorted.find(ev => ev.end >= todayISO) || sorted[sorted.length - 1];
+      const dt = parseLocalISO(nearest.start);
+      calendarYear = dt.getFullYear();
+      calendarMonth = dt.getMonth();
+      renderPacingCalendar();
+    }
+
+    function renderPacingCalendar() {
+      const monthLabelEl = document.getElementById('calendar-month-label');
+      const gridEl = document.getElementById('calendar-month-grid');
+      const jumpBtn = document.getElementById('calendar-jump-scheduled');
+      if (!monthLabelEl || !gridEl) return;
+
+      const today = new Date();
+      const todayISO = toLocalISO(today);
+
+      const monthTitleFmt = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' });
+      const shortMonthFmt = new Intl.DateTimeFormat('en-US', { month: 'short' });
+      monthLabelEl.textContent = monthTitleFmt.format(new Date(calendarYear, calendarMonth, 1));
+
+      const visibleEvents = PACING_EVENTS.filter(ev =>
+        activeFilter === 'all' || ev.course === 'all' || ev.course === activeFilter
+      );
+
+      // Traditional 7-column Monthly Calendar Grid with Spanning Multi-Day Event Lanes
+      const firstOfMonth = new Date(calendarYear, calendarMonth, 1);
+      const startDow = firstOfMonth.getDay();
+      const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
+      const numWeeks = Math.ceil((startDow + daysInMonth) / 7);
+      const gridStart = new Date(calendarYear, calendarMonth, 1 - startDow);
+
+      let monthHasAnyEntry = false;
+      const typeOrder = { milestone: 0, meeting: 1, exam: 2, review: 3, notice: 4, lesson: 5 };
+
+      const weeksHtml = Array.from({ length: numWeeks }, (_, w) => {
+        const weekStart = addDays(gridStart, w * 7);
+        const weekEnd = addDays(weekStart, 6);
+        const weekStartISO = toLocalISO(weekStart);
+        const weekEndISO = toLocalISO(weekEnd);
+
+        // Clip overlapping events to this week [0..6]
+        const segments = visibleEvents
+          .filter(ev => ev.start <= weekEndISO && ev.end >= weekStartISO)
+          .map(ev => {
+            monthHasAnyEntry = true;
+            const evStart = parseLocalISO(ev.start);
+            const evEnd = parseLocalISO(ev.end);
+            const startCol = Math.max(0, diffDays(weekStart, evStart));
+            const endCol = Math.min(6, diffDays(weekStart, evEnd));
+            return {
+              ev,
+              startCol,
+              endCol,
+              span: endCol - startCol + 1,
+              continuesLeft: ev.start < weekStartISO,
+              continuesRight: ev.end > weekEndISO
+            };
+          })
+          .sort((a, b) => {
+            if (a.startCol !== b.startCol) return a.startCol - b.startCol;
+            if (b.span !== a.span) return b.span - a.span;
+            return (typeOrder[a.ev.type] ?? 9) - (typeOrder[b.ev.type] ?? 9);
+          });
+
+        // Greedy lane packing so concurrent/overlapping spans never collide
+        const lanes = [];
+        const laneEnds = [];
+        segments.forEach(seg => {
+          let placed = false;
+          for (let k = 0; k < laneEnds.length; k++) {
+            if (laneEnds[k] < seg.startCol) {
+              lanes[k].push(seg);
+              laneEnds[k] = seg.endCol;
+              placed = true;
+              break;
+            }
+          }
+          if (!placed) {
+            lanes.push([seg]);
+            laneEnds.push(seg.endCol);
+          }
+        });
+
+        // Background 7-column day cells
+        const bgCellsHtml = Array.from({ length: 7 }, (_, c) => {
+          const cellDate = addDays(weekStart, c);
+          const iso = toLocalISO(cellDate);
+          const isCurrentMonth = cellDate.getMonth() === calendarMonth;
+          const isWeekend = cellDate.getDay() === 0 || cellDate.getDay() === 6;
+          const isToday = iso === todayISO;
+          const bg = isToday
+            ? 'bg-blue-50/50'
+            : !isCurrentMonth
+              ? 'bg-slate-50/85'
+              : isWeekend
+                ? 'bg-slate-50/45'
+                : 'bg-white';
+          return `<div class="${bg}"></div>`;
+        }).join('');
+
+        // Foreground day-number headers
+        const dayNumbersHtml = Array.from({ length: 7 }, (_, c) => {
+          const cellDate = addDays(weekStart, c);
+          const iso = toLocalISO(cellDate);
+          const isCurrentMonth = cellDate.getMonth() === calendarMonth;
+          const isWeekend = cellDate.getDay() === 0 || cellDate.getDay() === 6;
+          const isToday = iso === todayISO;
+          const dayNum = cellDate.getDate();
+          const showMonthPrefix = !isCurrentMonth && (dayNum === 1 || (w === 0 && c === 0));
+          const dayLabel = showMonthPrefix ? `${shortMonthFmt.format(cellDate)} ${dayNum}` : String(dayNum);
+
+          if (isToday) {
+            return `
+              <div class="px-2 pt-2 pb-1.5 flex items-center justify-between gap-1">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-mono font-bold shadow-xs">${dayNum}</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600">Today</span>
+              </div>
+            `;
+          }
+          return `
+            <div class="px-2 pt-2 pb-1.5 flex items-center justify-between gap-1">
+              <span class="text-xs font-mono font-semibold ${isCurrentMonth && !isWeekend ? 'text-slate-800' : 'text-slate-400'}">${dayLabel}</span>
+            </div>
+          `;
+        }).join('');
+
+        // Stacked spanning event lanes
+        const lanesHtml = lanes.map(laneSegs => {
+          const segsHtml = laneSegs.map(seg => {
+            const ev = seg.ev;
+            const cls = getEventRibbonClass(ev);
+            const leftEdge = seg.continuesLeft ? 'rounded-l-none border-l-0' : 'rounded-l-md ml-1';
+            const rightEdge = seg.continuesRight ? 'rounded-r-none border-r-0' : 'rounded-r-md mr-1';
+            const dateInfo = ev.start === ev.end ? ev.start : `${ev.start} to ${ev.end}`;
+            const tooltip = `${ev.label} (${dateInfo})`;
+            const placementStyle = `grid-column: ${seg.startCol + 1} / span ${seg.span};`;
+            const sharedCls = `px-2 py-1 text-[11px] leading-snug whitespace-normal break-words block transition-colors ${cls} ${leftEdge} ${rightEdge}`;
+
+            return ev.href && ev.type !== 'exam'
+              ? `<a href="${ev.href}" title="${tooltip}" style="${placementStyle}" class="${sharedCls}">${ev.label}</a>`
+              : `<div title="${tooltip}" style="${placementStyle}" class="${sharedCls}">${ev.label}</div>`;
+          }).join('');
+
+          return `<div class="grid grid-cols-7 items-start">${segsHtml}</div>`;
+        }).join('');
+
+        return `
+          <div class="relative min-h-[104px] sm:min-h-[112px]">
+            <div class="absolute inset-0 grid grid-cols-7 divide-x divide-slate-200/85 pointer-events-none">
+              ${bgCellsHtml}
+            </div>
+            <div class="relative z-10 flex flex-col pb-2">
+              <div class="grid grid-cols-7">
+                ${dayNumbersHtml}
+              </div>
+              <div class="flex flex-col gap-1">
+                ${lanesHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      gridEl.innerHTML = weeksHtml;
+
+      if (jumpBtn) {
+        const hasAnyScheduled = PACING_EVENTS.length > 0;
+        jumpBtn.classList.toggle('hidden', monthHasAnyEntry || !hasAnyScheduled);
+      }
     }
 
     function renderCourses() {
@@ -300,15 +764,7 @@
         : COURSES.filter(c => c.id === activeFilter);
 
       root.innerHTML = visibleCourses.map(course => {
-        const isBlue = course.accent === 'blue';
-        const badgeBg = isBlue ? 'bg-blue-600' : 'bg-teal-600';
-        const topBorder = isBlue ? 'border-t-blue-600' : 'border-t-teal-600';
-        const unitPill = isBlue
-          ? 'bg-blue-100/90 text-blue-950 border-blue-200/70'
-          : 'bg-teal-100/85 text-teal-950 border-teal-200/80';
-        const primaryBtn = isBlue
-          ? 'bg-blue-600 hover:bg-blue-700 text-white border-blue-600 shadow-glow-blue'
-          : 'bg-teal-600 hover:bg-teal-700 text-white border-teal-600 shadow-glow-teal';
+        const accent = ACCENT_STYLES[course.accent] || ACCENT_STYLES.blue;
 
         const cardsHtml = course.units.map((u, idx) => {
           const delayStyle = `style="animation-delay: ${Math.min(idx * 40, 240)}ms"`;
@@ -357,10 +813,10 @@
           const unitPrefix = u.folder.split('/')[1];
 
           return `
-            <article ${delayStyle} class="stagger-card bg-white rounded-2xl border border-slate-200/90 shadow-card-elevated border-t-4 ${topBorder} p-5 flex flex-col justify-between gap-5">
+            <article ${delayStyle} class="stagger-card bg-white rounded-2xl border border-slate-200/90 shadow-card-elevated border-t-4 ${accent.topBorder} p-5 flex flex-col justify-between gap-5">
               <div class="flex flex-col gap-2">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-md border ${unitPill}">${u.num}</span>
+                  <span class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-md border ${accent.unitPill}">${u.num}</span>
                   <span class="text-[11px] font-mono font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/80">Available</span>
                 </div>
                 <h3 class="text-base font-extrabold tracking-tight text-slate-900 mt-1">${u.title}</h3>
@@ -377,7 +833,7 @@
                   <span class="text-slate-400 font-bold">→</span>
                 </a>
 
-                <a href="${u.folder}/${unitPrefix}-problem-sets.html" class="tactile-btn w-full px-3.5 py-2.5 rounded-xl border text-xs font-bold flex items-center justify-between ${primaryBtn}">
+                <a href="${u.folder}/${unitPrefix}-problem-sets.html" class="tactile-btn w-full px-3.5 py-2.5 rounded-xl border text-xs font-bold flex items-center justify-between ${accent.primaryBtn}">
                   <span class="flex items-center gap-2">
                     <svg class="w-3.5 h-3.5 opacity-95 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
                     <span>Problem Set</span>
@@ -400,12 +856,9 @@
         return `
           <section id="${course.id}" class="flex flex-col gap-4">
             <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 border-b border-slate-200/90 pb-3">
-              <div class="flex items-center gap-3">
-                <span class="px-2.5 py-1 rounded-lg ${badgeBg} text-white font-mono text-xs font-bold shadow-pill">${course.badge}</span>
-                <div>
-                  <h2 class="text-lg sm:text-xl font-extrabold tracking-[-0.02em] text-slate-900">${course.title}</h2>
-                  <p class="text-xs text-slate-500">${course.subtitle}</p>
-                </div>
+              <div>
+                <h2 class="text-lg sm:text-xl font-extrabold tracking-[-0.02em] text-slate-900">${course.title}</h2>
+                <p class="text-xs text-slate-500 mt-0.5">${course.subtitle}</p>
               </div>
               <span class="text-xs font-mono font-semibold text-slate-500">${course.units.length} Units</span>
             </div>
@@ -418,7 +871,18 @@
       }).join('');
     }
 
-    window.addEventListener('DOMContentLoaded', renderCourses);
+    window.addEventListener('resize', () => {
+      requestAnimationFrame(syncCourseSlider);
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderPacingCalendar();
+      renderCourses();
+      requestAnimationFrame(syncCourseSlider);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => requestAnimationFrame(syncCourseSlider));
+      }
+    });
   </script>
 </body>
 </html>
