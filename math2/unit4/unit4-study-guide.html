@@ -203,7 +203,8 @@
     }
 
     /* KaTeX layout safeguards */
-    .sol-math-box .katex-display { margin: 0; max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+    .sol-math-box .katex-display { margin: 0; max-width: 100%; overflow: visible; scrollbar-width: none; }
+    .sol-math-box .katex-display::-webkit-scrollbar { display: none; }
     .sol-math-box .katex { font-size: clamp(0.78rem, 2vw, 0.9rem); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -246,21 +247,28 @@
             </span>
           </div>
         </div>
-
-        <a href="../../index.html" class="lg:hidden interactive-surface px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 shrink-0">
-          ← Home
-        </a>
       </div>
 
-      <!-- 5 Exam Versions Switcher -->
-      <div class="flex items-center gap-2.5 overflow-x-auto no-scrollbar">
-        <div class="relative inline-flex items-center gap-1 p-1 rounded-xl bg-amber-100/70 border border-amber-200/90 shrink-0" id="version-strip-wrap" role="tablist" aria-label="Exam Example Version">
-          <div id="version-pill-indicator" class="sliding-indicator rounded-lg bg-amber-600 shadow-glow-amber opacity-0"></div>
-          <button type="button" role="tab" onclick="selectVersion(0)" id="btn-ver-0" class="tactile-btn relative z-10 text-xs font-bold px-3 py-1.5 rounded-lg whitespace-nowrap">Exam Example A</button>
-          <button type="button" role="tab" onclick="selectVersion(1)" id="btn-ver-1" class="tactile-btn relative z-10 text-xs font-bold px-3 py-1.5 rounded-lg whitespace-nowrap">Exam Example B</button>
-          <button type="button" role="tab" onclick="selectVersion(2)" id="btn-ver-2" class="tactile-btn relative z-10 text-xs font-bold px-3 py-1.5 rounded-lg whitespace-nowrap">Exam Example C</button>
-          <button type="button" role="tab" onclick="selectVersion(3)" id="btn-ver-3" class="tactile-btn relative z-10 text-xs font-bold px-3 py-1.5 rounded-lg whitespace-nowrap">Exam Example D</button>
-          <button type="button" role="tab" onclick="selectVersion(4)" id="btn-ver-4" class="tactile-btn relative z-10 text-xs font-bold px-3 py-1.5 rounded-lg whitespace-nowrap">Exam Example E</button>
+      <!-- Nav Links & 5 Exam Versions Switcher -->
+      <div class="flex flex-wrap items-center justify-end gap-2">
+        <a href="unit4-notes.html" class="interactive-surface px-3 py-1.5 rounded-xl text-xs font-semibold text-blue-700">
+          Notes
+        </a>
+        <a href="unit4-problem-sets.html" class="interactive-surface px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 hover:text-blue-700">
+          Problem Sets
+        </a>
+        <a href="../../index.html" class="interactive-surface px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 shrink-0">
+          ← Home
+        </a>
+        <div class="flex items-center gap-2.5 overflow-x-auto no-scrollbar">
+          <div class="relative inline-flex items-center gap-1 p-1 rounded-xl bg-amber-100/70 border border-amber-200/90 shrink-0" id="version-strip-wrap" role="tablist" aria-label="Exam Example Version">
+            <div id="version-pill-indicator" class="sliding-indicator rounded-lg bg-amber-600 shadow-glow-amber opacity-0"></div>
+            <button type="button" role="tab" onclick="selectVersion(0)" id="btn-ver-0" class="tactile-btn relative z-10 text-xs font-bold px-3 py-1.5 rounded-lg whitespace-nowrap">Exam Example A</button>
+            <button type="button" role="tab" onclick="selectVersion(1)" id="btn-ver-1" class="tactile-btn relative z-10 text-xs font-bold px-3 py-1.5 rounded-lg whitespace-nowrap">Exam Example B</button>
+            <button type="button" role="tab" onclick="selectVersion(2)" id="btn-ver-2" class="tactile-btn relative z-10 text-xs font-bold px-3 py-1.5 rounded-lg whitespace-nowrap">Exam Example C</button>
+            <button type="button" role="tab" onclick="selectVersion(3)" id="btn-ver-3" class="tactile-btn relative z-10 text-xs font-bold px-3 py-1.5 rounded-lg whitespace-nowrap">Exam Example D</button>
+            <button type="button" role="tab" onclick="selectVersion(4)" id="btn-ver-4" class="tactile-btn relative z-10 text-xs font-bold px-3 py-1.5 rounded-lg whitespace-nowrap">Exam Example E</button>
+          </div>
         </div>
       </div>
     </div>
@@ -385,7 +393,7 @@
     ];
 
     const TOPIC_META = [
-      { id: 't1', label: '4.1: Triangle Angle-Sum & Exterior Angle Theorems' },
+      { id: 't1', label: '4.1: Triangle Angle Sum & Exterior Angles' },
       { id: 't2', label: '4.2: Triangle Congruence Criteria & CPCTC' },
       { id: 't3', label: '4.3: Coordinate Dilations & Triangle Similarity' },
       { id: 't4', label: '4.4: Parallel Lines, Proportional Parts & Midsegments' }
@@ -449,7 +457,7 @@
         ],
         steps: [
           { title: 'Set Up Equation', math: `$$(${coefS}x ${sS}) + (${coefT}x ${sT}) = ${extVal}$$` },
-          { title: 'Solve for x', math: `$$${sumCoef}x ${fmtSign(sumConst)} = ${extVal} \\implies x = ${ansX}$$` },
+          { title: 'Solve for x', math: `$$${sumCoef}x ${fmtSign(sumConst)} = ${extVal},\\;\\; x = ${ansX}$$` },
           { title: 'Find m∠S', math: `$$m\\angle S = ${coefS}(${ansX}) ${sS} = ${ansS}^\\circ$$` }
         ]
       };
@@ -468,7 +476,7 @@
         ],
         steps: [
           { title: 'Vertical Angles at X', math: `$$m\\angle AXB = (${coefX}x ${sX})^\\circ$$` },
-          { title: 'Exterior Angle at B', math: `$$(${coefA}x ${sA}) + (${coefX}x ${sX}) = ${extB} \\implies ${sumCoef}x ${fmtSign(sumConst)} = ${extB}$$` },
+          { title: 'Exterior Angle at B', math: `$$(${coefA}x ${sA}) + (${coefX}x ${sX}) = ${extB},\\;\\; ${sumCoef}x ${fmtSign(sumConst)} = ${extB}$$` },
           { title: 'Solve & Substitute', math: `$$x = ${ansX}, \\quad m\\angle A = ${coefA}(${ansX}) ${sA} = ${ansA}^\\circ$$` }
         ]
       };
@@ -499,8 +507,8 @@
           { id: 'ab', label: '$AB =$', suffix: '', expected: ansAB }
         ],
         steps: [
-          { title: 'Vertical Angles at M', math: `$$\\overline{AM}\\cong\\overline{CM},\\; \\angle AMB\\cong\\angle CMD,\\; \\overline{BM}\\cong\\overline{DM} \\implies \\mathbf{SAS}$$` },
-          { title: 'CPCTC (AB = CD)', math: `$$${coef1}x ${s1} = ${coef2}x ${s2} \\implies ${coef1 - coef2}x = ${const2 - const1} \\implies x = ${ansX}$$` },
+          { title: 'Vertical Angles at M', math: `$$\\overline{AM}\\cong\\overline{CM},\\; \\angle AMB\\cong\\angle CMD,\\; \\overline{BM}\\cong\\overline{DM},\\;\\; \\mathbf{SAS}$$` },
+          { title: 'CPCTC (AB = CD)', math: `$$${coef1}x ${s1} = ${coef2}x ${s2},\\;\\; ${coef1 - coef2}x = ${const2 - const1},\\;\\; x = ${ansX}$$` },
           { title: 'Evaluate AB', math: `$$AB = ${coef1}(${ansX}) ${s1} = ${ansAB}$$` }
         ]
       };
@@ -517,8 +525,8 @@
           { id: 'bca', label: '$m\\angle BCA =$', suffix: '°', expected: ansBCA }
         ],
         steps: [
-          { title: 'Alternate Interior Angles', math: `$$\\overline{AB}\\parallel\\overline{DC} \\implies ${coefC}x ${sC} = ${angCAB} \\implies x = ${ansX}$$` },
-          { title: 'Angle-Sum in △ABC', math: `$$m\\angle BCA = 180^\\circ - ${angB}^\\circ - ${angCAB}^\\circ = ${ansBCA}^\\circ$$` }
+          { title: 'Alternate Interior Angles', math: `$$\\overline{AB}\\parallel\\overline{DC},\\;\\; ${coefC}x ${sC} = ${angCAB},\\;\\; x = ${ansX}$$` },
+          { title: 'Angle Sum in △ABC', math: `$$m\\angle BCA = 180^\\circ - ${angB}^\\circ - ${angCAB}^\\circ = ${ansBCA}^\\circ$$` }
         ]
       };
     }
@@ -539,9 +547,9 @@
           { id: 'cls', type: 'select', label: 'Type', options: ['Enlargement', 'Reduction'], expected: ansType }
         ],
         steps: [
-          { title: 'Origin Dilation Rule', math: `$$(x, y) \\to (${kTex}x,\\; ${kTex}y)$$` },
+          { title: 'Origin Dilation Rule', math: `$$(x, y) \\longrightarrow (${kTex}x,\\; ${kTex}y)$$` },
           { title: 'Image Coordinates', math: `$$A'(${imgPts[0].x},${imgPts[0].y}),\\; B'(${imgPts[1].x},${imgPts[1].y}),\\; C'(${imgPts[2].x},${imgPts[2].y})$$` },
-          { title: 'Classification', math: `$$${k > 1 ? 'k > 1' : '0 < k < 1'} \\implies \\mathbf{${ansType}}$$` }
+          { title: 'Classification', math: `$$${k > 1 ? 'k > 1' : '0 < k < 1'},\\;\\; \\mathbf{${ansType}}$$` }
         ]
       };
     }
@@ -557,8 +565,8 @@
           { id: 'pr', label: '$PR =$', suffix: '', expected: ansPR }
         ],
         steps: [
-          { title: 'Side Proportion', math: `$$\\frac{${pq}}{${st}} = \\frac{${coefPR}x ${sPR}}{${coefSU}x ${sSU}} \\implies \\frac{${r1}}{${r2}} = \\frac{${coefPR}x ${sPR}}{${coefSU}x ${sSU}}$$` },
-          { title: 'Cross-Multiply & Solve', math: `$$${r1}(${coefSU}x ${sSU}) = ${r2}(${coefPR}x ${sPR}) \\implies x = ${ansX}$$` },
+          { title: 'Side Proportion', math: `$$\\frac{${pq}}{${st}} = \\frac{${coefPR}x ${sPR}}{${coefSU}x ${sSU}},\\;\\; \\frac{${r1}}{${r2}} = \\frac{${coefPR}x ${sPR}}{${coefSU}x ${sSU}}$$` },
+          { title: 'Cross-Multiply & Solve', math: `$$${r1}(${coefSU}x ${sSU}) = ${r2}(${coefPR}x ${sPR}),\\;\\; x = ${ansX}$$` },
           { title: 'Evaluate PR', math: `$$PR = ${coefPR}(${ansX}) ${sPR} = ${ansPR}$$` }
         ]
       };
@@ -577,12 +585,12 @@
           { id: 'qy', label: "$Q' y$", expected: imgPts[1].y },
           { id: 'rx', label: "$R' x$", expected: imgPts[2].x },
           { id: 'ry', label: "$R' y$", expected: imgPts[2].y },
-          { id: 'area', label: "$\\text{Area}' =$", suffix: '', expected: ansArea }
+          { id: 'area', label: "$\\text{Area}_{\\text{new}} =$", suffix: '', expected: ansArea }
         ],
         steps: [
-          { title: `Offsets from C(${cx},${cy})`, math: `$$\\vec{CP}=(${pts[0].x - cx},${pts[0].y - cy}),\\; \\vec{CQ}=(${pts[1].x - cx},${pts[1].y - cy}),\\; \\vec{CR}=(${pts[2].x - cx},${pts[2].y - cy})$$` },
-          { title: `Scale by k=${k} & Add C`, math: `$$P'(${imgPts[0].x},${imgPts[0].y}),\\; Q'(${imgPts[1].x},${imgPts[1].y}),\\; R'(${imgPts[2].x},${imgPts[2].y})$$` },
-          { title: 'Area Scaling (k²)', math: `$$\\text{Area}' = ${k}^2(${baseArea}) = ${ansArea}$$` }
+          { title: `Center Dilation Rule about C(${cx},${cy})`, math: `$$(x_c + ${k}(x - x_c),\\; y_c + ${k}(y - y_c))$$` },
+          { title: `Image Coordinates (k=${k})`, math: `$$P'(${imgPts[0].x},${imgPts[0].y}),\\; Q'(${imgPts[1].x},${imgPts[1].y}),\\; R'(${imgPts[2].x},${imgPts[2].y})$$` },
+          { title: 'Area Scaling (k²)', math: `$$\\text{Area}_{\\text{new}} = k^2 \\cdot \\text{Area}_{\\text{original}} = ${k}^2(${baseArea}) = ${ansArea}$$` }
         ]
       };
     }
@@ -611,8 +619,8 @@
         prompt: `Given $\\overline{JK} \\parallel \\overline{GH}$ in $\\triangle FGH$, set up a proportion and <strong>solve for $x$</strong>.`,
         inputs: [{ id: 'x', label: '$x =$', suffix: '', expected: ansX }],
         steps: [
-          { title: 'Side-Splitter Proportion', math: `$$\\frac{${fj}}{x ${sJG}} = \\frac{${fk}}{${coefKH}x ${sKH}} \\implies \\frac{${r1}}{${r2}} = \\frac{x ${sJG}}{${coefKH}x ${sKH}}$$` },
-          { title: 'Cross-Multiply & Solve', math: `$$${r1}(${coefKH}x ${sKH}) = ${r2}(x ${sJG}) \\implies x = ${ansX}$$` }
+          { title: 'Side Splitter Proportion', math: `$$\\frac{${fj}}{x ${sJG}} = \\frac{${fk}}{${coefKH}x ${sKH}},\\;\\; \\frac{${r1}}{${r2}} = \\frac{x ${sJG}}{${coefKH}x ${sKH}}$$` },
+          { title: 'Cross-Multiply & Solve', math: `$$${r1}(${coefKH}x ${sKH}) = ${r2}(x ${sJG}),\\;\\; x = ${ansX}$$` }
         ]
       };
     }
@@ -622,10 +630,10 @@
         type: 't4_spicy',
         s7Top, s7Bot, scTop, ansX,
         prompt: `Parallel Avenal streets cut S 7th Ave. ($${s7Top}\\text{ ft}$, $${s7Bot}\\text{ ft}$) and S Central Ave. ($${scTop}\\text{ ft}$, $x$). <strong>Find distance $x$.</strong>`,
-        inputs: [{ id: 'x', label: '$x =$', suffix: 'ft', expected: ansX }],
+        inputs: [{ id: 'x', label: '$x =$', suffix: ' ft', expected: ansX }],
         steps: [
-          { title: 'Proportional Transversals', math: `$$\\frac{${s7Top}}{${s7Bot}} = \\frac{${scTop}}{x} \\implies \\frac{${r1}}{${r2}} = \\frac{${scTop}}{x}$$` },
-          { title: 'Solve for x', math: `$$${r1}x = ${r2 * scTop} \\implies x = ${ansX}\\text{ ft}$$` }
+          { title: 'Proportional Transversals', math: `$$\\frac{${s7Top}}{${s7Bot}} = \\frac{${scTop}}{x},\\;\\; \\frac{${r1}}{${r2}} = \\frac{${scTop}}{x}$$` },
+          { title: 'Solve for x', math: `$$${r1}x = ${r2 * scTop},\\;\\; x = ${ansX}\\text{ ft}$$` }
         ]
       };
     }
@@ -643,7 +651,7 @@
             `Given $\\angle A \\cong \\angle E$ and $\\overline{AC} \\cong \\overline{EC}$ with intersection $C$, <strong>select the criterion</strong> proving $\\triangle ABC \\cong \\triangle EDC$.`,
             [
               { title: 'Vertical Angles at C', math: '$$\\angle ACB \\cong \\angle ECD$$' },
-              { title: 'Included Side AC', math: '$$\\angle A \\cong \\angle E,\\; \\overline{AC}\\cong\\overline{EC},\\; \\angle ACB\\cong\\angle ECD \\implies \\mathbf{ASA}$$' }
+              { title: 'Included Side AC', math: '$$\\angle A \\cong \\angle E,\\; \\overline{AC}\\cong\\overline{EC},\\; \\angle ACB\\cong\\angle ECD,\\;\\; \\mathbf{ASA}$$' }
             ]
           ),
           medium: buildT2Med(4, -7, 2, 9, 8, 25),
@@ -673,7 +681,7 @@
             `Given $\\overline{AC} \\cong \\overline{EC}$ and $\\overline{BC} \\cong \\overline{DC}$ with intersection $C$, <strong>select the criterion</strong> proving $\\triangle ABC \\cong \\triangle EDC$.`,
             [
               { title: 'Vertical Angles at C', math: '$$\\angle ACB \\cong \\angle ECD$$' },
-              { title: 'Included Angle at C', math: '$$\\overline{AC}\\cong\\overline{EC},\\; \\angle ACB\\cong\\angle ECD,\\; \\overline{BC}\\cong\\overline{DC} \\implies \\mathbf{SAS}$$' }
+              { title: 'Included Angle at C', math: '$$\\overline{AC}\\cong\\overline{EC},\\; \\angle ACB\\cong\\angle ECD,\\; \\overline{BC}\\cong\\overline{DC},\\;\\; \\mathbf{SAS}$$' }
             ]
           ),
           medium: buildT2Med(5, -9, 2, 12, 7, 26),
@@ -703,7 +711,7 @@
             `In quadrilateral $ABCD$ with diagonal $\\overline{BD}$, $\\overline{AB} \\cong \\overline{CB}$ and $\\overline{AD} \\cong \\overline{CD}$. <strong>Select the criterion</strong> proving $\\triangle ABD \\cong \\triangle CBD$.`,
             [
               { title: 'Reflexive Shared Side', math: '$$\\overline{BD} \\cong \\overline{BD}$$' },
-              { title: 'Three Pairs of Sides', math: '$$\\overline{AB}\\cong\\overline{CB},\\; \\overline{AD}\\cong\\overline{CD},\\; \\overline{BD}\\cong\\overline{BD} \\implies \\mathbf{SSS}$$' }
+              { title: 'Three Pairs of Sides', math: '$$\\overline{AB}\\cong\\overline{CB},\\; \\overline{AD}\\cong\\overline{CD},\\; \\overline{BD}\\cong\\overline{BD},\\;\\; \\mathbf{SSS}$$' }
             ]
           ),
           medium: buildT2Med(6, -8, 3, 19, 9, 46),
@@ -733,7 +741,7 @@
             `Given $\\angle A \\cong \\angle E$ and $\\overline{AB} \\cong \\overline{ED}$ with intersection $C$, <strong>select the criterion</strong> proving $\\triangle ABC \\cong \\triangle EDC$.`,
             [
               { title: 'Vertical Angles at C', math: '$$\\angle ACB \\cong \\angle ECD$$' },
-              { title: 'Non-Included Side AB', math: '$$\\angle A \\cong \\angle E,\\; \\angle ACB\\cong\\angle ECD,\\; \\overline{AB}\\cong\\overline{ED} \\implies \\mathbf{AAS}$$' }
+              { title: 'Non-Included Side AB', math: '$$\\angle A \\cong \\angle E,\\; \\angle ACB\\cong\\angle ECD,\\; \\overline{AB}\\cong\\overline{ED},\\;\\; \\mathbf{AAS}$$' }
             ]
           ),
           medium: buildT2Med(4, -3, 1, 15, 6, 21),
@@ -763,7 +771,7 @@
             `In quadrilateral $ABCD$ with diagonal $\\overline{AC}$, $\\overline{BC} \\cong \\overline{DC}$ and $\\angle BAC \\cong \\angle DAC$. <strong>Select the criterion</strong> (or $\\text{NEI}$).`,
             [
               { title: 'Shared Side AC', math: '$$\\overline{AC} \\cong \\overline{AC}$$' },
-              { title: 'SSA Ambiguous Case', math: '$$\\text{Angle at } A \\text{ is NOT included} \\implies \\text{SSA} \\implies \\mathbf{NEI}$$' }
+              { title: 'SSA Ambiguous Case', math: '$$\\text{Angle at } A \\text{ is NOT included (SSA)},\\;\\; \\mathbf{NEI}$$' }
             ]
           ),
           medium: buildT2Med(5, -6, 3, 14, 10, 44),
@@ -979,27 +987,41 @@
         const isCenter = prob.type === 'dil_center';
         const minX = isCenter ? 0 : -6, maxX = isCenter ? 12 : 8;
         const minY = isCenter ? 0 : -5, maxY = isCenter ? 11 : 8;
-        const w = 360, h = 250, pad = 22;
-        const cellW = (w - 2 * pad) / (maxX - minX);
-        const cellH = (h - 2 * pad) / (maxY - minY);
-        const toSvgX = (x) => pad + (x - minX) * cellW;
-        const toSvgY = (y) => h - pad - (y - minY) * cellH;
+        const w = 384, h = 256, padL = 26, padR = 48, padT = 24, padB = 22;
+        const cellW = (w - padL - padR) / (maxX - minX);
+        const cellH = (h - padT - padB) / (maxY - minY);
+        const toSvgX = (x) => padL + (x - minX) * cellW;
+        const toSvgY = (y) => h - padB - (y - minY) * cellH;
+        const xAxisY = toSvgY(Math.max(minY, Math.min(maxY, 0)));
+        const yAxisX = toSvgX(Math.max(minX, Math.min(maxX, 0)));
+        const xEnd = w - padR + 8;
+        const yTop = padT - 8;
 
         let gridLines = '';
         for (let gx = minX; gx <= maxX; gx++) {
           const sx = toSvgX(gx);
-          gridLines += `<line x1="${sx}" y1="${pad}" x2="${sx}" y2="${h - pad}" stroke="${gx === 0 ? '#475569' : '#E2E8F0'}" stroke-width="${gx === 0 ? 1.7 : 1}"/>`;
-          if (gx % 2 === 0 && (isCenter || gx !== 0)) {
-            gridLines += `<text x="${sx}" y="${toSvgY(0) + 11}" text-anchor="middle" font-size="8.5" fill="#64748B">${gx}</text>`;
+          gridLines += `<line x1="${sx.toFixed(1)}" y1="${padT}" x2="${sx.toFixed(1)}" y2="${h - padB}" stroke="#E2E8F0" stroke-width="0.9"/>`;
+          if (gx !== 0) {
+            gridLines += `<line x1="${sx.toFixed(1)}" y1="${(xAxisY - 2.5).toFixed(1)}" x2="${sx.toFixed(1)}" y2="${(xAxisY + 2.5).toFixed(1)}" stroke="#64748B" stroke-width="1"/>`;
+            gridLines += `<text x="${sx.toFixed(1)}" y="${(xAxisY + 10.5).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="600" fill="#475569">${gx}</text>`;
           }
         }
         for (let gy = minY; gy <= maxY; gy++) {
           const sy = toSvgY(gy);
-          gridLines += `<line x1="${pad}" y1="${sy}" x2="${w - pad}" y2="${sy}" stroke="${gy === 0 ? '#475569' : '#E2E8F0'}" stroke-width="${gy === 0 ? 1.7 : 1}"/>`;
-          if (gy % 2 === 0 && (isCenter || gy !== 0)) {
-            gridLines += `<text x="${toSvgX(0) - 6}" y="${sy + 3}" text-anchor="end" font-size="8.5" fill="#64748B">${gy}</text>`;
+          gridLines += `<line x1="${padL}" y1="${sy.toFixed(1)}" x2="${w - padR}" y2="${sy.toFixed(1)}" stroke="#E2E8F0" stroke-width="0.9"/>`;
+          if (gy !== 0) {
+            gridLines += `<line x1="${(yAxisX - 2.5).toFixed(1)}" y1="${sy.toFixed(1)}" x2="${(yAxisX + 2.5).toFixed(1)}" y2="${sy.toFixed(1)}" stroke="#64748B" stroke-width="1"/>`;
+            gridLines += `<text x="${(yAxisX - 5).toFixed(1)}" y="${(sy + 2.5).toFixed(1)}" text-anchor="end" font-size="7.5" font-weight="600" fill="#475569">${gy}</text>`;
           }
         }
+        gridLines += `<line x1="${padL}" y1="${xAxisY.toFixed(1)}" x2="${xEnd.toFixed(1)}" y2="${xAxisY.toFixed(1)}" stroke="#475569" stroke-width="1.6"/>`;
+        gridLines += `<polygon points="${(xEnd + 3).toFixed(1)},${xAxisY.toFixed(1)} ${(xEnd - 2.5).toFixed(1)},${(xAxisY - 3).toFixed(1)} ${(xEnd - 2.5).toFixed(1)},${(xAxisY + 3).toFixed(1)}" fill="#475569"/>`;
+        gridLines += `<text x="${(xEnd + 6).toFixed(1)}" y="${(xAxisY + 3).toFixed(1)}" text-anchor="start" font-size="8.5" font-weight="800" fill="#334155">x-axis</text>`;
+
+        gridLines += `<line x1="${yAxisX.toFixed(1)}" y1="${h - padB}" x2="${yAxisX.toFixed(1)}" y2="${yTop.toFixed(1)}" stroke="#475569" stroke-width="1.6"/>`;
+        gridLines += `<polygon points="${yAxisX.toFixed(1)},${(yTop - 3).toFixed(1)} ${(yAxisX - 3).toFixed(1)},${(yTop + 2.5).toFixed(1)} ${(yAxisX + 3).toFixed(1)},${(yTop + 2.5).toFixed(1)}" fill="#475569"/>`;
+        gridLines += `<text x="${yAxisX.toFixed(1)}" y="${(yTop - 5).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#334155">y-axis</text>`;
+        gridLines += `<text x="${(yAxisX - 5).toFixed(1)}" y="${(xAxisY + 10).toFixed(1)}" text-anchor="end" font-size="7.5" font-weight="700" fill="#475569">0</text>`;
 
         const prePoly = prob.pts.map(p => `${toSvgX(p.x)},${toSvgY(p.y)}`).join(' ');
         const plotted = state.plottedPoints[cellKey] || [];
@@ -1008,13 +1030,13 @@
         const imgPoly = prob.imgPts.map(p => `${toSvgX(p.x)},${toSvgY(p.y)}`).join(' ');
 
         return `
-          <svg id="svg-${cellKey}" viewBox="0 0 ${w} ${h}" class="w-full h-auto max-h-[200px] select-none cursor-crosshair"
-               onclick="handleCoordClick(event, '${cellKey}', ${minX}, ${maxX}, ${minY}, ${maxY}, ${w}, ${h}, ${pad})">
+          <svg id="svg-${cellKey}" viewBox="0 0 ${w} ${h}" class="w-full h-auto max-h-[205px] select-none cursor-crosshair"
+               onclick="handleCoordClick(event, '${cellKey}', ${minX}, ${maxX}, ${minY}, ${maxY}, ${w}, ${h}, ${padL}, ${padR}, ${padT}, ${padB})">
             ${gridLines}
             <polygon points="${prePoly}" fill="rgba(37, 99, 235, 0.14)" stroke="#2563EB" stroke-width="2"/>
             ${prob.pts.map(p => `<circle cx="${toSvgX(p.x)}" cy="${toSvgY(p.y)}" r="3.5" fill="#2563EB"/><text x="${toSvgX(p.x) + 4}" y="${toSvgY(p.y) - 5}" font-size="9.5" font-weight="700" fill="#1D4ED8">${p.name}(${p.x},${p.y})</text>`).join('')}
             ${isCenter
-              ? `<circle cx="${toSvgX(prob.cx)}" cy="${toSvgY(prob.cy)}" r="4.2" fill="#DC2626"/><text x="${toSvgX(prob.cx) + 5}" y="${toSvgY(prob.cy) + 11}" font-size="9.5" font-weight="700" fill="#B91C1C">C(${prob.cx},${prob.cy})</text>`
+              ? `<circle cx="${toSvgX(prob.cx)}" cy="${toSvgY(prob.cy)}" r="4.2" fill="#E11D48"/><text x="${toSvgX(prob.cx) + 5}" y="${toSvgY(prob.cy) + 11}" font-size="9.5" font-weight="700" fill="#BE123C">C(${prob.cx},${prob.cy})</text>`
               : `<circle cx="${toSvgX(0)}" cy="${toSvgY(0)}" r="3" fill="#0F172A"/>`
             }
             ${userPoly ? `<polygon points="${userPoly}" fill="rgba(217, 119, 6, 0.14)" stroke="#D97706" stroke-width="1.8" stroke-dasharray="4,3"/>` : ''}
@@ -1028,12 +1050,16 @@
         const sPR = fmtSign(prob.constPR), sSU = fmtSign(prob.constSU);
         return `
           <svg viewBox="0 0 390 210" class="w-full h-auto max-h-[185px] select-none">
-            <polygon points="32,162 138,162 62,78" fill="rgba(37, 99, 235, 0.07)" stroke="#0F172A" stroke-width="2.1" stroke-linejoin="round"/>
-            <polygon points="205,162 358,162 315,42" fill="rgba(13, 148, 136, 0.07)" stroke="#0F172A" stroke-width="2.1" stroke-linejoin="round"/>
+            <polygon points="32,162 138,162 62,78" fill="rgba(37, 99, 235, 0.06)" stroke="#0F172A" stroke-width="2.1" stroke-linejoin="round"/>
+            <polygon points="205,162 358,162 315,42" fill="rgba(13, 148, 136, 0.06)" stroke="#0F172A" stroke-width="2.1" stroke-linejoin="round"/>
+            <line x1="62" y1="78" x2="32" y2="162" stroke="#2563EB" stroke-width="3.4" stroke-linecap="round"/>
+            <line x1="315" y1="42" x2="358" y2="162" stroke="#2563EB" stroke-width="3.4" stroke-linecap="round"/>
+            <line x1="62" y1="78" x2="138" y2="162" stroke="#E11D48" stroke-width="3.4" stroke-linecap="round"/>
+            <line x1="315" y1="42" x2="205" y2="162" stroke="#E11D48" stroke-width="3.4" stroke-linecap="round"/>
             <text x="30" y="118" text-anchor="middle" font-size="12" font-weight="700" fill="#1D4ED8">${prob.pq}</text>
-            <text x="116" y="114" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B45309">${prob.coefPR}x ${sPR}</text>
+            <text x="116" y="114" text-anchor="middle" font-size="11.5" font-weight="700" fill="#BE123C">${prob.coefPR}x ${sPR}</text>
             <text x="352" y="100" text-anchor="middle" font-size="12" font-weight="700" fill="#1D4ED8">${prob.st}</text>
-            <text x="242" y="96" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B45309">${prob.coefSU}x ${sSU}</text>
+            <text x="242" y="96" text-anchor="middle" font-size="11.5" font-weight="700" fill="#BE123C">${prob.coefSU}x ${sSU}</text>
             <text x="58" y="69" font-size="13" font-weight="700" fill="#0F172A">P</text>
             <text x="20" y="176" font-size="13" font-weight="700" fill="#0F172A">Q</text>
             <text x="142" y="176" font-size="13" font-weight="700" fill="#0F172A">R</text>
@@ -1047,18 +1073,25 @@
       if (prob.type === 't4_mild') {
         return `
           <svg viewBox="0 0 390 215" class="w-full h-auto max-h-[175px] select-none">
-            <polygon points="68,48 322,48 195,186" fill="rgba(13, 148, 136, 0.06)" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round"/>
-            <line x1="131.5" y1="117" x2="258.5" y2="117" stroke="#2563EB" stroke-width="2.6"/>
-            <line x1="95" y1="88" x2="106" y2="79" stroke="#2563EB" stroke-width="2.2"/>
-            <line x1="158" y1="156" x2="169" y2="147" stroke="#2563EB" stroke-width="2.2"/>
-            <line x1="284" y1="79" x2="295" y2="88" stroke="#D97706" stroke-width="2.2"/>
-            <line x1="279" y1="84" x2="290" y2="93" stroke="#D97706" stroke-width="2.2"/>
-            <line x1="221" y1="147" x2="232" y2="156" stroke="#D97706" stroke-width="2.2"/>
-            <line x1="216" y1="152" x2="227" y2="161" stroke="#D97706" stroke-width="2.2"/>
-            <text x="195" y="37" text-anchor="middle" font-size="13" font-weight="800" fill="#0F172A">${prob.baseVal}</text>
+            <polygon points="68,48 322,48 195,186" fill="rgba(37, 99, 235, 0.04)" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round"/>
+            <line x1="68" y1="48" x2="322" y2="48" stroke="#E11D48" stroke-width="3.4" stroke-linecap="round"/>
+            <polyline points="190,43 198,48 190,53" fill="none" stroke="#E11D48" stroke-width="2"/>
+            <line x1="131.5" y1="117" x2="258.5" y2="117" stroke="#2563EB" stroke-width="3.4" stroke-linecap="round"/>
+            <polyline points="190,112 198,117 190,122" fill="none" stroke="#2563EB" stroke-width="2"/>
+            <line x1="95" y1="88" x2="106" y2="79" stroke="#475569" stroke-width="2.1"/>
+            <line x1="158" y1="156" x2="169" y2="147" stroke="#475569" stroke-width="2.1"/>
+            <line x1="284" y1="79" x2="295" y2="88" stroke="#475569" stroke-width="2.1"/>
+            <line x1="279" y1="84" x2="290" y2="93" stroke="#475569" stroke-width="2.1"/>
+            <line x1="221" y1="147" x2="232" y2="156" stroke="#475569" stroke-width="2.1"/>
+            <line x1="216" y1="152" x2="227" y2="161" stroke="#475569" stroke-width="2.1"/>
+            <circle cx="68" cy="48" r="3.2" fill="#E11D48"/>
+            <circle cx="322" cy="48" r="3.2" fill="#E11D48"/>
+            <circle cx="131.5" cy="117" r="3.2" fill="#2563EB"/>
+            <circle cx="258.5" cy="117" r="3.2" fill="#2563EB"/>
+            <text x="195" y="37" text-anchor="middle" font-size="13" font-weight="800" fill="#BE123C">${prob.baseVal}</text>
             <text x="195" y="136" text-anchor="middle" font-size="13" font-weight="800" fill="#1D4ED8">${prob.midVal}</text>
-            <text x="52" y="50" font-size="13.5" font-weight="700" fill="#0F172A">Q</text>
-            <text x="329" y="50" font-size="13.5" font-weight="700" fill="#0F172A">R</text>
+            <text x="52" y="50" font-size="13.5" font-weight="700" fill="#BE123C">Q</text>
+            <text x="329" y="50" font-size="13.5" font-weight="700" fill="#BE123C">R</text>
             <text x="190" y="205" font-size="13.5" font-weight="700" fill="#0F172A">P</text>
             <text x="114" y="122" font-size="13" font-weight="700" fill="#1D4ED8">M</text>
             <text x="265" y="122" font-size="13" font-weight="700" fill="#1D4ED8">N</text>
@@ -1070,19 +1103,29 @@
         const sJG = fmtSign(prob.constJG), sKH = fmtSign(prob.constKH);
         return `
           <svg viewBox="0 0 390 215" class="w-full h-auto max-h-[175px] select-none">
-            <polygon points="68,42 322,42 195,190" fill="rgba(217, 119, 6, 0.06)" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round"/>
-            <line x1="133" y1="118" x2="257" y2="118" stroke="#2563EB" stroke-width="2.4"/>
-            <polyline points="190,37 198,42 190,47" fill="none" stroke="#2563EB" stroke-width="2"/>
-            <polyline points="190,113 198,118 190,123" fill="none" stroke="#2563EB" stroke-width="2"/>
-            <text x="84" y="84" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F766E">x ${sJG}</text>
+            <polygon points="68,42 322,42 195,190" fill="rgba(37, 99, 235, 0.04)" stroke="#CBD5E1" stroke-width="1.8" stroke-linejoin="round"/>
+            <line x1="68" y1="42" x2="322" y2="42" stroke="#7C3AED" stroke-width="2.6" stroke-linecap="round"/>
+            <line x1="133" y1="118" x2="257" y2="118" stroke="#7C3AED" stroke-width="2.6" stroke-linecap="round"/>
+            <polyline points="190,37 198,42 190,47" fill="none" stroke="#7C3AED" stroke-width="2"/>
+            <polyline points="190,113 198,118 190,123" fill="none" stroke="#7C3AED" stroke-width="2"/>
+            <line x1="195" y1="190" x2="133" y2="118" stroke="#2563EB" stroke-width="3.6" stroke-linecap="round"/>
+            <line x1="133" y1="118" x2="68" y2="42" stroke="#D97706" stroke-width="3.6" stroke-linecap="round"/>
+            <line x1="195" y1="190" x2="257" y2="118" stroke="#0D9488" stroke-width="3.6" stroke-linecap="round"/>
+            <line x1="257" y1="118" x2="322" y2="42" stroke="#E11D48" stroke-width="3.6" stroke-linecap="round"/>
+            <text x="84" y="84" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B45309">x ${sJG}</text>
             <text x="142" y="162" text-anchor="middle" font-size="12" font-weight="800" fill="#1D4ED8">${prob.fj}</text>
-            <text x="248" y="162" text-anchor="middle" font-size="12" font-weight="800" fill="#1D4ED8">${prob.fk}</text>
-            <text x="308" y="84" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F766E">${prob.coefKH}x ${sKH}</text>
+            <text x="248" y="162" text-anchor="middle" font-size="12" font-weight="800" fill="#0F766E">${prob.fk}</text>
+            <text x="308" y="84" text-anchor="middle" font-size="11.5" font-weight="700" fill="#BE123C">${prob.coefKH}x ${sKH}</text>
+            <circle cx="68" cy="42" r="3" fill="#0F172A"/>
+            <circle cx="322" cy="42" r="3" fill="#0F172A"/>
+            <circle cx="195" cy="190" r="3" fill="#0F172A"/>
+            <circle cx="133" cy="118" r="3" fill="#0F172A"/>
+            <circle cx="257" cy="118" r="3" fill="#0F172A"/>
             <text x="52" y="44" font-size="13.5" font-weight="700" fill="#0F172A">G</text>
             <text x="328" y="44" font-size="13.5" font-weight="700" fill="#0F172A">H</text>
             <text x="190" y="207" font-size="13.5" font-weight="700" fill="#0F172A">F</text>
-            <text x="117" y="122" font-size="13" font-weight="700" fill="#1D4ED8">J</text>
-            <text x="263" y="122" font-size="13" font-weight="700" fill="#1D4ED8">K</text>
+            <text x="117" y="122" font-size="13" font-weight="700" fill="#0F172A">J</text>
+            <text x="263" y="122" font-size="13" font-weight="700" fill="#0F172A">K</text>
           </svg>
         `;
       }
@@ -1092,22 +1135,22 @@
           <svg viewBox="0 0 390 225" class="w-full h-auto max-h-[175px] select-none">
             <polygon points="200,88 286,45 310,80 224,122" fill="rgba(245, 158, 11, 0.15)"/>
             <text x="256" y="82" text-anchor="middle" transform="rotate(-26.5 256 82)" font-size="8.5" font-weight="700" fill="#B45309">Chaguitos Tacos</text>
-            <line x1="22" y1="126" x2="325" y2="-22" stroke="#0F172A" stroke-width="2.2"/>
-            <line x1="22" y1="178" x2="360" y2="12" stroke="#2563EB" stroke-width="2.5"/>
-            <line x1="40" y1="220" x2="370" y2="58" stroke="#0F172A" stroke-width="2.2"/>
-            <text x="56" y="100" transform="rotate(-26.5 56 100)" font-size="9.5" font-weight="700" fill="#334155">E Merced St.</text>
-            <text x="48" y="155" transform="rotate(-26.5 48 155)" font-size="9.5" font-weight="800" fill="#1D4ED8">Skyline Blvd</text>
-            <text x="260" y="132" transform="rotate(-26.5 260 132)" font-size="9.5" font-weight="700" fill="#334155">E Dome St.</text>
+            <line x1="22" y1="126" x2="325" y2="-22" stroke="#7C3AED" stroke-width="2.2"/>
+            <line x1="22" y1="178" x2="360" y2="12" stroke="#7C3AED" stroke-width="2.4"/>
+            <line x1="40" y1="220" x2="370" y2="58" stroke="#7C3AED" stroke-width="2.2"/>
+            <text x="56" y="100" transform="rotate(-26.5 56 100)" font-size="9.5" font-weight="700" fill="#5B21B6">E Merced St.</text>
+            <text x="48" y="155" transform="rotate(-26.5 48 155)" font-size="9.5" font-weight="800" fill="#5B21B6">Skyline Blvd</text>
+            <text x="260" y="132" transform="rotate(-26.5 260 132)" font-size="9.5" font-weight="700" fill="#5B21B6">E Dome St.</text>
             <line x1="122" y1="28" x2="122" y2="212" stroke="#0F172A" stroke-width="2.3"/>
             <text x="122" y="20" text-anchor="middle" font-size="10" font-weight="700" fill="#0F172A">S 7th Ave.</text>
             <line x1="182" y1="18" x2="286" y2="205" stroke="#0F172A" stroke-width="2.3"/>
             <text x="184" y="13" text-anchor="middle" font-size="10" font-weight="700" fill="#0F172A">S Central Ave.</text>
-            <rect x="64" y="92" width="48" height="18" rx="4" fill="white" stroke="#CCFBF1"/>
-            <text x="88" y="104" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F766E">${prob.s7Top} ft</text>
-            <rect x="64" y="144" width="48" height="18" rx="4" fill="white" stroke="#CCFBF1"/>
-            <text x="88" y="156" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F766E">${prob.s7Bot} ft</text>
-            <rect x="218" y="60" width="48" height="18" rx="4" fill="white" stroke="#FDE68A"/>
-            <text x="242" y="72" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B45309">${prob.scTop} ft</text>
+            <rect x="64" y="92" width="48" height="18" rx="4" fill="white" stroke="#DBEAFE"/>
+            <text x="88" y="104" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1D4ED8">${prob.s7Top} ft</text>
+            <rect x="64" y="144" width="48" height="18" rx="4" fill="white" stroke="#FDE68A"/>
+            <text x="88" y="156" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B45309">${prob.s7Bot} ft</text>
+            <rect x="218" y="60" width="48" height="18" rx="4" fill="white" stroke="#CCFBF1"/>
+            <text x="242" y="72" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F766E">${prob.scTop} ft</text>
             <rect x="250" y="122" width="44" height="20" rx="5" fill="white" stroke="#FECDD3"/>
             <text x="272" y="136" text-anchor="middle" font-size="11.5" font-weight="800" fill="#BE123C">x</text>
           </svg>
@@ -1144,7 +1187,7 @@
             <div class="flex items-center justify-between gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200/90">
               <span class="text-xs font-semibold text-slate-600">$${pt.name}(${pt.x},${pt.y})$</span>
               <div class="flex items-center gap-1 text-xs font-bold text-slate-900">
-                <span>$${pt.name}'($</span>
+                <span>$${pt.name}' = ($</span>
                 <input id="inp-${cellKey}-${l}x" type="text" inputmode="decimal" autocomplete="off"
                   onfocus="activateTierOnFocus('${topicId}', '${tierKey}')"
                   oninput="handleTierInput('${topicId}', '${tierKey}')"
@@ -1321,7 +1364,7 @@
       }
     }
 
-    function handleCoordClick(event, cellKey, minX, maxX, minY, maxY, w, h, pad) {
+    function handleCoordClick(event, cellKey, minX, maxX, minY, maxY, w, h, padL, padR, padT, padB) {
       const svg = document.getElementById(`svg-${cellKey}`);
       if (!svg) return;
       const [topicId, tierKey] = cellKey.split('-');
@@ -1331,10 +1374,10 @@
       const clickX = ((event.clientX - rect.left) / rect.width) * w;
       const clickY = ((event.clientY - rect.top) / rect.height) * h;
 
-      const cellW = (w - 2 * pad) / (maxX - minX);
-      const cellH = (h - 2 * pad) / (maxY - minY);
-      const gx = Math.round((clickX - pad) / cellW + minX);
-      const gy = Math.round((h - pad - clickY) / cellH + minY);
+      const cellW = (w - padL - padR) / (maxX - minX);
+      const cellH = (h - padT - padB) / (maxY - minY);
+      const gx = Math.round((clickX - padL) / cellW + minX);
+      const gy = Math.round((h - padB - clickY) / cellH + minY);
       if (gx < minX || gx > maxX || gy < minY || gy > maxY) return;
 
       const pts = state.plottedPoints[cellKey] || [];

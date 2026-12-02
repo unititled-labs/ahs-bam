@@ -1109,10 +1109,12 @@
       }
 
       if (areaRoot) {
-        const aPre = [{ x: 44, y: 138 }, { x: 136, y: 138 }, { x: 76, y: 74 }];
-        const A2 = { x: 266, y: 144 }, B2 = { x: 450, y: 144 }, C2 = { x: 330, y: 16 };
-        const Mab = { x: 358, y: 144 }, Mbc = { x: 390, y: 80 }, Mca = { x: 298, y: 80 };
         const polyPts = (arr) => arr.map(p => `${p.x},${p.y}`).join(' ');
+        const gA = { x: 134, y: 144 }, gB = { x: 218, y: 144 }, gC = { x: 162, y: 84 };
+        const gMab = { x: 176, y: 144 }, gMbc = { x: 190, y: 114 }, gMca = { x: 148, y: 114 };
+        const aPre = [{ x: 318, y: 144 }, { x: 402, y: 144 }, { x: 346, y: 84 }];
+        const A2 = { x: 500, y: 148 }, B2 = { x: 668, y: 148 }, C2 = { x: 556, y: 28 };
+        const Mab = { x: 584, y: 148 }, Mbc = { x: 612, y: 88 }, Mca = { x: 528, y: 88 };
         const areaTiles = [
           { id: 'area-tile-1', fillId: 'area-tile-fill-1', pts: [A2, Mab, Mca], restFill: 'rgba(225,29,72,0.11)' },
           { id: 'area-tile-2', fillId: 'area-tile-fill-2', pts: [Mab, B2, Mbc],  restFill: 'rgba(225,29,72,0.11)' },
@@ -1135,28 +1137,45 @@
               <p class="text-xs text-slate-700 leading-relaxed max-w-2xl">Scaling every side length of a figure by $k$ multiplies its original area by $k^2$.</p>
             </div>
             <div class="drafting-grid rounded-xl border border-slate-200/90 p-3 flex items-center justify-center">
-              <svg viewBox="0 0 600 176" class="w-full max-w-2xl h-auto select-none">
-                <polygon points="${polyPts(aPre)}" fill="rgba(37,99,235,0.16)" stroke="#2563EB" stroke-width="2.3" stroke-linejoin="round"/>
-                <text x="85" y="121" text-anchor="middle" font-size="13" font-weight="800" fill="#1D4ED8">A</text>
-                <text x="90" y="158" text-anchor="middle" font-size="11" font-weight="800" fill="#1D4ED8">Side = s</text>
+              <svg viewBox="0 0 798 180" class="w-full h-auto select-none">
+                <g id="area-reduce-pill">
+                  <rect x="12" y="76" width="106" height="46" rx="10" fill="white" stroke="#FDE68A" stroke-width="1.5"/>
+                  <text x="65" y="95" text-anchor="middle" font-size="12" font-weight="800" fill="#B45309">Area = ¼A</text>
+                  <text x="65" y="111" text-anchor="middle" font-size="10.5" font-weight="700" fill="#D97706">= (½)² · A</text>
+                </g>
 
-                <line x1="168" y1="106" x2="234" y2="106" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/>
-                <polygon points="240,106 231,101 231,111" fill="#475569"/>
-                <rect x="167" y="74" width="68" height="22" rx="6" fill="white" stroke="#CBD5E1" stroke-width="1.2"/>
-                <text x="201" y="89" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">k = 2</text>
+                <polygon points="${polyPts([gA, gB, gC])}" fill="none" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="3,3" stroke-linejoin="round"/>
+                <polygon points="${polyPts([gMab, gMbc, gMca])}" fill="none" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="3,3" stroke-linejoin="round"/>
+                <polygon id="area-red-fill" points="${polyPts([gA, gMab, gMca])}" fill="rgba(217,119,6,0.22)" stroke="#D97706" stroke-width="2.3" stroke-linejoin="round"/>
+                <text x="153" y="138" text-anchor="middle" font-size="9.5" font-weight="800" fill="#B45309">¼A</text>
+                <text x="176" y="164" text-anchor="middle" font-size="11" font-weight="800" fill="#B45309">Side = ½s</text>
+
+                <line x1="300" y1="114" x2="242" y2="114" stroke="#D97706" stroke-width="2.2" stroke-linecap="round"/>
+                <polygon points="235,114 244,109 244,119" fill="#D97706"/>
+                <rect x="236" y="82" width="64" height="22" rx="6" fill="white" stroke="#FDE68A" stroke-width="1.3"/>
+                <text x="268" y="97" text-anchor="middle" font-size="11" font-weight="800" fill="#B45309">k = ½</text>
+
+                <polygon points="${polyPts(aPre)}" fill="rgba(37,99,235,0.16)" stroke="#2563EB" stroke-width="2.3" stroke-linejoin="round"/>
+                <text x="355" y="128" text-anchor="middle" font-size="13" font-weight="800" fill="#1D4ED8">A</text>
+                <text x="360" y="164" text-anchor="middle" font-size="11" font-weight="800" fill="#1D4ED8">Side = s</text>
+
+                <line x1="420" y1="114" x2="478" y2="114" stroke="#E11D48" stroke-width="2.2" stroke-linecap="round"/>
+                <polygon points="485,114 476,109 476,119" fill="#E11D48"/>
+                <rect x="421" y="82" width="64" height="22" rx="6" fill="white" stroke="#FDA4AF" stroke-width="1.3"/>
+                <text x="453" y="97" text-anchor="middle" font-size="11" font-weight="800" fill="#BE123C">k = 2</text>
 
                 ${areaTiles.map(tile => {
                   const tc = triCentroid(tile.pts);
-                  return `<g id="${tile.id}" opacity="1"><polygon id="${tile.fillId}" points="${polyPts(tile.pts)}" fill="${tile.restFill}"/><text x="${tc.x.toFixed(1)}" y="${(tc.y + 4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#BE123C">A</text></g>`;
+                  return `<g id="${tile.id}" opacity="1"><polygon id="${tile.fillId}" points="${polyPts(tile.pts)}" fill="${tile.restFill}"/><text x="${tc.x.toFixed(1)}" y="${(tc.y + 4).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#BE123C">A</text></g>`;
                 }).join('')}
                 <polygon points="${polyPts([Mab, Mbc, Mca])}" fill="none" stroke="#E11D48" stroke-width="1.7" stroke-dasharray="4,3" stroke-linejoin="round"/>
                 <polygon points="${polyPts([A2, B2, C2])}" fill="none" stroke="#E11D48" stroke-width="2.4" stroke-linejoin="round"/>
-                <text x="358" y="164" text-anchor="middle" font-size="11" font-weight="800" fill="#BE123C">Side = 2s</text>
+                <text x="584" y="166" text-anchor="middle" font-size="11" font-weight="800" fill="#BE123C">Side = 2s</text>
 
                 <g id="area-total-pill">
-                  <rect x="472" y="68" width="112" height="44" rx="10" fill="white" stroke="#FDA4AF" stroke-width="1.5"/>
-                  <text x="528" y="87" text-anchor="middle" font-size="12" font-weight="800" fill="#BE123C">Area = 4A</text>
-                  <text x="528" y="103" text-anchor="middle" font-size="10.5" font-weight="700" fill="#E11D48">= 2² · A</text>
+                  <rect x="680" y="76" width="106" height="46" rx="10" fill="white" stroke="#FDA4AF" stroke-width="1.5"/>
+                  <text x="733" y="95" text-anchor="middle" font-size="12" font-weight="800" fill="#BE123C">Area = 4A</text>
+                  <text x="733" y="111" text-anchor="middle" font-size="10.5" font-weight="700" fill="#E11D48">= 2² · A</text>
                 </g>
               </svg>
             </div>
@@ -1898,33 +1917,35 @@
 
     function applyAreaScaleFrame(ms) {
       const restFills = ['rgba(225,29,72,0.11)', 'rgba(225,29,72,0.11)', 'rgba(225,29,72,0.11)', 'rgba(225,29,72,0.18)'];
+      const redFillEl = document.getElementById('area-red-fill');
       if (!document.getElementById('area-tile-1')) return;
 
-      const t = (ms % 5200) / 1000;
+      const t = (ms % 6400) / 1000;
       let sidePulse = 0;
-      let areaPulse = 0;
+      let enlPulse = 0;
+      let redPulse = 0;
 
       for (let idx = 0; idx < 4; idx++) {
         const gEl = document.getElementById(`area-tile-${idx + 1}`);
         const fEl = document.getElementById(`area-tile-fill-${idx + 1}`);
         if (!gEl || !fEl) continue;
-        if (ms <= 0) {
+        if (ms <= 0 || t >= 3.4) {
           gEl.setAttribute('opacity', '1');
           fEl.setAttribute('fill', restFills[idx]);
           continue;
         }
-        const start = 0.35 + idx * 0.45;
+        const start = 0.3 + idx * 0.4;
         let op = 0.35;
         let activeAlpha = 0;
-        if (t >= start && t < start + 0.4) {
-          const u = easeInOutCubic((t - start) / 0.4);
+        if (t >= start && t < start + 0.35) {
+          const u = easeInOutCubic((t - start) / 0.35);
           op = 0.35 + 0.65 * u;
           activeAlpha = u;
-        } else if (t >= start + 0.4 && t < 4.1) {
+        } else if (t >= start + 0.35 && t < 3.0) {
           op = 1;
           activeAlpha = 1;
-        } else if (t >= 4.1) {
-          const fade = Math.max(0, 1 - (t - 4.1) / 0.9);
+        } else if (t >= 3.0) {
+          const fade = Math.max(0, 1 - (t - 3.0) / 0.4);
           op = 1;
           activeAlpha = fade;
         }
@@ -1934,17 +1955,38 @@
       }
 
       if (ms > 0) {
-        if (t < 1.0) sidePulse = Math.sin((t / 1.0) * Math.PI);
-        if (t >= 2.1 && t < 4.3) areaPulse = t < 2.5 ? (t - 2.1) / 0.4 : (t < 4.0 ? 1 : 1 - (t - 4.0) / 0.3);
+        if (t < 0.9 || (t >= 3.4 && t < 4.2)) {
+          sidePulse = t < 0.9 ? Math.sin((t / 0.9) * Math.PI) : Math.sin(((t - 3.4) / 0.8) * Math.PI);
+        }
+        if (t >= 1.9 && t < 3.4) {
+          enlPulse = t < 2.25 ? (t - 1.9) / 0.35 : (t < 3.05 ? 1 : 1 - (t - 3.05) / 0.35);
+        }
+        if (t >= 4.0) {
+          redPulse = t < 4.4 ? (t - 4.0) / 0.4 : (t < 5.9 ? 1 : Math.max(0, 1 - (t - 5.9) / 0.5));
+        }
       }
 
-      const pill = document.getElementById('area-total-pill');
-      if (pill) {
-        const sc = 1 + areaPulse * 0.08;
-        pill.setAttribute('transform', `translate(${(528 * (1 - sc)).toFixed(2)}, ${(90 * (1 - sc)).toFixed(2)}) scale(${sc.toFixed(3)})`);
+      if (redFillEl) {
+        redFillEl.setAttribute('fill', `rgba(217,119,6,${(0.22 + redPulse * 0.2).toFixed(2)})`);
       }
+
+      const totPill = document.getElementById('area-total-pill');
+      if (totPill) {
+        const sc = 1 + enlPulse * 0.08;
+        totPill.setAttribute('transform', `translate(${(733 * (1 - sc)).toFixed(2)}, ${(99 * (1 - sc)).toFixed(2)}) scale(${sc.toFixed(3)})`);
+      }
+      const redPill = document.getElementById('area-reduce-pill');
+      if (redPill) {
+        const sc = 1 + redPulse * 0.08;
+        redPill.setAttribute('transform', `translate(${(65 * (1 - sc)).toFixed(2)}, ${(99 * (1 - sc)).toFixed(2)}) scale(${sc.toFixed(3)})`);
+      }
+
       pulseBadge('area-badge-side', sidePulse, '#DBEAFE', '#2563EB', 'rgba(37,99,235,0.34)');
-      pulseBadge('area-badge-k2', areaPulse, '#FFE4E6', '#E11D48', 'rgba(225,29,72,0.34)');
+      if (redPulse > enlPulse) {
+        pulseBadge('area-badge-k2', redPulse, '#FEF3C7', '#D97706', 'rgba(217,119,6,0.34)');
+      } else {
+        pulseBadge('area-badge-k2', enlPulse, '#FFE4E6', '#E11D48', 'rgba(225,29,72,0.34)');
+      }
     }
 
     function applySimCriteriaFrame(kind, ms) {
