@@ -9,6 +9,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <!-- KaTeX for crisp LaTeX math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -31,10 +35,9 @@
     :root {
       --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
       --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
-      --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
     }
     *, *::before, *::after { box-sizing: border-box; }
-    html { scrollbar-gutter: stable; }
+    html { scrollbar-gutter: stable; scroll-behavior: smooth; }
     h1, h2, h3, h4, p { margin: 0; }
     body {
       background-color: hsl(216, 33%, 96.5%);
@@ -48,9 +51,9 @@
       overflow-x: hidden;
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
-    .readable-measure { max-width: 65ch; line-height: 1.65; }
+    .readable-measure { max-width: 66ch; line-height: 1.65; }
 
-    /* Drafting Grid Accent */
+    /* Drafting Grid Stage */
     .drafting-grid {
       background-color: #ffffff;
       background-image:
@@ -91,6 +94,20 @@
     .tactile-btn:hover { transform: translateY(-1px); }
     .tactile-btn:active { transform: scale(0.97); }
 
+    /* Sliding Floating Indicator Pill */
+    .sliding-indicator {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      will-change: transform, width, height;
+      transition:
+        transform 0.24s var(--ease-spring),
+        width 0.24s var(--ease-spring),
+        height 0.24s var(--ease-spring),
+        opacity 0.15s ease;
+    }
+
     @keyframes cardEntrance {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
@@ -99,6 +116,176 @@
       opacity: 0;
       animation: cardEntrance 0.3s var(--ease-out-expo) forwards;
     }
+
+    /* Hover-Only Synchronized Diagram + Congruence Highlight Loops */
+    @keyframes spot1 {
+      0%, 26%  { opacity: 1; }
+      30%, 82% { opacity: 0.16; }
+      86%, 100%{ opacity: 1; }
+    }
+    @keyframes spot2 {
+      0%, 26%  { opacity: 0.16; }
+      30%, 54% { opacity: 1; }
+      58%, 82% { opacity: 0.16; }
+      86%, 100%{ opacity: 1; }
+    }
+    @keyframes spot3 {
+      0%, 54%  { opacity: 0.16; }
+      58%, 82% { opacity: 1; }
+      86%, 100%{ opacity: 1; }
+    }
+    @keyframes badgeSpot1 {
+      0%, 26%  { opacity: 1; transform: scale(1.1); background-color: #DBEAFE; box-shadow: 0 0 0 2px #2563EB, 0 6px 14px -4px rgba(37,99,235,0.38); }
+      30%, 82% { opacity: 0.42; transform: scale(0.96); box-shadow: none; }
+      86%, 100%{ opacity: 1; transform: scale(1); box-shadow: none; }
+    }
+    @keyframes badgeSpot2 {
+      0%, 26%  { opacity: 0.42; transform: scale(0.96); box-shadow: none; }
+      30%, 54% { opacity: 1; transform: scale(1.1); background-color: #CCFBF1; box-shadow: 0 0 0 2px #0D9488, 0 6px 14px -4px rgba(13,148,136,0.38); }
+      58%, 82% { opacity: 0.42; transform: scale(0.96); box-shadow: none; }
+      86%, 100%{ opacity: 1; transform: scale(1); box-shadow: none; }
+    }
+    @keyframes badgeSpot3 {
+      0%, 54%  { opacity: 0.42; transform: scale(0.96); box-shadow: none; }
+      58%, 82% { opacity: 1; transform: scale(1.1); background-color: #FFE4E6; box-shadow: 0 0 0 2px #E11D48, 0 6px 14px -4px rgba(225,29,72,0.38); }
+      86%, 100%{ opacity: 1; transform: scale(1); box-shadow: none; }
+    }
+    @keyframes badge2Step1 {
+      0%, 46%  { opacity: 1; transform: scale(1.08); background-color: #DBEAFE; box-shadow: 0 0 0 2px #2563EB, 0 6px 14px -4px rgba(37,99,235,0.32); }
+      52%, 94% { opacity: 0.45; transform: scale(0.96); box-shadow: none; }
+      100%     { opacity: 1; transform: scale(1); box-shadow: none; }
+    }
+    @keyframes badge2Step2Teal {
+      0%, 46%  { opacity: 0.45; transform: scale(0.96); box-shadow: none; }
+      52%, 94% { opacity: 1; transform: scale(1.08); background-color: #CCFBF1; box-shadow: 0 0 0 2px #0D9488, 0 6px 14px -4px rgba(13,148,136,0.32); }
+      100%     { opacity: 0.45; transform: scale(0.96); box-shadow: none; }
+    }
+    @keyframes badge2Step2Amber {
+      0%, 46%  { opacity: 0.45; transform: scale(0.96); box-shadow: none; }
+      52%, 94% { opacity: 1; transform: scale(1.08); background-color: #FEF3C7; box-shadow: 0 0 0 2px #D97706, 0 6px 14px -4px rgba(217,119,6,0.32); }
+      100%     { opacity: 0.45; transform: scale(0.96); box-shadow: none; }
+    }
+    @keyframes ltrSpot1 {
+      0%, 26%  { opacity: 1; transform: scale(1.22); }
+      30%, 82% { opacity: 0.32; transform: scale(0.95); }
+      86%, 100%{ opacity: 1; transform: scale(1); }
+    }
+    @keyframes ltrSpot2 {
+      0%, 26%  { opacity: 0.32; transform: scale(0.95); }
+      30%, 54% { opacity: 1; transform: scale(1.22); }
+      58%, 82% { opacity: 0.32; transform: scale(0.95); }
+      86%, 100%{ opacity: 1; transform: scale(1); }
+    }
+    @keyframes ltrSpot3 {
+      0%, 54%  { opacity: 0.32; transform: scale(0.95); }
+      58%, 82% { opacity: 1; transform: scale(1.22); }
+      86%, 100%{ opacity: 1; transform: scale(1); }
+    }
+    @keyframes sealPulse {
+      0%, 82%  { transform: scale(1); box-shadow: none; }
+      88%, 97% { transform: scale(1.07); background-color: #EFF6FF; box-shadow: 0 0 0 2px #2563EB, 0 8px 18px -4px rgba(37,99,235,0.28); }
+      100%     { transform: scale(1); box-shadow: none; }
+    }
+    @keyframes hiddenBloom {
+      0%, 14%  { opacity: 0.2; transform: scale(0.93); }
+      28%, 82% { opacity: 1; transform: scale(1.04); }
+      94%, 100%{ opacity: 0.2; transform: scale(0.93); }
+    }
+    @keyframes hiddenBadgePulse {
+      0%, 14%  { transform: scale(1); box-shadow: none; }
+      28%, 82% { transform: scale(1.08); background-color: #FFE4E6; box-shadow: 0 0 0 2px #E11D48, 0 6px 14px -4px rgba(225,29,72,0.34); }
+      94%, 100%{ transform: scale(1); box-shadow: none; }
+    }
+    @keyframes bisectA {
+      0%, 46%  { opacity: 1; }
+      52%, 94% { opacity: 0.25; }
+      100%     { opacity: 1; }
+    }
+    @keyframes bisectB {
+      0%, 46%  { opacity: 0.25; }
+      52%, 94% { opacity: 1; }
+      100%     { opacity: 0.25; }
+    }
+    @keyframes bisectBadgeA {
+      0%, 46%  { opacity: 1; transform: scale(1.08); background-color: #DBEAFE; box-shadow: 0 0 0 2px #2563EB, 0 6px 14px -4px rgba(37,99,235,0.32); }
+      52%, 94% { opacity: 0.45; transform: scale(0.96); box-shadow: none; }
+      100%     { opacity: 1; transform: scale(1); box-shadow: none; }
+    }
+    @keyframes bisectBadgeB {
+      0%, 46%  { opacity: 0.45; transform: scale(0.96); box-shadow: none; }
+      52%, 94% { opacity: 1; transform: scale(1.08); background-color: #CCFBF1; box-shadow: 0 0 0 2px #0D9488, 0 6px 14px -4px rgba(13,148,136,0.32); }
+      100%     { opacity: 0.45; transform: scale(0.96); box-shadow: none; }
+    }
+
+    .anim-part-1, .anim-part-2, .anim-part-3,
+    .congr-badge-1, .congr-badge-2, .congr-badge-3,
+    .crit-ltr-1, .crit-ltr-2, .crit-ltr-3,
+    .congr-stmt-seal, .anim-vert-badge,
+    .anim-bisect-1, .anim-bisect-2,
+    .anim-bisect-badge-1, .anim-bisect-badge-2,
+    .anim-2step-badge-1, .anim-2step-badge-2, .anim-2step-badge-2-amber {
+      opacity: 1;
+      animation: none;
+      transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .crit-ltr-1, .crit-ltr-2, .crit-ltr-3 { display: inline-block; }
+    .anim-hidden-bloom {
+      transform-box: fill-box;
+      transform-origin: center;
+      opacity: 1;
+      animation: none;
+    }
+
+    .hover-anim-card:hover .anim-part-1,
+    .hover-anim-card.is-touch-active .anim-part-1 { animation: spot1 4.8s ease-in-out infinite; }
+    .hover-anim-card:hover .anim-part-2,
+    .hover-anim-card.is-touch-active .anim-part-2 { animation: spot2 4.8s ease-in-out infinite; }
+    .hover-anim-card:hover .anim-part-3,
+    .hover-anim-card.is-touch-active .anim-part-3 { animation: spot3 4.8s ease-in-out infinite; }
+
+    .hover-anim-card:hover .congr-badge-1,
+    .hover-anim-card.is-touch-active .congr-badge-1 { animation: badgeSpot1 4.8s ease-in-out infinite; }
+    .hover-anim-card:hover .congr-badge-2,
+    .hover-anim-card.is-touch-active .congr-badge-2 { animation: badgeSpot2 4.8s ease-in-out infinite; }
+    .hover-anim-card:hover .congr-badge-3,
+    .hover-anim-card.is-touch-active .congr-badge-3 { animation: badgeSpot3 4.8s ease-in-out infinite; }
+
+    .hover-anim-card:hover .crit-ltr-1,
+    .hover-anim-card.is-touch-active .crit-ltr-1 { animation: ltrSpot1 4.8s ease-in-out infinite; }
+    .hover-anim-card:hover .crit-ltr-2,
+    .hover-anim-card.is-touch-active .crit-ltr-2 { animation: ltrSpot2 4.8s ease-in-out infinite; }
+    .hover-anim-card:hover .crit-ltr-3,
+    .hover-anim-card.is-touch-active .crit-ltr-3 { animation: ltrSpot3 4.8s ease-in-out infinite; }
+
+    .hover-anim-card:hover .congr-stmt-seal,
+    .hover-anim-card.is-touch-active .congr-stmt-seal { animation: sealPulse 4.8s ease-in-out infinite; }
+
+    .hover-anim-card:hover .anim-hidden-bloom,
+    .hover-anim-card.is-touch-active .anim-hidden-bloom { animation: hiddenBloom 3.2s ease-in-out infinite; }
+    .hover-anim-card:hover .anim-vert-badge,
+    .hover-anim-card.is-touch-active .anim-vert-badge { animation: hiddenBadgePulse 3.2s ease-in-out infinite; }
+
+    .hover-anim-card:hover .anim-bisect-1,
+    .hover-anim-card.is-touch-active .anim-bisect-1 { animation: bisectA 4.2s ease-in-out infinite; }
+    .hover-anim-card:hover .anim-bisect-2,
+    .hover-anim-card.is-touch-active .anim-bisect-2 { animation: bisectB 4.2s ease-in-out infinite; }
+    .hover-anim-card:hover .anim-bisect-badge-1,
+    .hover-anim-card.is-touch-active .anim-bisect-badge-1 { animation: bisectBadgeA 4.2s ease-in-out infinite; }
+    .hover-anim-card:hover .anim-bisect-badge-2,
+    .hover-anim-card.is-touch-active .anim-bisect-badge-2 { animation: bisectBadgeB 4.2s ease-in-out infinite; }
+
+    .hover-anim-card:hover .anim-2step-badge-1,
+    .hover-anim-card.is-touch-active .anim-2step-badge-1 { animation: badge2Step1 4.2s ease-in-out infinite; }
+    .hover-anim-card:hover .anim-2step-badge-2,
+    .hover-anim-card.is-touch-active .anim-2step-badge-2 { animation: badge2Step2Teal 4.2s ease-in-out infinite; }
+    .hover-anim-card:hover .anim-2step-badge-2-amber,
+    .hover-anim-card.is-touch-active .anim-2step-badge-2-amber { animation: badge2Step2Amber 4.2s ease-in-out infinite; }
+
+    .katex-display { margin: 0.2rem 0; max-width: 100%; overflow: visible; scrollbar-width: none; }
+    .katex-display::-webkit-scrollbar { display: none; }
+    .katex { font-size: clamp(0.84rem, 2.2vw, 0.96rem); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -111,77 +298,1997 @@
 </head>
 <body class="min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-950">
 
-  <!-- Header -->
+  <!-- Sticky Header -->
   <header class="bg-white/85 backdrop-blur-xl border-b border-slate-200/80 sticky top-0 z-40">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <a href="../../index.html" title="AHS BAM Home" class="tactile-btn shrink-0 flex items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40">
           <img src="../../assets/images/ahs-logo.png" alt="Avenal High School — BAM Home" class="w-10 h-10 object-contain" />
         </a>
         <div class="flex items-center gap-2 min-w-0">
           <h1 class="text-sm sm:text-base font-extrabold tracking-[-0.02em] text-slate-900 truncate">Unit 4 Notes</h1>
+          <span
+            id="online-pill"
+            class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 whitespace-nowrap shrink-0"
+            title="Students currently active on AHS BAM"
+          >
+            <span class="relative flex h-2 w-2 shrink-0">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+            <span><span id="online-count" class="tabular-nums">–</span> <span id="online-label">Students Online</span></span>
+          </span>
         </div>
       </div>
 
-      <a href="../../index.html" class="interactive-surface px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-700">
-        ← BAM Home
-      </a>
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="unit4-problem-sets.html" class="interactive-surface px-3 py-1.5 rounded-xl text-xs font-semibold text-blue-700">
+          Problem Sets
+        </a>
+        <a href="unit4-study-guide.html" class="interactive-surface px-3 py-1.5 rounded-xl text-xs font-semibold text-amber-800">
+          Exam Study Guide
+        </a>
+        <a href="../../index.html" class="interactive-surface px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-700">
+          ← BAM Home
+        </a>
+      </div>
     </div>
   </header>
 
   <!-- Main Content -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-6">
+
+    <!-- Hero Banner & Large Topic Buttons -->
     <section class="stagger-card bg-white rounded-2xl border border-slate-200/90 shadow-card-elevated border-t-4 border-t-blue-600 overflow-hidden">
       <div class="drafting-grid p-6 sm:p-8 border-b border-slate-200/80 flex flex-col gap-3">
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <span class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-md bg-blue-100/90 text-blue-950 border border-blue-200/70">Unit 4</span>
-          <span class="text-[11px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200/70">Coming Soon</span>
+          <span class="text-[11px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200/80">Video Lectures &amp; Notes</span>
         </div>
         <h2 class="text-xl sm:text-2xl font-extrabold tracking-[-0.03em] text-slate-900">
-          Triangles, Congruence &amp; Similarity — Guided Notes
+          Triangles, Congruence &amp; Similarity
         </h2>
         <p class="text-xs sm:text-sm text-slate-600 readable-measure">
-          Structured guided notes for Unit 4 will be posted here. In the meantime, jump directly into the interactive Unit 4 Problem Sets or Exam Study Guide below.
+          Watch the lecture videos and review the main ideas, formulas, and key diagrams for each Unit 4 topic below.
         </p>
       </div>
 
-      <div class="p-6 sm:p-8 bg-white flex flex-col gap-6">
+      <div class="p-6 sm:p-8 bg-white flex flex-col gap-5">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="stagger-card bg-slate-50/90 border border-slate-200/80 rounded-xl p-3.5 flex flex-col gap-1" style="animation-delay: 45ms">
-            <span class="text-[11px] font-mono font-extrabold text-blue-700">4.1</span>
+          <button type="button" id="topic-btn-4.1" onclick="selectModule('4.1')" aria-pressed="false" class="stagger-card tactile-btn text-left bg-slate-50/90 hover:bg-blue-50/50 border border-slate-200/80 hover:border-blue-300 rounded-xl p-3.5 flex flex-col gap-1" style="animation-delay: 45ms">
+            <div class="flex items-center justify-between gap-2 w-full">
+              <span class="text-[11px] font-mono font-extrabold text-blue-700">4.1</span>
+              <span class="text-[10px] font-mono text-slate-400">G.CO.10</span>
+            </div>
             <span class="text-xs font-bold text-slate-900">Angle Theorems</span>
-            <span class="text-[11px] text-slate-500">Triangle Angle-Sum &amp; Exterior Angles</span>
-          </div>
-          <div class="stagger-card bg-slate-50/90 border border-slate-200/80 rounded-xl p-3.5 flex flex-col gap-1" style="animation-delay: 90ms">
-            <span class="text-[11px] font-mono font-extrabold text-blue-700">4.2</span>
+            <span class="text-[11px] text-slate-500">Triangle Angle Sum &amp; Exterior Angles</span>
+          </button>
+
+          <button type="button" id="topic-btn-4.2" onclick="selectModule('4.2')" aria-pressed="false" class="stagger-card tactile-btn text-left bg-slate-50/90 hover:bg-blue-50/50 border border-slate-200/80 hover:border-blue-300 rounded-xl p-3.5 flex flex-col gap-1" style="animation-delay: 90ms">
+            <div class="flex items-center justify-between gap-2 w-full">
+              <span class="text-[11px] font-mono font-extrabold text-blue-700">4.2</span>
+              <span class="text-[10px] font-mono text-slate-400">G.CO.7–8</span>
+            </div>
             <span class="text-xs font-bold text-slate-900">Congruence &amp; CPCTC</span>
             <span class="text-[11px] text-slate-500">SSS, SAS, ASA, AAS &amp; Algebraic Proofs</span>
-          </div>
-          <div class="stagger-card bg-slate-50/90 border border-slate-200/80 rounded-xl p-3.5 flex flex-col gap-1" style="animation-delay: 135ms">
-            <span class="text-[11px] font-mono font-extrabold text-blue-700">4.3</span>
+          </button>
+
+          <button type="button" id="topic-btn-4.3" onclick="selectModule('4.3')" aria-pressed="false" class="stagger-card tactile-btn text-left bg-slate-50/90 hover:bg-blue-50/50 border border-slate-200/80 hover:border-blue-300 rounded-xl p-3.5 flex flex-col gap-1" style="animation-delay: 135ms">
+            <div class="flex items-center justify-between gap-2 w-full">
+              <span class="text-[11px] font-mono font-extrabold text-blue-700">4.3</span>
+              <span class="text-[10px] font-mono text-slate-400">G.SRT.1–2</span>
+            </div>
             <span class="text-xs font-bold text-slate-900">Dilations &amp; Similarity</span>
-            <span class="text-[11px] text-slate-500">Coordinate Dilations &amp; Proportions</span>
-          </div>
-          <div class="stagger-card bg-slate-50/90 border border-slate-200/80 rounded-xl p-3.5 flex flex-col gap-1" style="animation-delay: 180ms">
-            <span class="text-[11px] font-mono font-extrabold text-blue-700">4.4</span>
+            <span class="text-[11px] text-slate-500">Coordinate Dilations, $k^2$ Area &amp; Proportions</span>
+          </button>
+
+          <button type="button" id="topic-btn-4.4" onclick="selectModule('4.4')" aria-pressed="false" class="stagger-card tactile-btn text-left bg-slate-50/90 hover:bg-blue-50/50 border border-slate-200/80 hover:border-blue-300 rounded-xl p-3.5 flex flex-col gap-1" style="animation-delay: 180ms">
+            <div class="flex items-center justify-between gap-2 w-full">
+              <span class="text-[11px] font-mono font-extrabold text-blue-700">4.4</span>
+              <span class="text-[10px] font-mono text-slate-400">G.SRT.4–5</span>
+            </div>
             <span class="text-xs font-bold text-slate-900">Proportional Parts</span>
             <span class="text-[11px] text-slate-500">Midsegments &amp; Parallel Transversals</span>
-          </div>
+          </button>
         </div>
 
-        <div class="flex flex-wrap gap-3 pt-1">
-          <a href="unit4-problem-sets.html" class="tactile-btn px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 border border-blue-600 text-white text-xs font-bold shadow-glow-blue inline-flex items-center gap-2">
-            <span>Open Unit 4 Problem Sets</span>
-            <span>→</span>
-          </a>
-          <a href="unit4-study-guide.html" class="interactive-surface px-4 py-2.5 rounded-xl bg-amber-50/70 hover:bg-amber-50 border-amber-200/90 text-amber-950 text-xs font-semibold inline-flex items-center gap-2">
-            <span>Open Unit 4 Exam Study Guide</span>
-            <span class="text-amber-700 font-bold">→</span>
-          </a>
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div class="flex flex-wrap gap-3">
+            <a href="unit4-problem-sets.html" class="tactile-btn px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 border border-blue-600 text-white text-xs font-bold shadow-glow-blue inline-flex items-center gap-2">
+              <span>Open Unit 4 Problem Sets</span>
+              <span>→</span>
+            </a>
+            <a href="unit4-study-guide.html" class="interactive-surface px-4 py-2.5 rounded-xl bg-amber-50/70 hover:bg-amber-50 border-amber-200/90 text-amber-950 text-xs font-semibold inline-flex items-center gap-2">
+              <span>Open Unit 4 Exam Study Guide</span>
+              <span class="text-amber-700 font-bold">→</span>
+            </a>
+          </div>
+
+          <button type="button" id="btn-show-all-topics" onclick="selectModule('all')" class="hidden interactive-surface px-3.5 py-2 rounded-xl text-xs font-semibold text-blue-700 border-blue-200 bg-blue-50/60 hover:bg-blue-50">
+            Show All Topics
+          </button>
         </div>
       </div>
     </section>
+
+    <!-- ===================================================================== -->
+    <!-- TOPIC 4.1: TRIANGLE ANGLE-SUM & EXTERIOR ANGLES                       -->
+    <!-- ===================================================================== -->
+    <section id="mod-4.1" data-module="4.1" class="module-section flex flex-col gap-5 scroll-mt-32">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-card-elevated border-t-4 border-t-blue-600 overflow-hidden">
+        <div class="px-6 py-4 bg-slate-50/80 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-col gap-0.5">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-mono font-extrabold px-2 py-0.5 rounded-md bg-blue-600 text-white">4.1</span>
+              <span class="text-[11px] font-mono font-semibold text-slate-500">Standard G.CO.10</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-extrabold tracking-[-0.02em] text-slate-900">
+              Triangle Angle Sum &amp; Exterior Angles
+            </h3>
+          </div>
+          <a href="unit4-problem-sets.html?section=4.1" class="interactive-surface px-3 py-1.5 rounded-xl text-xs font-semibold text-blue-700">Practice 4.1 →</a>
+        </div>
+
+        <div class="p-6 flex flex-col gap-5">
+          <div id="video-slot-4.1"></div>
+          <div id="svg-41-cards" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TOPIC 4.2: TRIANGLE CONGRUENCE & CPCTC                                -->
+    <!-- ===================================================================== -->
+    <section id="mod-4.2" data-module="4.2" class="module-section flex flex-col gap-5 scroll-mt-32">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-card-elevated border-t-4 border-t-blue-600 overflow-hidden">
+        <div class="px-6 py-4 bg-slate-50/80 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-col gap-0.5">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-mono font-extrabold px-2 py-0.5 rounded-md bg-blue-600 text-white">4.2</span>
+              <span class="text-[11px] font-mono font-semibold text-slate-500">Standard G.CO.7 &amp; G.CO.8</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-extrabold tracking-[-0.02em] text-slate-900">
+              Triangle Congruence Criteria &amp; CPCTC
+            </h3>
+          </div>
+          <a href="unit4-problem-sets.html?section=4.2" class="interactive-surface px-3 py-1.5 rounded-xl text-xs font-semibold text-blue-700">Practice 4.2 →</a>
+        </div>
+
+        <div class="p-6 flex flex-col gap-6">
+          <div id="video-slot-4.2"></div>
+
+          <!-- Section A: Congruence Criteria Cards (SSS, SAS, ASA, AAS) -->
+          <div id="svg-42-criteria" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+          <!-- Section B: Hidden Congruences (Vertical Angles, Reflexive Property, Bisections) -->
+          <div class="flex flex-col gap-3">
+            <h4 class="text-sm font-extrabold text-slate-900">
+              Hidden Congruences on Diagrams
+            </h4>
+            <div id="svg-42-hidden" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+          </div>
+
+          <!-- Section C: CPCTC -->
+          <div id="card-42-cpctc" class="rounded-2xl border border-blue-200/80 bg-blue-50/40 p-4 sm:p-5 flex flex-col gap-4 cursor-pointer transition-colors hover:border-blue-300">
+            <div class="flex flex-col items-center text-center gap-2">
+              <h4 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">
+                Corresponding Parts of Congruent Triangles are Congruent (CPCTC)
+              </h4>
+              <div class="text-sm sm:text-base font-bold text-blue-800 bg-white rounded-xl border border-blue-200/80 px-4 py-1.5">
+                If $\triangle ABC$ and $\triangle DEF$ have congruence, then all corresponding parts have congruence
+              </div>
+              <div class="flex flex-wrap items-center justify-center gap-2.5 pt-0.5">
+                <span id="cpctc-badge-bc" class="text-sm sm:text-base font-extrabold text-rose-700 bg-rose-50/80 border border-rose-200 rounded-xl px-3.5 py-1 transition-all duration-200">$\overline{BC} \cong \overline{EF}$</span>
+                <span id="cpctc-badge-b" class="text-sm sm:text-base font-extrabold text-amber-700 bg-amber-50/80 border border-amber-200 rounded-xl px-3.5 py-1 transition-all duration-200">$\angle B \cong \angle E$</span>
+                <span id="cpctc-badge-c" class="text-sm sm:text-base font-extrabold text-violet-700 bg-violet-50/80 border border-violet-200 rounded-xl px-3.5 py-1 transition-all duration-200">$\angle C \cong \angle F$</span>
+              </div>
+              <p class="text-xs text-slate-700 leading-relaxed max-w-2xl">
+                Once congruence is proven between $\triangle ABC$ and $\triangle DEF$, they overlap identically, so every remaining matching side and angle is also congruent.
+              </p>
+            </div>
+
+            <div id="svg-42-cpctc" class="drafting-grid rounded-xl border border-slate-200/90 p-3 flex items-center justify-center"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TOPIC 4.3: COORDINATE DILATIONS & TRIANGLE SIMILARITY                 -->
+    <!-- ===================================================================== -->
+    <section id="mod-4.3" data-module="4.3" class="module-section flex flex-col gap-5 scroll-mt-32">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-card-elevated border-t-4 border-t-blue-600 overflow-hidden">
+        <div class="px-6 py-4 bg-slate-50/80 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-col gap-0.5">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-mono font-extrabold px-2 py-0.5 rounded-md bg-blue-600 text-white">4.3</span>
+              <span class="text-[11px] font-mono font-semibold text-slate-500">Standard G.SRT.1 &amp; G.SRT.2</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-extrabold tracking-[-0.02em] text-slate-900">
+              Coordinate Dilations &amp; Triangle Similarity
+            </h3>
+          </div>
+          <a href="unit4-problem-sets.html?section=4.3" class="interactive-surface px-3 py-1.5 rounded-xl text-xs font-semibold text-blue-700">Practice 4.3 →</a>
+        </div>
+
+        <div class="p-6 flex flex-col gap-6">
+          <div id="video-slot-4.3"></div>
+          <div id="svg-43-dilations" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+          <div id="svg-43-area"></div>
+          <div class="flex flex-col gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h4 class="text-sm sm:text-base font-extrabold text-slate-900">
+                Triangle Similarity Criteria
+              </h4>
+              <span id="sim-header-seal" class="text-sm sm:text-base font-extrabold text-slate-900 bg-teal-50/90 border border-teal-200 rounded-xl px-3 py-0.5 transition-all duration-200">
+                $\triangle PQR \sim \triangle STU$
+              </span>
+            </div>
+            <div id="svg-43-similarity" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+            <div id="card-43-sim-ratios" class="rounded-2xl border border-teal-200/85 bg-teal-50/40 p-4 sm:p-5 flex flex-col items-center text-center gap-2.5 cursor-pointer transition-colors hover:border-teal-400">
+              <h4 class="text-sm sm:text-base font-extrabold text-slate-900">
+                Corresponding Side Ratios of Similar Triangles
+              </h4>
+              <div class="text-xs sm:text-sm font-bold text-teal-900 bg-white rounded-xl border border-teal-200/90 px-3.5 py-1">
+                If $\triangle PQR \sim \triangle STU$, then all corresponding side lengths are proportional
+              </div>
+              <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 pt-0.5">
+                <span id="sim-ratio-badge-1" class="text-sm sm:text-base font-extrabold text-blue-700 bg-blue-50/90 border border-blue-200 rounded-xl px-3.5 py-1.5 transition-all duration-200">$\dfrac{PQ}{ST}$</span>
+                <span class="text-base sm:text-lg font-extrabold text-slate-500">=</span>
+                <span id="sim-ratio-badge-2" class="text-sm sm:text-base font-extrabold text-teal-700 bg-teal-50/90 border border-teal-200 rounded-xl px-3.5 py-1.5 transition-all duration-200">$\dfrac{QR}{TU}$</span>
+                <span class="text-base sm:text-lg font-extrabold text-slate-500">=</span>
+                <span id="sim-ratio-badge-3" class="text-sm sm:text-base font-extrabold text-rose-700 bg-rose-50/90 border border-rose-200 rounded-xl px-3.5 py-1.5 transition-all duration-200">$\dfrac{PR}{SU}$</span>
+              </div>
+              <p class="text-[11px] sm:text-xs text-slate-600 leading-relaxed max-w-2xl">
+                Once similarity is proven by AA, SAS, or SSS, all three pairs of corresponding sides share the exact same ratio and all corresponding angles are congruent.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TOPIC 4.4: PARALLEL LINES, PROPORTIONAL PARTS & MIDSEGMENTS           -->
+    <!-- ===================================================================== -->
+    <section id="mod-4.4" data-module="4.4" class="module-section flex flex-col gap-5 scroll-mt-32">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-card-elevated border-t-4 border-t-blue-600 overflow-hidden">
+        <div class="px-6 py-4 bg-slate-50/80 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-col gap-0.5">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-mono font-extrabold px-2 py-0.5 rounded-md bg-blue-600 text-white">4.4</span>
+              <span class="text-[11px] font-mono font-semibold text-slate-500">Standard G.SRT.4 &amp; G.SRT.5</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-extrabold tracking-[-0.02em] text-slate-900">
+              Parallel Lines, Proportional Parts &amp; Midsegments
+            </h3>
+          </div>
+          <a href="unit4-problem-sets.html?section=4.4" class="interactive-surface px-3 py-1.5 rounded-xl text-xs font-semibold text-blue-700">Practice 4.4 →</a>
+        </div>
+
+        <div class="p-6 flex flex-col gap-5">
+          <div id="video-slot-4.4"></div>
+          <div id="svg-44-cards" class="grid grid-cols-1 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
+  <script>
+    // =========================================================================
+    // IPAD LECTURE VIDEO CONFIG
+    // Paste a YouTube/Drive embed URL or local .mp4 path for each topic once recorded.
+    // =========================================================================
+    const LECTURE_VIDEOS = {
+      '4.1': '',
+      '4.2': '',
+      '4.3': '',
+      '4.4': ''
+    };
+
+    function renderVideoSlots() {
+      Object.entries(LECTURE_VIDEOS).forEach(([key, url]) => {
+        const slot = document.getElementById(`video-slot-${key}`);
+        if (!slot) return;
+
+        const cleanUrl = (url || '').trim();
+        if (!cleanUrl) {
+          slot.innerHTML = `
+            <div class="rounded-xl border border-slate-200/90 bg-slate-50/80 px-4 py-2.5 flex items-center justify-between gap-3 text-xs">
+              <div class="flex items-center gap-2.5 text-slate-700 font-semibold">
+                <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                <span>Video Lecture ${key}</span>
+              </div>
+              <span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-white text-slate-500 border border-slate-200">Coming Soon</span>
+            </div>
+          `;
+          return;
+        }
+
+        const isVideoFile = /\.(mp4|webm|mov)(\?.*)?$/i.test(cleanUrl);
+        slot.innerHTML = isVideoFile
+          ? `<div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-950 aspect-video"><video controls preload="metadata" class="w-full h-full" src="${cleanUrl}"></video></div>`
+          : `<div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-950 aspect-video"><iframe class="w-full h-full" src="${cleanUrl}" title="Unit ${key} Video Lecture" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
+      });
+    }
+
+    // =========================================================================
+    // VECTOR GEOMETRY ENGINE (Exact atan2 SVG Angle Sectors)
+    // =========================================================================
+    function createAngleSector(V, P1, P2, r, opts = {}) {
+      const a1 = Math.atan2(P1.y - V.y, P1.x - V.x);
+      const a2 = Math.atan2(P2.y - V.y, P2.x - V.x);
+
+      const x1 = V.x + r * Math.cos(a1);
+      const y1 = V.y + r * Math.sin(a1);
+      const x2 = V.x + r * Math.cos(a2);
+      const y2 = V.y + r * Math.sin(a2);
+
+      let diff = a2 - a1;
+      while (diff <= -Math.PI) diff += 2 * Math.PI;
+      while (diff > Math.PI) diff -= 2 * Math.PI;
+
+      const sweepFlag = diff >= 0 ? 1 : 0;
+      const largeArcFlag = Math.abs(diff) > Math.PI ? 1 : 0;
+
+      const fill = opts.fill || 'rgba(37, 99, 235, 0.16)';
+      const stroke = opts.stroke || '#2563EB';
+      const strokeWidth = opts.strokeWidth || '1.8';
+      const cls = opts.className ? ` class="${opts.className}"` : '';
+
+      const d = `M ${V.x.toFixed(2)},${V.y.toFixed(2)} L ${x1.toFixed(2)},${y1.toFixed(2)} A ${r},${r} 0 ${largeArcFlag},${sweepFlag} ${x2.toFixed(2)},${y2.toFixed(2)} Z`;
+      return `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linejoin="round"${cls}/>`;
+    }
+
+    function createArcOnly(V, P1, P2, r, opts = {}) {
+      const a1 = Math.atan2(P1.y - V.y, P1.x - V.x);
+      const a2 = Math.atan2(P2.y - V.y, P2.x - V.x);
+      const x1 = V.x + r * Math.cos(a1), y1 = V.y + r * Math.sin(a1);
+      const x2 = V.x + r * Math.cos(a2), y2 = V.y + r * Math.sin(a2);
+      let diff = a2 - a1;
+      while (diff <= -Math.PI) diff += 2 * Math.PI;
+      while (diff > Math.PI) diff -= 2 * Math.PI;
+      const sweepFlag = diff >= 0 ? 1 : 0;
+      const largeArcFlag = Math.abs(diff) > Math.PI ? 1 : 0;
+      const stroke = opts.stroke || '#2563EB';
+      const strokeWidth = opts.strokeWidth || '1.7';
+      return `<path d="M ${x1.toFixed(2)},${y1.toFixed(2)} A ${r},${r} 0 ${largeArcFlag},${sweepFlag} ${x2.toFixed(2)},${y2.toFixed(2)}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linecap="round"/>`;
+    }
+
+    function createMultiArcs(V, P1, P2, count, baseR, opts = {}) {
+      const sector = createAngleSector(V, P1, P2, baseR, opts);
+      let extra = '';
+      for (let i = 1; i < count; i++) {
+        extra += createArcOnly(V, P1, P2, baseR + i * 4.5, { stroke: opts.stroke, strokeWidth: opts.strokeWidth || '1.7' });
+      }
+      return `${sector}${extra}`;
+    }
+
+    function createMultiTicks(P1, P2, count, color, strokeWidth = 2.2) {
+      const mx = (P1.x + P2.x) / 2;
+      const my = (P1.y + P2.y) / 2;
+      const dx = P2.x - P1.x;
+      const dy = P2.y - P1.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const ux = dx / len, uy = dy / len;
+      const nx = -uy, ny = ux;
+      const halfTick = 6;
+      const gap = 4.6;
+      let out = '';
+      for (let i = 0; i < count; i++) {
+        const offset = (i - (count - 1) / 2) * gap;
+        const cx = mx + ux * offset;
+        const cy = my + uy * offset;
+        out += `<line x1="${(cx - nx * halfTick).toFixed(2)}" y1="${(cy - ny * halfTick).toFixed(2)}" x2="${(cx + nx * halfTick).toFixed(2)}" y2="${(cy + ny * halfTick).toFixed(2)}" stroke="${color}" stroke-width="${strokeWidth}" stroke-linecap="round"/>`;
+      }
+      return out;
+    }
+
+    function rotateTranslate(pt, g1, g2, deg) {
+      const rad = (deg * Math.PI) / 180;
+      const dx = pt.x - g1.x;
+      const dy = pt.y - g1.y;
+      return {
+        x: g2.x + dx * Math.cos(rad) - dy * Math.sin(rad),
+        y: g2.y + dx * Math.sin(rad) + dy * Math.cos(rad)
+      };
+    }
+
+    function triCentroid(pts) {
+      return {
+        x: (pts[0].x + pts[1].x + pts[2].x) / 3,
+        y: (pts[0].y + pts[1].y + pts[2].y) / 3
+      };
+    }
+
+    function vertexLabel(P, centroid, text, color = '#0F172A', dist = 13) {
+      const dx = P.x - centroid.x;
+      const dy = P.y - centroid.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const lx = P.x + (dx / len) * dist;
+      const ly = P.y + (dy / len) * dist + 3.5;
+      return `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${color}">${text}</text>`;
+    }
+
+    function pulseBadge(id, strength, bg, ring, glow) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const active = strength > 0.15;
+      el.style.transform = `scale(${(1 + strength * 0.08).toFixed(3)})`;
+      el.style.backgroundColor = active ? bg : '';
+      el.style.boxShadow = active ? `0 0 0 2px ${ring}, 0 6px 14px -4px ${glow}` : '';
+    }
+
+    function scaleRotateTranslate(pt, g1, g2, scale, deg) {
+      const rad = (deg * Math.PI) / 180;
+      const dx = (pt.x - g1.x) * scale;
+      const dy = (pt.y - g1.y) * scale;
+      return {
+        x: g2.x + dx * Math.cos(rad) - dy * Math.sin(rad),
+        y: g2.y + dx * Math.sin(rad) + dy * Math.cos(rad)
+      };
+    }
+
+    // =========================================================================
+    // 4.1: ANGLE SUM, EXTERIOR ANGLE, ISOSCELES & ANGLE PAIR CARDS
+    // =========================================================================
+    const angSumGeo = {
+      A: { x: 52, y: 136 },
+      B: { x: 288, y: 136 },
+      C: { x: 192, y: 46 }
+    };
+
+    const extAngGeo = {
+      S: { x: 42, y: 46 },
+      T: { x: 98, y: 138 },
+      U: { x: 205, y: 46 },
+      Ext: { x: 318, y: 46 }
+    };
+
+    function render41Cards() {
+      const root = document.getElementById('svg-41-cards');
+      if (!root) return;
+
+      const { A, B, C } = angSumGeo;
+      const { S, T, U, Ext } = extAngGeo;
+      const isoA = { x: 160, y: 20 }, isoB = { x: 64, y: 128 }, isoC = { x: 256, y: 128 };
+      const pX = { x: 160, y: 78 }, pL1 = { x: 48, y: 26 }, pR1 = { x: 272, y: 130 }, pL2 = { x: 48, y: 130 }, pR2 = { x: 272, y: 26 };
+
+      root.innerHTML = `
+        <!-- 4.1 Card 1: Triangle Angle Sum Theorem -->
+        <article id="card-41-anglesum" class="rounded-2xl border border-blue-200/80 bg-blue-50/40 p-4 flex flex-col gap-3 cursor-pointer transition-colors hover:border-blue-300">
+          <div class="flex flex-col items-center text-center gap-1.5">
+            <h4 class="text-sm sm:text-base font-extrabold text-slate-900">Triangle Angle Sum Theorem</h4>
+            <div class="flex flex-wrap items-center justify-center gap-1.5">
+              <span id="angsum-badge-a" class="text-sm sm:text-base font-extrabold text-blue-700 bg-blue-50/90 border border-blue-200 rounded-xl px-2.5 py-1 transition-all duration-200">$m\\angle A$</span>
+              <span class="text-sm font-extrabold text-slate-500">+</span>
+              <span id="angsum-badge-b" class="text-sm sm:text-base font-extrabold text-teal-700 bg-teal-50/90 border border-teal-200 rounded-xl px-2.5 py-1 transition-all duration-200">$m\\angle B$</span>
+              <span class="text-sm font-extrabold text-slate-500">+</span>
+              <span id="angsum-badge-c" class="text-sm sm:text-base font-extrabold text-rose-700 bg-rose-50/90 border border-rose-200 rounded-xl px-2.5 py-1 transition-all duration-200">$m\\angle C$</span>
+              <span id="angsum-badge-180" class="text-sm sm:text-base font-extrabold text-slate-900 bg-white border border-slate-300 rounded-xl px-3 py-1 transition-all duration-200">$= 180^\\circ$</span>
+            </div>
+            <p class="text-[11px] text-slate-600 leading-snug">The three interior angles of any triangle always add up to a straight line of $180^\\circ$.</p>
+          </div>
+          <div class="drafting-grid rounded-xl border border-slate-200/90 p-2 flex items-center justify-center mt-auto">
+            <svg viewBox="0 0 340 165" class="w-full h-auto select-none">
+              <line x1="82" y1="${C.y}" x2="302" y2="${C.y}" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="4,4"/>
+              <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="rgba(37,99,235,0.05)" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
+              ${createMultiArcs(A, B, C, 1, 28, { fill: 'rgba(37,99,235,0.2)', stroke: '#2563EB' })}
+              ${createMultiArcs(B, C, A, 1, 28, { fill: 'rgba(13,148,136,0.2)', stroke: '#0D9488' })}
+              ${createMultiArcs(C, A, B, 1, 28, { fill: 'rgba(225,29,72,0.22)', stroke: '#E11D48' })}
+              <g id="angsum-move-a" opacity="0" transform="translate(0,0)">
+                ${createMultiArcs(A, B, C, 1, 28, { fill: 'rgba(37,99,235,0.28)', stroke: '#2563EB' })}
+              </g>
+              <g id="angsum-move-b" opacity="0" transform="translate(0,0)">
+                ${createMultiArcs(B, C, A, 1, 28, { fill: 'rgba(13,148,136,0.28)', stroke: '#0D9488' })}
+              </g>
+              <text x="38" y="143" font-size="11.5" font-weight="800" fill="#1D4ED8">A</text>
+              <text x="296" y="143" font-size="11.5" font-weight="800" fill="#0F766E">B</text>
+              <text x="192" y="34" text-anchor="middle" font-size="11.5" font-weight="800" fill="#BE123C">C</text>
+              <text id="angsum-lbl-180" x="192" y="16" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A" opacity="0">180°</text>
+            </svg>
+          </div>
+        </article>
+
+        <!-- 4.1 Card 2: Exterior Angle Theorem -->
+        <article id="card-41-exterior" class="rounded-2xl border border-blue-200/80 bg-blue-50/40 p-4 flex flex-col gap-3 cursor-pointer transition-colors hover:border-blue-300">
+          <div class="flex flex-col items-center text-center gap-1.5">
+            <h4 class="text-sm sm:text-base font-extrabold text-slate-900">Exterior Angle Theorem</h4>
+            <div class="flex flex-wrap items-center justify-center gap-1.5">
+              <span id="ext-badge-s" class="text-sm sm:text-base font-extrabold text-blue-700 bg-blue-50/90 border border-blue-200 rounded-xl px-2.5 py-1 transition-all duration-200">$m\\angle S$</span>
+              <span class="text-sm font-extrabold text-slate-500">+</span>
+              <span id="ext-badge-t" class="text-sm sm:text-base font-extrabold text-teal-700 bg-teal-50/90 border border-teal-200 rounded-xl px-2.5 py-1 transition-all duration-200">$m\\angle T$</span>
+              <span class="text-sm font-extrabold text-slate-500">=</span>
+              <span id="ext-badge-ext" class="text-sm sm:text-base font-extrabold text-rose-700 bg-rose-50/90 border border-rose-200 rounded-xl px-2.5 py-1 transition-all duration-200">$m\\angle_{\\text{ext}}$</span>
+            </div>
+            <p class="text-[11px] text-slate-600 leading-snug">An exterior angle equals the sum of its two remote nonadjacent interior angles.</p>
+          </div>
+          <div class="drafting-grid rounded-xl border border-slate-200/90 p-2 flex items-center justify-center mt-auto">
+            <svg viewBox="0 0 340 165" class="w-full h-auto select-none">
+              <polygon points="${S.x},${S.y} ${T.x},${T.y} ${U.x},${U.y}" fill="rgba(37,99,235,0.05)" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
+              <line x1="${U.x}" y1="${U.y}" x2="${Ext.x}" y2="${Ext.y}" stroke="#64748B" stroke-width="2" stroke-dasharray="5,4"/>
+              ${createMultiArcs(U, T, Ext, 1, 30, { fill: 'rgba(225,29,72,0.14)', stroke: '#E11D48' })}
+              ${createMultiArcs(S, U, T, 1, 30, { fill: 'rgba(37,99,235,0.2)', stroke: '#2563EB' })}
+              ${createMultiArcs(T, S, U, 1, 30, { fill: 'rgba(13,148,136,0.2)', stroke: '#0D9488' })}
+              <g id="ext-move-s" opacity="0" transform="translate(0,0)">
+                ${createMultiArcs(S, U, T, 1, 30, { fill: 'rgba(37,99,235,0.28)', stroke: '#2563EB' })}
+              </g>
+              <g id="ext-move-t" opacity="0" transform="translate(0,0)">
+                ${createMultiArcs(T, S, U, 1, 30, { fill: 'rgba(13,148,136,0.28)', stroke: '#0D9488' })}
+              </g>
+              <text x="28" y="48" font-size="11.5" font-weight="800" fill="#1D4ED8">S</text>
+              <text x="92" y="153" font-size="11.5" font-weight="800" fill="#0F766E">T</text>
+              <text x="202" y="34" text-anchor="middle" font-size="11.5" font-weight="800">U</text>
+              <text x="272" y="76" font-size="11" font-weight="800" fill="#BE123C">Ext</text>
+            </svg>
+          </div>
+        </article>
+
+        <!-- 4.1 Card 3: Isosceles Base Angles -->
+        <article class="hover-anim-card rounded-2xl border border-teal-200/85 bg-teal-50/40 p-4 flex flex-col gap-3 cursor-pointer transition-colors hover:border-teal-400">
+          <div class="flex flex-col items-center text-center gap-1.5">
+            <h4 class="text-sm sm:text-base font-extrabold text-slate-900">Isosceles Base Angles</h4>
+            <div class="flex flex-wrap items-center justify-center gap-1.5">
+              <span class="text-xs font-bold text-slate-600">If</span>
+              <span class="anim-2step-badge-1 text-sm sm:text-base font-extrabold text-blue-700 bg-blue-50/90 border border-blue-200 rounded-xl px-2.5 py-1">$\\overline{AB} \\cong \\overline{AC}$</span>
+              <span class="text-xs font-bold text-slate-600">then</span>
+              <span class="anim-2step-badge-2 text-sm sm:text-base font-extrabold text-teal-700 bg-teal-50/90 border border-teal-200 rounded-xl px-2.5 py-1">$\\angle B \\cong \\angle C$</span>
+            </div>
+            <p class="text-[11px] text-slate-600 leading-snug">If two sides of a triangle are congruent, then the angles opposite those sides are congruent.</p>
+          </div>
+          <div class="drafting-grid rounded-xl border border-slate-200/90 p-2 flex items-center justify-center mt-auto">
+            <svg viewBox="0 0 320 150" class="w-full h-auto select-none">
+              <polygon points="${isoA.x},${isoA.y} ${isoB.x},${isoB.y} ${isoC.x},${isoC.y}" fill="rgba(13,148,136,0.05)" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
+              <g class="anim-bisect-1">
+                <line x1="${isoA.x}" y1="${isoA.y}" x2="${isoB.x}" y2="${isoB.y}" stroke="#2563EB" stroke-width="3.4"/>
+                <line x1="${isoA.x}" y1="${isoA.y}" x2="${isoC.x}" y2="${isoC.y}" stroke="#2563EB" stroke-width="3.4"/>
+                ${createMultiTicks(isoA, isoB, 1, '#2563EB', 2.4)}
+                ${createMultiTicks(isoA, isoC, 1, '#2563EB', 2.4)}
+              </g>
+              <g class="anim-bisect-2">
+                ${createMultiArcs(isoB, isoC, isoA, 1, 26, { fill: 'rgba(13,148,136,0.24)', stroke: '#0D9488' })}
+                ${createMultiArcs(isoC, isoA, isoB, 1, 26, { fill: 'rgba(13,148,136,0.24)', stroke: '#0D9488' })}
+              </g>
+              <text x="160" y="13" text-anchor="middle" font-size="11.5" font-weight="800">A</text>
+              <text x="50" y="136" font-size="11.5" font-weight="800" fill="#0F766E">B</text>
+              <text x="262" y="136" font-size="11.5" font-weight="800" fill="#0F766E">C</text>
+            </svg>
+          </div>
+        </article>
+
+        <!-- 4.1 Card 4: Vertical Angles & Linear Pairs -->
+        <article class="hover-anim-card rounded-2xl border border-teal-200/85 bg-teal-50/40 p-4 flex flex-col gap-3 cursor-pointer transition-colors hover:border-teal-400">
+          <div class="flex flex-col items-center text-center gap-1.5">
+            <h4 class="text-sm sm:text-base font-extrabold text-slate-900">Vertical Angles &amp; Linear Pairs</h4>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <span class="anim-2step-badge-1 text-sm sm:text-base font-extrabold text-blue-700 bg-blue-50/90 border border-blue-200 rounded-xl px-2.5 py-1">$\\angle 1 \\cong \\angle 3$</span>
+              <span class="anim-2step-badge-2-amber text-sm sm:text-base font-extrabold text-amber-700 bg-amber-50/90 border border-amber-200 rounded-xl px-2.5 py-1">$\\angle 1 + \\angle 2 = 180^\\circ$</span>
+            </div>
+            <p class="text-[11px] text-slate-600 leading-snug">Intersecting lines form congruent opposite vertical angles, and adjacent angles on a straight line sum to $180^\\circ$.</p>
+          </div>
+          <div class="drafting-grid rounded-xl border border-slate-200/90 p-2 flex items-center justify-center mt-auto">
+            <svg viewBox="0 0 320 150" class="w-full h-auto select-none">
+              <line x1="${pL1.x}" y1="${pL1.y}" x2="${pR1.x}" y2="${pR1.y}" stroke="#0F172A" stroke-width="2.2"/>
+              <line x1="${pL2.x}" y1="${pL2.y}" x2="${pR2.x}" y2="${pR2.y}" stroke="#0F172A" stroke-width="2.2"/>
+              <g class="anim-bisect-1">
+                ${createMultiArcs(pX, pL1, pL2, 1, 32, { fill: 'rgba(37,99,235,0.22)', stroke: '#2563EB' })}
+                ${createMultiArcs(pX, pR1, pR2, 1, 32, { fill: 'rgba(37,99,235,0.22)', stroke: '#2563EB' })}
+              </g>
+              <g class="anim-bisect-2">
+                ${createMultiArcs(pX, pR2, pL1, 1, 26, { fill: 'rgba(217,119,6,0.2)', stroke: '#D97706' })}
+                ${createMultiArcs(pX, pL1, pL2, 1, 26, { fill: 'rgba(217,119,6,0.16)', stroke: '#D97706' })}
+              </g>
+              <text x="116" y="82" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1D4ED8">1</text>
+              <text x="160" y="48" text-anchor="middle" font-size="11.5" font-weight="800" fill="#B45309">2</text>
+              <text x="204" y="82" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1D4ED8">3</text>
+            </svg>
+          </div>
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // 4.3: COORDINATE DILATIONS & TRIANGLE SIMILARITY CARDS
+    // =========================================================================
+    const dilOriginGeo = {
+      minX: -2, maxX: 7, minY: -3, maxY: 5,
+      w: 400, h: 266, padL: 26, padR: 50, padT: 24, padB: 22,
+      pts: [{ name: 'A', x: 1, y: 2 }, { name: 'B', x: 3, y: 1 }, { name: 'C', x: 2, y: -1 }]
+    };
+
+    const dilCenterGeo = {
+      minX: 0, maxX: 8, minY: 0, maxY: 8,
+      w: 400, h: 266, padL: 28, padR: 50, padT: 24, padB: 24,
+      cx: 1, cy: 3,
+      pts: [{ name: 'P', x: 2, y: 5 }, { name: 'Q', x: 4, y: 3.5 }, { name: 'R', x: 2.5, y: 2 }]
+    };
+
+    function coordTransform(geo) {
+      const { minX, maxX, minY, maxY, w, h, padL, padR, padT, padB } = geo;
+      const cellW = (w - padL - padR) / (maxX - minX);
+      const cellH = (h - padT - padB) / (maxY - minY);
+      const tx = (x) => padL + (x - minX) * cellW;
+      const ty = (y) => h - padB - (y - minY) * cellH;
+      return { tx, ty };
+    }
+
+    function renderDilFormulaRows(rows) {
+      return `
+        <div class="space-y-1.5 w-full">
+          ${rows.map(r => `
+            <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 bg-white px-3 py-1.5 rounded-xl border border-slate-200/90 shadow-2xs">
+              <span class="text-xs font-bold text-slate-700 whitespace-nowrap">${r.pt}</span>
+              <div class="flex items-center gap-1 text-xs font-bold text-slate-900">
+                <span>$${r.prime} = ($</span>
+                <span class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-slate-50/90 px-2 py-0.5 text-[11px] font-bold text-slate-800 whitespace-nowrap">${r.xFormula}</span>
+                <span>$,$</span>
+                <span class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-slate-50/90 px-2 py-0.5 text-[11px] font-bold text-slate-800 whitespace-nowrap">${r.yFormula}</span>
+                <span>$)$</span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    const simGeo = {
+      P: { x: 28, y: 132 },
+      Q: { x: 108, y: 132 },
+      R: { x: 80, y: 64 },
+      g2: { x: 250, y: 102 },
+      presets: {
+        aa:  { restScale: 1.48, restRot: 28 },
+        sas: { restScale: 0.56, restRot: -34 },
+        sss: { restScale: 1.48, restRot: -26 }
+      }
+    };
+    simGeo.g1 = triCentroid([simGeo.P, simGeo.Q, simGeo.R]);
+
+    function radialPos(pt, center, dist = 12) {
+      const vx = pt.x - center.x;
+      const vy = pt.y - center.y;
+      const len = Math.hypot(vx, vy) || 1;
+      return { x: pt.x + (vx / len) * dist, y: pt.y + (vy / len) * dist + 3.5 };
+    }
+
+    function simSegHl(p1, p2, col) {
+      return `<line x1="${p1.x.toFixed(2)}" y1="${p1.y.toFixed(2)}" x2="${p2.x.toFixed(2)}" y2="${p2.y.toFixed(2)}" stroke="${col}" stroke-width="3.6" stroke-linecap="round"/>`;
+    }
+
+    function buildSimMovingParts(kind, S, T, U, arcScale = 1) {
+      const r1 = Math.max(11, 20 * arcScale);
+      const r2 = Math.max(9.5, 17 * arcScale);
+      if (kind === 'aa') {
+        return createMultiArcs(S, T, U, 1, r1, { fill: 'rgba(37,99,235,0.24)', stroke: '#2563EB' })
+          + createMultiArcs(T, U, S, 2, r2, { fill: 'rgba(13,148,136,0.22)', stroke: '#0D9488' });
+      }
+      if (kind === 'sas') {
+        return simSegHl(S, T, '#2563EB')
+          + createMultiArcs(S, T, U, 1, r1, { fill: 'rgba(13,148,136,0.24)', stroke: '#0D9488' })
+          + simSegHl(S, U, '#E11D48');
+      }
+      return simSegHl(S, T, '#2563EB') + simSegHl(T, U, '#0D9488') + simSegHl(S, U, '#E11D48');
+    }
+
+    function buildCoordGridBase(geo, centerPt) {
+      const { minX, maxX, minY, maxY, w, h, padL, padR, padT, padB } = geo;
+      const { tx, ty } = coordTransform(geo);
+      const xAxisY = ty(Math.max(minY, Math.min(maxY, 0)));
+      const yAxisX = tx(Math.max(minX, Math.min(maxX, 0)));
+      const xEnd = w - padR + 8;
+      const yTop = padT - 8;
+
+      let lines = '';
+      for (let gx = minX; gx <= maxX; gx++) {
+        const sx = tx(gx);
+        lines += `<line x1="${sx.toFixed(1)}" y1="${padT}" x2="${sx.toFixed(1)}" y2="${h - padB}" stroke="#E2E8F0" stroke-width="0.9"/>`;
+        if (gx !== 0) {
+          lines += `<line x1="${sx.toFixed(1)}" y1="${(xAxisY - 3).toFixed(1)}" x2="${sx.toFixed(1)}" y2="${(xAxisY + 3).toFixed(1)}" stroke="#64748B" stroke-width="1.2"/>`;
+          lines += `<text x="${sx.toFixed(1)}" y="${(xAxisY + 12).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="600" fill="#475569">${gx}</text>`;
+        }
+      }
+      for (let gy = minY; gy <= maxY; gy++) {
+        const sy = ty(gy);
+        lines += `<line x1="${padL}" y1="${sy.toFixed(1)}" x2="${w - padR}" y2="${sy.toFixed(1)}" stroke="#E2E8F0" stroke-width="0.9"/>`;
+        if (gy !== 0) {
+          lines += `<line x1="${(yAxisX - 3).toFixed(1)}" y1="${sy.toFixed(1)}" x2="${(yAxisX + 3).toFixed(1)}" y2="${sy.toFixed(1)}" stroke="#64748B" stroke-width="1.2"/>`;
+          lines += `<text x="${(yAxisX - 6).toFixed(1)}" y="${(sy + 3).toFixed(1)}" text-anchor="end" font-size="8.5" font-weight="600" fill="#475569">${gy}</text>`;
+        }
+      }
+
+      // Bold x-axis and y-axis with arrowheads, origin 0 label, and full axis names
+      lines += `<line x1="${padL}" y1="${xAxisY.toFixed(1)}" x2="${xEnd.toFixed(1)}" y2="${xAxisY.toFixed(1)}" stroke="#475569" stroke-width="1.8"/>`;
+      lines += `<polygon points="${(xEnd + 3).toFixed(1)},${xAxisY.toFixed(1)} ${(xEnd - 3).toFixed(1)},${(xAxisY - 3).toFixed(1)} ${(xEnd - 3).toFixed(1)},${(xAxisY + 3).toFixed(1)}" fill="#475569"/>`;
+      lines += `<text x="${(xEnd + 6).toFixed(1)}" y="${(xAxisY + 3).toFixed(1)}" text-anchor="start" font-size="9.5" font-weight="800" fill="#334155">x-axis</text>`;
+
+      lines += `<line x1="${yAxisX.toFixed(1)}" y1="${h - padB}" x2="${yAxisX.toFixed(1)}" y2="${yTop.toFixed(1)}" stroke="#475569" stroke-width="1.8"/>`;
+      lines += `<polygon points="${yAxisX.toFixed(1)},${(yTop - 3).toFixed(1)} ${(yAxisX - 3).toFixed(1)},${(yTop + 3).toFixed(1)} ${(yAxisX + 3).toFixed(1)},${(yTop + 3).toFixed(1)}" fill="#475569"/>`;
+      lines += `<text x="${yAxisX.toFixed(1)}" y="${(yTop - 6).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#334155">y-axis</text>`;
+      lines += `<text x="${(yAxisX - 6).toFixed(1)}" y="${(xAxisY + 11).toFixed(1)}" text-anchor="end" font-size="8.5" font-weight="700" fill="#475569">0</text>`;
+
+      const rays = geo.pts.map(p => {
+        const rx = centerPt.x + 2.15 * (p.x - centerPt.x);
+        const ry = centerPt.y + 2.15 * (p.y - centerPt.y);
+        return `<line x1="${tx(centerPt.x).toFixed(1)}" y1="${ty(centerPt.y).toFixed(1)}" x2="${tx(rx).toFixed(1)}" y2="${ty(ry).toFixed(1)}" stroke="#94A3B8" stroke-width="1.15" stroke-dasharray="3,3"/>`;
+      }).join('');
+
+      return { lines, rays, tx, ty };
+    }
+
+    function render43Cards() {
+      const dilRoot = document.getElementById('svg-43-dilations');
+      const areaRoot = document.getElementById('svg-43-area');
+      if (dilRoot) {
+        const og = buildCoordGridBase(dilOriginGeo, { x: 0, y: 0 });
+        const ogPtsPx = dilOriginGeo.pts.map(p => ({ x: og.tx(p.x), y: og.ty(p.y), name: p.name }));
+        const ogCentroid = triCentroid(ogPtsPx);
+        const preOg = ogPtsPx.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+
+        const cg = buildCoordGridBase(dilCenterGeo, { x: dilCenterGeo.cx, y: dilCenterGeo.cy });
+        const cgPtsPx = dilCenterGeo.pts.map(p => ({ x: cg.tx(p.x), y: cg.ty(p.y), name: p.name }));
+        const cgCentroid = triCentroid(cgPtsPx);
+        const preCg = cgPtsPx.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+
+        const originFormulaRows = [
+          { pt: '$A(x_1,\\, y_1)$', prime: "A'", xFormula: '$k x_1$', yFormula: '$k y_1$' },
+          { pt: '$B(x_2,\\, y_2)$', prime: "B'", xFormula: '$k x_2$', yFormula: '$k y_2$' },
+          { pt: '$C(x_3,\\, y_3)$', prime: "C'", xFormula: '$k x_3$', yFormula: '$k y_3$' }
+        ];
+        const centerFormulaRows = [
+          { pt: '$P(x_1,\\, y_1)$', prime: "P'", xFormula: '$x_c + k(x_1 - x_c)$', yFormula: '$y_c + k(y_1 - y_c)$' },
+          { pt: '$Q(x_2,\\, y_2)$', prime: "Q'", xFormula: '$x_c + k(x_2 - x_c)$', yFormula: '$y_c + k(y_2 - y_c)$' },
+          { pt: '$R(x_3,\\, y_3)$', prime: "R'", xFormula: '$x_c + k(x_3 - x_c)$', yFormula: '$y_c + k(y_3 - y_c)$' }
+        ];
+
+        dilRoot.innerHTML = `
+          <!-- 4.3 Card 1: Origin Dilations -->
+          <article id="card-43-origin" class="rounded-2xl border border-blue-200/80 bg-blue-50/40 p-4 flex flex-col gap-3 cursor-pointer transition-colors hover:border-blue-300">
+            <div class="flex flex-col items-center text-center gap-1.5">
+              <h4 class="text-sm sm:text-base font-extrabold text-slate-900">Origin Dilations</h4>
+              <div class="text-sm sm:text-base font-extrabold text-slate-900 bg-white rounded-xl border border-blue-200/80 px-3.5 py-1.5">
+                $\\displaystyle (x,\\, y) \\longrightarrow (kx,\\, ky)$
+              </div>
+              <div class="flex flex-wrap items-center justify-center gap-2">
+                <span id="dil-badge-enlarge" class="text-xs sm:text-sm font-extrabold text-teal-700 bg-teal-50/90 border border-teal-200 rounded-xl px-2.5 py-1 transition-all duration-200">$k &gt; 1$ Enlargement</span>
+                <span id="dil-badge-reduce" class="text-xs sm:text-sm font-extrabold text-amber-700 bg-amber-50/90 border border-amber-200 rounded-xl px-2.5 py-1 transition-all duration-200">$0 &lt; k &lt; 1$ Reduction</span>
+              </div>
+              <p class="text-[11px] text-slate-600 leading-snug">Multiplying coordinates by $k$ scales distances from $(0,0)$ while preserving angle measures.</p>
+            </div>
+            <div class="rounded-xl border border-slate-200/90 bg-white p-2 flex items-center justify-center">
+              <svg viewBox="0 0 ${dilOriginGeo.w} ${dilOriginGeo.h}" class="w-full h-auto select-none">
+                ${og.lines}
+                ${og.rays}
+                <circle cx="${og.tx(0).toFixed(1)}" cy="${og.ty(0).toFixed(1)}" r="3.5" fill="#0F172A"/>
+                <polygon points="${preOg}" fill="rgba(37,99,235,0.12)" stroke="#2563EB" stroke-width="2"/>
+                <polygon id="dil-origin-img" points="${preOg}" fill="rgba(13,148,136,0.16)" stroke="#0D9488" stroke-width="2.2"/>
+                ${ogPtsPx.map(p => vertexLabel(p, ogCentroid, p.name, '#1D4ED8', 11)).join('')}
+                ${dilOriginGeo.pts.map((p, i) => `<text id="dil-origin-lbl-${i}" x="0" y="0" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F766E" opacity="0">${p.name}'</text>`).join('')}
+                <rect x="278" y="28" width="68" height="22" rx="6" fill="white" stroke="#CBD5E1" stroke-width="1.2"/>
+                <text id="dil-origin-k-lbl" x="312" y="43" text-anchor="middle" font-size="11" font-weight="800" fill="#0F766E">k = 1.0</text>
+              </svg>
+            </div>
+            <div class="mt-auto">
+              ${renderDilFormulaRows(originFormulaRows)}
+            </div>
+          </article>
+
+          <!-- 4.3 Card 2: Center Dilations -->
+          <article id="card-43-center" class="rounded-2xl border border-blue-200/80 bg-blue-50/40 p-4 flex flex-col gap-3 cursor-pointer transition-colors hover:border-blue-300">
+            <div class="flex flex-col items-center text-center gap-1.5">
+              <h4 class="text-sm sm:text-base font-extrabold text-slate-900">Center Dilations</h4>
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900 bg-white rounded-xl border border-blue-200/80 px-3 py-1.5">
+                $\\displaystyle (x,\\, y) \\longrightarrow \\bigl(x_c + k(x - x_c),\\; y_c + k(y - y_c)\\bigr)$
+              </div>
+              <div class="flex flex-wrap items-center justify-center gap-2">
+                <span class="text-xs sm:text-sm font-extrabold text-rose-700 bg-rose-50/90 border border-rose-200 rounded-xl px-2.5 py-1">Center $C(x_c, y_c)$</span>
+                <span id="dil-center-enlarge" class="text-xs sm:text-sm font-extrabold text-teal-700 bg-teal-50/90 border border-teal-200 rounded-xl px-2.5 py-1 transition-all duration-200">$k &gt; 1$ Enlargement</span>
+                <span id="dil-center-reduce" class="text-xs sm:text-sm font-extrabold text-amber-700 bg-amber-50/90 border border-amber-200 rounded-xl px-2.5 py-1 transition-all duration-200">$0 &lt; k &lt; 1$ Reduction</span>
+              </div>
+              <p class="text-[11px] text-slate-600 leading-snug">Each horizontal and vertical distance from center $C(x_c, y_c)$ is multiplied by scale factor $k$.</p>
+            </div>
+            <div class="rounded-xl border border-slate-200/90 bg-white p-2 flex items-center justify-center">
+              <svg viewBox="0 0 ${dilCenterGeo.w} ${dilCenterGeo.h}" class="w-full h-auto select-none">
+                ${cg.lines}
+                ${cg.rays}
+                <polygon points="${preCg}" fill="rgba(37,99,235,0.12)" stroke="#2563EB" stroke-width="2"/>
+                <polygon id="dil-center-img" points="${preCg}" fill="rgba(13,148,136,0.16)" stroke="#0D9488" stroke-width="2.2"/>
+                ${cgPtsPx.map(p => vertexLabel(p, cgCentroid, p.name, '#1D4ED8', 11)).join('')}
+                ${dilCenterGeo.pts.map((p, i) => `<text id="dil-center-lbl-${i}" x="0" y="0" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F766E" opacity="0">${p.name}'</text>`).join('')}
+                <circle cx="${cg.tx(dilCenterGeo.cx).toFixed(1)}" cy="${cg.ty(dilCenterGeo.cy).toFixed(1)}" r="4" fill="#E11D48"/>
+                <text x="${(cg.tx(dilCenterGeo.cx) - 11).toFixed(1)}" y="${(cg.ty(dilCenterGeo.cy) + 3.5).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#BE123C">C</text>
+                <rect x="278" y="28" width="68" height="22" rx="6" fill="white" stroke="#CBD5E1" stroke-width="1.2"/>
+                <text id="dil-center-k-lbl" x="312" y="43" text-anchor="middle" font-size="11" font-weight="800" fill="#0F766E">k = 1.0</text>
+              </svg>
+            </div>
+            <div class="mt-auto">
+              ${renderDilFormulaRows(centerFormulaRows)}
+            </div>
+          </article>
+        `;
+      }
+
+      if (areaRoot) {
+        const aPre = [{ x: 44, y: 138 }, { x: 136, y: 138 }, { x: 76, y: 74 }];
+        const A2 = { x: 266, y: 144 }, B2 = { x: 450, y: 144 }, C2 = { x: 330, y: 16 };
+        const Mab = { x: 358, y: 144 }, Mbc = { x: 390, y: 80 }, Mca = { x: 298, y: 80 };
+        const polyPts = (arr) => arr.map(p => `${p.x},${p.y}`).join(' ');
+        const areaTiles = [
+          { id: 'area-tile-1', fillId: 'area-tile-fill-1', pts: [A2, Mab, Mca], restFill: 'rgba(225,29,72,0.11)' },
+          { id: 'area-tile-2', fillId: 'area-tile-fill-2', pts: [Mab, B2, Mbc],  restFill: 'rgba(225,29,72,0.11)' },
+          { id: 'area-tile-3', fillId: 'area-tile-fill-3', pts: [Mca, Mbc, C2],  restFill: 'rgba(225,29,72,0.11)' },
+          { id: 'area-tile-4', fillId: 'area-tile-fill-4', pts: [Mab, Mbc, Mca], restFill: 'rgba(225,29,72,0.18)' }
+        ];
+
+        areaRoot.innerHTML = `
+          <!-- 4.3 Card 3: Area Scaling -->
+          <article id="card-43-area" class="rounded-2xl border border-blue-200/80 bg-blue-50/40 p-4 sm:p-5 flex flex-col gap-4 cursor-pointer transition-colors hover:border-blue-300">
+            <div class="flex flex-col items-center text-center gap-2">
+              <h4 class="text-base sm:text-lg font-extrabold text-slate-900">Area Scaling</h4>
+              <div class="text-sm sm:text-base font-extrabold text-slate-900 bg-white rounded-xl border border-blue-200/80 px-4 py-1.5">
+                $\\displaystyle \\text{Area}_{\\text{new}} = k^2 \\cdot \\text{Area}_{\\text{original}}$
+              </div>
+              <div class="flex flex-wrap items-center justify-center gap-2">
+                <span id="area-badge-side" class="text-xs sm:text-sm font-extrabold text-blue-700 bg-blue-50/90 border border-blue-200 rounded-xl px-3 py-1 transition-all duration-200">$\\text{Sides} \\times k$</span>
+                <span id="area-badge-k2" class="text-xs sm:text-sm font-extrabold text-rose-700 bg-rose-50/90 border border-rose-200 rounded-xl px-3 py-1 transition-all duration-200">$\\text{Area} \\times k^2$</span>
+              </div>
+              <p class="text-xs text-slate-700 leading-relaxed max-w-2xl">Scaling every side length of a figure by $k$ multiplies its original area by $k^2$.</p>
+            </div>
+            <div class="drafting-grid rounded-xl border border-slate-200/90 p-3 flex items-center justify-center">
+              <svg viewBox="0 0 600 176" class="w-full max-w-2xl h-auto select-none">
+                <polygon points="${polyPts(aPre)}" fill="rgba(37,99,235,0.16)" stroke="#2563EB" stroke-width="2.3" stroke-linejoin="round"/>
+                <text x="85" y="121" text-anchor="middle" font-size="13" font-weight="800" fill="#1D4ED8">A</text>
+                <text x="90" y="158" text-anchor="middle" font-size="11" font-weight="800" fill="#1D4ED8">Side = s</text>
+
+                <line x1="168" y1="106" x2="234" y2="106" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/>
+                <polygon points="240,106 231,101 231,111" fill="#475569"/>
+                <rect x="167" y="74" width="68" height="22" rx="6" fill="white" stroke="#CBD5E1" stroke-width="1.2"/>
+                <text x="201" y="89" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">k = 2</text>
+
+                ${areaTiles.map(tile => {
+                  const tc = triCentroid(tile.pts);
+                  return `<g id="${tile.id}" opacity="1"><polygon id="${tile.fillId}" points="${polyPts(tile.pts)}" fill="${tile.restFill}"/><text x="${tc.x.toFixed(1)}" y="${(tc.y + 4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#BE123C">A</text></g>`;
+                }).join('')}
+                <polygon points="${polyPts([Mab, Mbc, Mca])}" fill="none" stroke="#E11D48" stroke-width="1.7" stroke-dasharray="4,3" stroke-linejoin="round"/>
+                <polygon points="${polyPts([A2, B2, C2])}" fill="none" stroke="#E11D48" stroke-width="2.4" stroke-linejoin="round"/>
+                <text x="358" y="164" text-anchor="middle" font-size="11" font-weight="800" fill="#BE123C">Side = 2s</text>
+
+                <g id="area-total-pill">
+                  <rect x="472" y="68" width="112" height="44" rx="10" fill="white" stroke="#FDA4AF" stroke-width="1.5"/>
+                  <text x="528" y="87" text-anchor="middle" font-size="12" font-weight="800" fill="#BE123C">Area = 4A</text>
+                  <text x="528" y="103" text-anchor="middle" font-size="10.5" font-weight="700" fill="#E11D48">= 2² · A</text>
+                </g>
+              </svg>
+            </div>
+          </article>
+        `;
+      }
+
+      const simRoot = document.getElementById('svg-43-similarity');
+      if (simRoot) {
+        const { P, Q, R, g1, g2, presets } = simGeo;
+        const pLbl = radialPos(P, g1, 11);
+        const qLbl = radialPos(Q, g1, 11);
+        const rLbl = radialPos(R, g1, 11);
+
+        const simCards = [
+          {
+            kind: 'aa',
+            prefix: 'sim-aa',
+            cardId: 'card-43-sim-aa',
+            letters: ['A', 'A'],
+            subtitle: '2 Pairs of Congruent Angles',
+            badges: ['$\\angle P \\cong \\angle S$', '$\\angle Q \\cong \\angle T$'],
+            refParts:
+              createMultiArcs(P, Q, R, 1, 20, { fill: 'rgba(37,99,235,0.24)', stroke: '#2563EB' }) +
+              createMultiArcs(Q, R, P, 2, 17, { fill: 'rgba(13,148,136,0.22)', stroke: '#0D9488' })
+          },
+          {
+            kind: 'sas',
+            prefix: 'sim-sas',
+            cardId: 'card-43-sim-sas',
+            letters: ['S', 'A', 'S'],
+            subtitle: '2 Proportional Sides &amp; Included Angle',
+            badges: ['$\\dfrac{PQ}{ST}$', '$\\angle P \\cong \\angle S$', '$\\dfrac{PR}{SU}$'],
+            refParts:
+              simSegHl(P, Q, '#2563EB') +
+              createMultiArcs(P, Q, R, 1, 20, { fill: 'rgba(13,148,136,0.24)', stroke: '#0D9488' }) +
+              simSegHl(P, R, '#E11D48')
+          },
+          {
+            kind: 'sss',
+            prefix: 'sim-sss',
+            cardId: 'card-43-sim-sss',
+            letters: ['S', 'S', 'S'],
+            subtitle: '3 Proportional Side Ratios',
+            eqJoin: true,
+            badges: ['$\\dfrac{PQ}{ST}$', '$\\dfrac{QR}{TU}$', '$\\dfrac{PR}{SU}$'],
+            refParts:
+              simSegHl(P, Q, '#2563EB') +
+              simSegHl(Q, R, '#0D9488') +
+              simSegHl(P, R, '#E11D48')
+          }
+        ];
+
+        simRoot.innerHTML = simCards.map(c => {
+          const { restScale, restRot } = presets[c.kind];
+          const S0 = scaleRotateTranslate(P, g1, g2, restScale, restRot);
+          const T0 = scaleRotateTranslate(Q, g1, g2, restScale, restRot);
+          const U0 = scaleRotateTranslate(R, g1, g2, restScale, restRot);
+          const sLbl0 = radialPos(S0, g2, 12);
+          const tLbl0 = radialPos(T0, g2, 12);
+          const uLbl0 = radialPos(U0, g2, 12);
+          const badgesHtml = c.badges.map((b, idx) => {
+            const palette = idx === 0
+              ? 'text-blue-700 bg-blue-50/90 border-blue-200'
+              : idx === 1
+                ? 'text-teal-700 bg-teal-50/90 border-teal-200'
+                : 'text-rose-700 bg-rose-50/90 border-rose-200';
+            return `<span id="${c.prefix}-badge-${idx + 1}" class="text-sm font-extrabold ${palette} border rounded-xl px-2.5 py-1 transition-all duration-200">${b}</span>`;
+          }).join(c.eqJoin ? '<span class="text-sm font-extrabold text-slate-500">=</span>' : '');
+
+          return `
+            <article id="${c.cardId}" class="rounded-2xl border border-teal-200/85 bg-teal-50/40 p-4 flex flex-col gap-3 cursor-pointer transition-colors hover:border-teal-400">
+              <div class="flex flex-col items-center text-center gap-1">
+                <div class="text-2xl font-mono font-extrabold tracking-wide flex items-center gap-0.5">
+                  <span id="${c.prefix}-ltr-1" class="inline-block text-blue-600 transition-all duration-200">${c.letters[0]}</span>
+                  <span id="${c.prefix}-ltr-2" class="inline-block text-teal-600 transition-all duration-200">${c.letters[1]}</span>
+                  ${c.letters[2] ? `<span id="${c.prefix}-ltr-3" class="inline-block text-rose-600 transition-all duration-200">${c.letters[2]}</span>` : ''}
+                </div>
+                <span class="text-xs font-bold text-slate-600">${c.subtitle}</span>
+                <span id="${c.prefix}-seal" class="text-sm font-extrabold text-slate-900 bg-white rounded-xl border border-teal-200 px-3 py-0.5 transition-all duration-200">$\\triangle PQR \\sim \\triangle STU$</span>
+              </div>
+              <div class="drafting-grid rounded-xl border border-slate-200/90 p-2 flex items-center justify-center">
+                <svg viewBox="0 0 360 192" class="w-full h-auto select-none">
+                  <polygon points="${P.x},${P.y} ${Q.x},${Q.y} ${R.x},${R.y}" fill="rgba(37,99,235,0.06)" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
+                  ${c.refParts}
+                  <polygon id="${c.prefix}-mov-poly" points="${S0.x.toFixed(1)},${S0.y.toFixed(1)} ${T0.x.toFixed(1)},${T0.y.toFixed(1)} ${U0.x.toFixed(1)},${U0.y.toFixed(1)}" fill="rgba(13,148,136,0.07)" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
+                  <g id="${c.prefix}-mov-parts">${buildSimMovingParts(c.kind, S0, T0, U0, restScale)}</g>
+                  <text id="${c.prefix}-lbl-P" x="${pLbl.x.toFixed(1)}" y="${pLbl.y.toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1D4ED8">P</text>
+                  <text id="${c.prefix}-lbl-Q" x="${qLbl.x.toFixed(1)}" y="${qLbl.y.toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1D4ED8">Q</text>
+                  <text id="${c.prefix}-lbl-R" x="${rLbl.x.toFixed(1)}" y="${rLbl.y.toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1D4ED8">R</text>
+                  <text id="${c.prefix}-lbl-S" x="${sLbl0.x.toFixed(1)}" y="${sLbl0.y.toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0F766E">S</text>
+                  <text id="${c.prefix}-lbl-T" x="${tLbl0.x.toFixed(1)}" y="${tLbl0.y.toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0F766E">T</text>
+                  <text id="${c.prefix}-lbl-U" x="${uLbl0.x.toFixed(1)}" y="${uLbl0.y.toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0F766E">U</text>
+                </svg>
+              </div>
+              <div class="flex flex-wrap items-center justify-center gap-1.5 mt-auto">
+                ${badgesHtml}
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+    }
+
+    // =========================================================================
+    // 4.4: MIDSEGMENT, TRIANGLE PROPORTIONALITY & THREE PARALLEL LINES
+    // =========================================================================
+    function render44Cards() {
+      const root = document.getElementById('svg-44-cards');
+      if (!root) return;
+
+      const mP = { x: 140, y: 20 }, mQ = { x: 36, y: 126 }, mR = { x: 244, y: 126 };
+      const mM = { x: 88, y: 73 }, mN = { x: 192, y: 73 };
+
+      const sF = { x: 140, y: 18 }, sG = { x: 40, y: 128 }, sH = { x: 240, y: 128 };
+      const sJ = { x: 100, y: 62 }, sK = { x: 180, y: 62 };
+
+      const tA = { x: 100.6, y: 28 }, tB = { x: 86.5, y: 75 }, tC = { x: 72.4, y: 122 };
+      const tD = { x: 179.4, y: 28 }, tE = { x: 193.5, y: 75 }, tF = { x: 207.6, y: 122 };
+
+      const segLine = (p1, p2, col, w = 3.8) =>
+        `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+      const ptDot = (p, col = '#0F172A', r = 3) =>
+        `<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${col}"/>`;
+
+      root.innerHTML = `
+        <!-- 4.4 Card 1: Triangle Midsegment Theorem -->
+        <article id="card-44-midseg" class="rounded-2xl border border-blue-200/80 bg-blue-50/40 p-4 flex flex-col gap-3 cursor-pointer transition-colors hover:border-blue-300">
+          <div class="flex flex-col items-center text-center gap-1.5">
+            <h4 class="text-sm sm:text-base font-extrabold text-slate-900">Triangle Midsegment Theorem</h4>
+            <div class="flex flex-wrap items-center justify-center gap-1.5">
+              <span id="midseg-badge-par" class="text-xs sm:text-sm font-extrabold text-slate-800 bg-white border border-slate-200 rounded-xl px-2.5 py-1 transition-all duration-200">$\\textcolor{#1D4ED8}{\\overline{MN}} \\parallel \\textcolor{#BE123C}{\\overline{QR}}$</span>
+              <span id="midseg-badge-len" class="text-xs sm:text-sm font-extrabold text-slate-800 bg-white border border-rose-200 rounded-xl px-2.5 py-1 transition-all duration-200">$\\textcolor{#1D4ED8}{MN} = \\frac{1}{2}\\,\\textcolor{#BE123C}{QR}$</span>
+            </div>
+            <p class="text-[11px] text-slate-600 leading-snug">A segment joining two side midpoints is parallel to the third side and half its length.</p>
+          </div>
+          <div class="drafting-grid rounded-xl border border-slate-200/90 p-2 flex items-center justify-center mt-auto">
+            <svg viewBox="0 0 280 150" class="w-full h-auto select-none">
+              <polygon points="${mP.x},${mP.y} ${mQ.x},${mQ.y} ${mR.x},${mR.y}" fill="rgba(37,99,235,0.04)" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
+              ${createMultiTicks(mP, mM, 1, '#475569', 2)}
+              ${createMultiTicks(mM, mQ, 1, '#475569', 2)}
+              ${createMultiTicks(mP, mN, 2, '#475569', 2)}
+              ${createMultiTicks(mN, mR, 2, '#475569', 2)}
+              ${segLine(mQ, mR, '#E11D48', 3.6)}
+              <polyline points="136,121 144,126 136,131" fill="none" stroke="#E11D48" stroke-width="2"/>
+              ${segLine(mM, mN, '#2563EB', 3.6)}
+              <polyline points="136,68 144,73 136,78" fill="none" stroke="#2563EB" stroke-width="2"/>
+              <g id="midseg-copy-left" opacity="0" transform="translate(0,0)">
+                ${segLine(mM, mN, '#2563EB', 3.8)}
+              </g>
+              <g id="midseg-copy-right" opacity="0" transform="translate(0,0)">
+                ${segLine(mM, mN, '#2563EB', 3.8)}
+              </g>
+              <line id="midseg-mid-tick" x1="140" y1="120" x2="140" y2="132" stroke="#0F172A" stroke-width="2.2" opacity="0"/>
+              ${ptDot(mM, '#2563EB')}${ptDot(mN, '#2563EB')}
+              ${ptDot(mQ, '#E11D48')}${ptDot(mR, '#E11D48')}
+              <text x="140" y="13" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">P</text>
+              <text x="23" y="134" font-size="11" font-weight="800" fill="#BE123C">Q</text>
+              <text x="251" y="134" font-size="11" font-weight="800" fill="#BE123C">R</text>
+              <text x="72" y="74" font-size="11" font-weight="800" fill="#1D4ED8">M</text>
+              <text x="202" y="74" font-size="11" font-weight="800" fill="#1D4ED8">N</text>
+            </svg>
+          </div>
+        </article>
+
+        <!-- 4.4 Card 2: Triangle Proportionality Theorem -->
+        <article id="card-44-tri-prop" class="rounded-2xl border border-blue-200/80 bg-blue-50/40 p-4 flex flex-col gap-3 cursor-pointer transition-colors hover:border-blue-300">
+          <div class="flex flex-col items-center text-center gap-1.5">
+            <h4 class="text-sm sm:text-base font-extrabold text-slate-900">Triangle Proportionality Theorem</h4>
+            <div class="flex flex-wrap items-center justify-center gap-1.5">
+              <span id="triprop-badge-par" class="text-xs font-bold text-slate-700 bg-violet-50/90 border border-violet-200 rounded-xl px-2.5 py-1 transition-all duration-200">If $\\textcolor{#6D28D9}{\\overline{JK}} \\parallel \\textcolor{#6D28D9}{\\overline{GH}}$, then</span>
+              <span id="triprop-badge-1" class="text-sm font-extrabold text-slate-800 bg-white border border-slate-200 rounded-xl px-2.5 py-1 transition-all duration-200">$\\dfrac{\\textcolor{#1D4ED8}{FJ}}{\\textcolor{#B45309}{JG}}$</span>
+              <span class="text-sm font-extrabold text-slate-500">=</span>
+              <span id="triprop-badge-2" class="text-sm font-extrabold text-slate-800 bg-white border border-slate-200 rounded-xl px-2.5 py-1 transition-all duration-200">$\\dfrac{\\textcolor{#0F766E}{FK}}{\\textcolor{#BE123C}{KH}}$</span>
+            </div>
+            <p class="text-[11px] text-slate-600 leading-snug">A line parallel to one side divides the other two sides proportionally.</p>
+          </div>
+          <div class="drafting-grid rounded-xl border border-slate-200/90 p-2 flex items-center justify-center mt-auto">
+            <svg viewBox="0 0 280 150" class="w-full h-auto select-none">
+              <polygon points="${sF.x},${sF.y} ${sG.x},${sG.y} ${sH.x},${sH.y}" fill="rgba(37,99,235,0.03)" stroke="#CBD5E1" stroke-width="1.6" stroke-linejoin="round"/>
+              <g id="triprop-par">
+                ${segLine(sJ, sK, '#7C3AED', 2.8)}
+                ${segLine(sG, sH, '#7C3AED', 2.8)}
+                <polyline points="136,57 144,62 136,67" fill="none" stroke="#7C3AED" stroke-width="2"/>
+                <polyline points="136,123 144,128 136,133" fill="none" stroke="#7C3AED" stroke-width="2"/>
+              </g>
+              <g id="triprop-left">
+                ${segLine(sF, sJ, '#2563EB', 3.8)}
+                ${segLine(sJ, sG, '#D97706', 3.8)}
+              </g>
+              <g id="triprop-right">
+                ${segLine(sF, sK, '#0D9488', 3.8)}
+                ${segLine(sK, sH, '#E11D48', 3.8)}
+              </g>
+              ${ptDot(sF)}${ptDot(sG)}${ptDot(sH)}${ptDot(sJ)}${ptDot(sK)}
+              <text x="140" y="12" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">F</text>
+              <text x="25" y="134" font-size="11" font-weight="800" fill="#0F172A">G</text>
+              <text x="249" y="134" font-size="11" font-weight="800" fill="#0F172A">H</text>
+              <text x="86" y="64" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">J</text>
+              <text x="194" y="64" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">K</text>
+            </svg>
+          </div>
+        </article>
+
+        <!-- 4.4 Card 3: Three Parallel Lines Corollary -->
+        <article id="card-44-three-par" class="rounded-2xl border border-blue-200/80 bg-blue-50/40 p-4 flex flex-col gap-3 cursor-pointer transition-colors hover:border-blue-300">
+          <div class="flex flex-col items-center text-center gap-1.5">
+            <h4 class="text-sm sm:text-base font-extrabold text-slate-900">Three Parallel Lines Corollary</h4>
+            <div class="flex flex-wrap items-center justify-center gap-1.5">
+              <span id="threepar-badge-1" class="text-sm font-extrabold text-slate-800 bg-white border border-slate-200 rounded-xl px-2.5 py-1 transition-all duration-200">$\\dfrac{\\textcolor{#1D4ED8}{AB}}{\\textcolor{#B45309}{BC}}$</span>
+              <span class="text-sm font-extrabold text-slate-500">=</span>
+              <span id="threepar-badge-2" class="text-sm font-extrabold text-slate-800 bg-white border border-slate-200 rounded-xl px-2.5 py-1 transition-all duration-200">$\\dfrac{\\textcolor{#0F766E}{DE}}{\\textcolor{#BE123C}{EF}}$</span>
+            </div>
+            <p class="text-[11px] text-slate-600 leading-snug">Three or more parallel lines divide any two transversals into proportional segments.</p>
+          </div>
+          <div class="drafting-grid rounded-xl border border-slate-200/90 p-2 flex items-center justify-center mt-auto">
+            <svg viewBox="0 0 280 150" class="w-full h-auto select-none">
+              <g id="threepar-lines">
+                <line x1="20" y1="28" x2="260" y2="28" stroke="#7C3AED" stroke-width="2.1"/>
+                <line x1="20" y1="75" x2="260" y2="75" stroke="#7C3AED" stroke-width="2.1"/>
+                <line x1="20" y1="122" x2="260" y2="122" stroke="#7C3AED" stroke-width="2.1"/>
+                <polyline points="136,24 144,28 136,32" fill="none" stroke="#7C3AED" stroke-width="1.9"/>
+                <polyline points="136,71 144,75 136,79" fill="none" stroke="#7C3AED" stroke-width="1.9"/>
+                <polyline points="136,118 144,122 136,126" fill="none" stroke="#7C3AED" stroke-width="1.9"/>
+              </g>
+              <line x1="106" y1="10" x2="67" y2="140" stroke="#475569" stroke-width="1.8"/>
+              <line x1="174" y1="10" x2="213" y2="140" stroke="#475569" stroke-width="1.8"/>
+              <g id="threepar-left">
+                ${segLine(tA, tB, '#2563EB', 4)}
+                ${segLine(tB, tC, '#D97706', 4)}
+              </g>
+              <g id="threepar-right">
+                ${segLine(tD, tE, '#0D9488', 4)}
+                ${segLine(tE, tF, '#E11D48', 4)}
+              </g>
+              ${ptDot(tA)}${ptDot(tB)}${ptDot(tC)}${ptDot(tD)}${ptDot(tE)}${ptDot(tF)}
+              <text x="85" y="25" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">A</text>
+              <text x="71" y="72" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">B</text>
+              <text x="57" y="119" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">C</text>
+              <text x="192" y="25" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">D</text>
+              <text x="206" y="72" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">E</text>
+              <text x="220" y="119" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">F</text>
+            </svg>
+          </div>
+        </article>
+      `;
+    }
+
+    function render42Criteria() {
+      const el42Crit = document.getElementById('svg-42-criteria');
+      if (!el42Crit) return;
+
+      const A = { x: 36, y: 128 }, B = { x: 152, y: 128 }, C = { x: 112, y: 40 };
+      const g1 = triCentroid([A, B, C]);
+      const g2 = { x: 282, y: 96 };
+      const D = rotateTranslate(A, g1, g2, 125);
+      const E = rotateTranslate(B, g1, g2, 125);
+      const F = rotateTranslate(C, g1, g2, 125);
+
+      const segHighlight = (P1, P2, color) =>
+        `<line x1="${P1.x.toFixed(2)}" y1="${P1.y.toFixed(2)}" x2="${P2.x.toFixed(2)}" y2="${P2.y.toFixed(2)}" stroke="${color}" stroke-width="3.6" stroke-linecap="round"/>`;
+
+      const criteriaCards = [
+        {
+          letters: ['S', 'S', 'S'],
+          subtitle: '3 Pairs of Congruent Sides',
+          badges: ['$\\overline{AB} \\cong \\overline{DE}$', '$\\overline{AC} \\cong \\overline{DF}$', '$\\overline{BC} \\cong \\overline{EF}$'],
+          parts: [
+            `<g class="anim-part-1">${segHighlight(A, B, '#2563EB')}${createMultiTicks(A, B, 1, '#2563EB')}${segHighlight(D, E, '#2563EB')}${createMultiTicks(D, E, 1, '#2563EB')}</g>`,
+            `<g class="anim-part-2">${segHighlight(A, C, '#0D9488')}${createMultiTicks(A, C, 2, '#0D9488')}${segHighlight(D, F, '#0D9488')}${createMultiTicks(D, F, 2, '#0D9488')}</g>`,
+            `<g class="anim-part-3">${segHighlight(B, C, '#E11D48')}${createMultiTicks(B, C, 3, '#E11D48')}${segHighlight(E, F, '#E11D48')}${createMultiTicks(E, F, 3, '#E11D48')}</g>`
+          ].join('')
+        },
+        {
+          letters: ['S', 'A', 'S'],
+          subtitle: '2 Sides + Included Angle',
+          badges: ['$\\overline{AB} \\cong \\overline{DE}$', '$\\angle A \\cong \\angle D$', '$\\overline{AC} \\cong \\overline{DF}$'],
+          parts: [
+            `<g class="anim-part-1">${segHighlight(A, B, '#2563EB')}${createMultiTicks(A, B, 1, '#2563EB')}${segHighlight(D, E, '#2563EB')}${createMultiTicks(D, E, 1, '#2563EB')}</g>`,
+            `<g class="anim-part-2">${createMultiArcs(A, B, C, 1, 22, { fill: 'rgba(13,148,136,0.22)', stroke: '#0D9488' })}${createMultiArcs(D, E, F, 1, 22, { fill: 'rgba(13,148,136,0.22)', stroke: '#0D9488' })}</g>`,
+            `<g class="anim-part-3">${segHighlight(A, C, '#E11D48')}${createMultiTicks(A, C, 2, '#E11D48')}${segHighlight(D, F, '#E11D48')}${createMultiTicks(D, F, 2, '#E11D48')}</g>`
+          ].join('')
+        },
+        {
+          letters: ['A', 'S', 'A'],
+          subtitle: '2 Angles + Included Side',
+          badges: ['$\\angle A \\cong \\angle D$', '$\\overline{AB} \\cong \\overline{DE}$', '$\\angle B \\cong \\angle E$'],
+          parts: [
+            `<g class="anim-part-1">${createMultiArcs(A, B, C, 1, 22, { fill: 'rgba(37,99,235,0.22)', stroke: '#2563EB' })}${createMultiArcs(D, E, F, 1, 22, { fill: 'rgba(37,99,235,0.22)', stroke: '#2563EB' })}</g>`,
+            `<g class="anim-part-2">${segHighlight(A, B, '#0D9488')}${createMultiTicks(A, B, 1, '#0D9488')}${segHighlight(D, E, '#0D9488')}${createMultiTicks(D, E, 1, '#0D9488')}</g>`,
+            `<g class="anim-part-3">${createMultiArcs(B, C, A, 2, 19, { fill: 'rgba(225,29,72,0.22)', stroke: '#E11D48' })}${createMultiArcs(E, F, D, 2, 19, { fill: 'rgba(225,29,72,0.22)', stroke: '#E11D48' })}</g>`
+          ].join('')
+        },
+        {
+          letters: ['A', 'A', 'S'],
+          subtitle: '2 Angles + Nonincluded Side',
+          badges: ['$\\angle A \\cong \\angle D$', '$\\angle B \\cong \\angle E$', '$\\overline{BC} \\cong \\overline{EF}$'],
+          parts: [
+            `<g class="anim-part-1">${createMultiArcs(A, B, C, 1, 22, { fill: 'rgba(37,99,235,0.22)', stroke: '#2563EB' })}${createMultiArcs(D, E, F, 1, 22, { fill: 'rgba(37,99,235,0.22)', stroke: '#2563EB' })}</g>`,
+            `<g class="anim-part-2">${createMultiArcs(B, C, A, 2, 19, { fill: 'rgba(13,148,136,0.22)', stroke: '#0D9488' })}${createMultiArcs(E, F, D, 2, 19, { fill: 'rgba(13,148,136,0.22)', stroke: '#0D9488' })}</g>`,
+            `<g class="anim-part-3">${segHighlight(B, C, '#E11D48')}${createMultiTicks(B, C, 1, '#E11D48')}${segHighlight(E, F, '#E11D48')}${createMultiTicks(E, F, 1, '#E11D48')}</g>`
+          ].join('')
+        }
+      ];
+
+      el42Crit.innerHTML = criteriaCards.map(c => `
+        <article class="hover-anim-card rounded-2xl border border-blue-200/80 bg-blue-50/40 p-4 flex flex-col gap-3 cursor-pointer transition-colors hover:border-blue-300">
+          <div class="flex flex-col items-center text-center gap-1.5">
+            <div class="text-2xl sm:text-3xl font-mono font-extrabold tracking-wide flex items-center gap-0.5">
+              <span class="crit-ltr-1 text-blue-600">${c.letters[0]}</span>
+              <span class="crit-ltr-2 text-teal-600">${c.letters[1]}</span>
+              <span class="crit-ltr-3 text-rose-600">${c.letters[2]}</span>
+            </div>
+            <span class="text-xs font-bold text-slate-600">${c.subtitle}</span>
+            <span class="congr-stmt-seal text-sm sm:text-base font-extrabold text-slate-900 bg-white rounded-xl border border-blue-200/80 px-3.5 py-1">$\\triangle ABC \\cong \\triangle DEF$</span>
+          </div>
+          <div class="drafting-grid rounded-xl border border-slate-200/90 p-2 flex items-center justify-center">
+            <svg viewBox="0 0 380 175" class="w-full h-auto select-none">
+              <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="rgba(37,99,235,0.05)" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
+              <polygon points="${D.x.toFixed(1)},${D.y.toFixed(1)} ${E.x.toFixed(1)},${E.y.toFixed(1)} ${F.x.toFixed(1)},${F.y.toFixed(1)}" fill="rgba(13,148,136,0.05)" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
+              ${c.parts}
+              ${vertexLabel(A, g1, 'A', '#1D4ED8')}
+              ${vertexLabel(B, g1, 'B', '#1D4ED8')}
+              ${vertexLabel(C, g1, 'C', '#1D4ED8')}
+              ${vertexLabel(D, g2, 'D', '#0F766E')}
+              ${vertexLabel(E, g2, 'E', '#0F766E')}
+              ${vertexLabel(F, g2, 'F', '#0F766E')}
+            </svg>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2 pt-0.5">
+            <span class="congr-badge-1 text-sm sm:text-base font-extrabold text-blue-700 bg-blue-50/90 border border-blue-200 rounded-xl px-3 py-1">${c.badges[0]}</span>
+            <span class="congr-badge-2 text-sm sm:text-base font-extrabold text-teal-700 bg-teal-50/90 border border-teal-200 rounded-xl px-3 py-1">${c.badges[1]}</span>
+            <span class="congr-badge-3 text-sm sm:text-base font-extrabold text-rose-700 bg-rose-50/90 border border-rose-200 rounded-xl px-3 py-1">${c.badges[2]}</span>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function render42Hidden() {
+      const el42Hid = document.getElementById('svg-42-hidden');
+      if (!el42Hid) return;
+
+      // 1. Vertical Angles (Bowtie)
+      const bA = { x: 40, y: 24 }, bB = { x: 40, y: 118 }, bC = { x: 140, y: 71 }, bD = { x: 240, y: 24 }, bE = { x: 240, y: 118 };
+
+      // 2. Reflexive Property (Split/Fuse along AC)
+      const rA = { x: 42, y: 74 }, rC = { x: 238, y: 74 }, rB = { x: 158, y: 26 }, rD = { x: 122, y: 122 };
+
+      // 3. Triangle-Specific Bisections
+      const sA = { x: 70, y: 24 }, sB = { x: 18, y: 118 }, sC = { x: 122, y: 118 }, sM = { x: 70, y: 118 };
+      const aA = { x: 158, y: 72 }, aB = { x: 254, y: 24 }, aD = { x: 254, y: 120 }, aC = { x: 254, y: 72 };
+
+      el42Hid.innerHTML = `
+        <!-- Hidden 1: Vertical Angles -->
+        <article class="hover-anim-card rounded-2xl border border-teal-200/85 bg-teal-50/40 p-4 flex flex-col gap-2.5 cursor-pointer transition-colors hover:border-teal-400">
+          <div class="flex flex-col items-center text-center gap-1.5">
+            <span class="text-sm font-extrabold text-slate-900">Vertical Angles</span>
+            <div class="anim-vert-badge text-base sm:text-lg font-extrabold text-rose-700 bg-rose-50/85 rounded-xl border border-rose-200 px-3.5 py-1.5 w-full">
+              $\\angle ACB \\cong \\angle ECD$
+            </div>
+            <p class="text-[11px] text-slate-600 leading-snug">Opposite angles formed by intersecting lines are always congruent.</p>
+          </div>
+          <div class="drafting-grid rounded-xl border border-slate-200/90 p-2 flex items-center justify-center mt-auto">
+            <svg viewBox="0 0 280 144" class="w-full h-auto select-none">
+              <polygon points="${bA.x},${bA.y} ${bB.x},${bB.y} ${bC.x},${bC.y}" fill="rgba(37,99,235,0.05)" stroke="#0F172A" stroke-width="2"/>
+              <polygon points="${bD.x},${bD.y} ${bE.x},${bE.y} ${bC.x},${bC.y}" fill="rgba(13,148,136,0.05)" stroke="#0F172A" stroke-width="2"/>
+              <g class="anim-hidden-bloom">
+                ${createMultiArcs(bC, bA, bB, 1, 26, { fill: 'rgba(225,29,72,0.24)', stroke: '#E11D48' })}
+                ${createMultiArcs(bC, bD, bE, 1, 26, { fill: 'rgba(225,29,72,0.24)', stroke: '#E11D48' })}
+                <circle cx="${bC.x}" cy="${bC.y}" r="3.5" fill="#E11D48"/>
+              </g>
+              <text x="26" y="26" font-size="11" font-weight="800" fill="#1D4ED8">A</text>
+              <text x="26" y="124" font-size="11" font-weight="800" fill="#1D4ED8">B</text>
+              <text x="140" y="49" text-anchor="middle" font-size="11" font-weight="800" fill="#BE123C">C</text>
+              <text x="247" y="26" font-size="11" font-weight="800" fill="#0F766E">D</text>
+              <text x="247" y="124" font-size="11" font-weight="800" fill="#0F766E">E</text>
+            </svg>
+          </div>
+        </article>
+
+        <!-- Hidden 2: Reflexive Property -->
+        <article id="card-hidden-reflexive" class="rounded-2xl border border-teal-200/85 bg-teal-50/40 p-4 flex flex-col gap-2.5 cursor-pointer transition-colors hover:border-teal-400">
+          <div class="flex flex-col items-center text-center gap-1.5">
+            <span class="text-sm font-extrabold text-slate-900">Reflexive Property</span>
+            <div id="refl-congr-badge" class="text-base sm:text-lg font-extrabold text-rose-700 bg-rose-50/85 rounded-xl border border-rose-200 px-3.5 py-1.5 w-full transition-all duration-200">
+              $\\overline{AC} \\cong \\overline{AC}$
+            </div>
+            <p class="text-[11px] text-slate-600 leading-snug">A shared side belongs to both triangles, so it is congruent to itself.</p>
+          </div>
+          <div class="drafting-grid rounded-xl border border-slate-200/90 p-2 flex items-center justify-center mt-auto">
+            <svg viewBox="0 0 280 144" class="w-full h-auto select-none">
+              <g id="refl-top-tri" transform="translate(0, 0)">
+                <polygon points="${rA.x},${rA.y} ${rB.x},${rB.y} ${rC.x},${rC.y}" fill="rgba(37,99,235,0.08)" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
+                <line x1="${rA.x}" y1="${rA.y}" x2="${rC.x}" y2="${rC.y}" stroke="#E11D48" stroke-width="3"/>
+                ${createMultiTicks(rA, rC, 1, '#E11D48', 2.4)}
+                <text x="26" y="72" font-size="10.5" font-weight="800" fill="#1D4ED8">A</text>
+                <text x="158" y="18" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1D4ED8">B</text>
+                <text x="249" y="72" font-size="10.5" font-weight="800" fill="#1D4ED8">C</text>
+              </g>
+              <g id="refl-bot-tri" transform="translate(0, 0)">
+                <polygon points="${rA.x},${rA.y} ${rC.x},${rC.y} ${rD.x},${rD.y}" fill="rgba(13,148,136,0.08)" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
+                <line x1="${rA.x}" y1="${rA.y}" x2="${rC.x}" y2="${rC.y}" stroke="#E11D48" stroke-width="3"/>
+                ${createMultiTicks(rA, rC, 1, '#E11D48', 2.4)}
+                <text x="26" y="84" font-size="10.5" font-weight="800" fill="#0F766E">A</text>
+                <text x="122" y="136" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F766E">D</text>
+                <text x="249" y="84" font-size="10.5" font-weight="800" fill="#0F766E">C</text>
+              </g>
+            </svg>
+          </div>
+        </article>
+
+        <!-- Hidden 3: Triangle-Specific Bisections (Side & Angle Bisectors) -->
+        <article class="hover-anim-card rounded-2xl border border-teal-200/85 bg-teal-50/40 p-4 flex flex-col gap-2.5 cursor-pointer transition-colors hover:border-teal-400">
+          <div class="flex flex-col items-center text-center gap-1.5">
+            <span class="text-sm font-extrabold text-slate-900">Bisections</span>
+            <div class="flex flex-wrap items-center justify-center gap-1.5 w-full">
+              <span class="anim-bisect-badge-1 text-sm sm:text-base font-extrabold text-blue-700 bg-blue-50/90 rounded-xl border border-blue-200 px-2.5 py-1">$\\overline{BM} \\cong \\overline{CM}$</span>
+              <span class="anim-bisect-badge-2 text-sm sm:text-base font-extrabold text-teal-700 bg-teal-50/90 rounded-xl border border-teal-200 px-2.5 py-1">$\\angle BAC \\cong \\angle DAC$</span>
+            </div>
+            <p class="text-[11px] text-slate-600 leading-snug">A bisector splits a triangle's side at midpoint $M$ or an interior angle into congruent halves.</p>
+          </div>
+          <div class="drafting-grid rounded-xl border border-slate-200/90 p-2 flex items-center justify-center mt-auto">
+            <svg viewBox="0 0 280 150" class="w-full h-auto select-none">
+              <!-- Left Triangle: Side BC Bisected at M by AM -->
+              <g class="anim-bisect-1">
+                <polygon points="${sA.x},${sA.y} ${sB.x},${sB.y} ${sC.x},${sC.y}" fill="rgba(37,99,235,0.06)" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
+                <line x1="${sA.x}" y1="${sA.y}" x2="${sM.x}" y2="${sM.y}" stroke="#64748B" stroke-width="1.8" stroke-dasharray="4,3"/>
+                <line x1="${sB.x}" y1="${sB.y}" x2="${sM.x}" y2="${sM.y}" stroke="#2563EB" stroke-width="3.2"/>
+                <line x1="${sM.x}" y1="${sM.y}" x2="${sC.x}" y2="${sC.y}" stroke="#2563EB" stroke-width="3.2"/>
+                ${createMultiTicks(sB, sM, 1, '#2563EB', 2.4)}
+                ${createMultiTicks(sM, sC, 1, '#2563EB', 2.4)}
+                <circle cx="${sM.x}" cy="${sM.y}" r="3.4" fill="#2563EB"/>
+                <text x="70" y="16" text-anchor="middle" font-size="10.5" font-weight="800">A</text>
+                <text x="10" y="123" font-size="10.5" font-weight="800">B</text>
+                <text x="70" y="131" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1D4ED8">M</text>
+                <text x="126" y="123" font-size="10.5" font-weight="800">C</text>
+                <text x="70" y="145" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1D4ED8">BM ≅ CM</text>
+              </g>
+
+              <line x1="140" y1="14" x2="140" y2="138" stroke="#E2E8F0" stroke-width="1.2"/>
+
+              <!-- Right Triangle: ABD with Angle BAD Bisected by AC -->
+              <g class="anim-bisect-2">
+                <polygon points="${aA.x},${aA.y} ${aB.x},${aB.y} ${aD.x},${aD.y}" fill="rgba(13,148,136,0.06)" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
+                <line x1="${aA.x}" y1="${aA.y}" x2="${aC.x}" y2="${aC.y}" stroke="#0D9488" stroke-width="2" stroke-dasharray="4,3"/>
+                ${createMultiArcs(aA, aB, aC, 1, 28, { fill: 'rgba(13,148,136,0.22)', stroke: '#0D9488' })}
+                ${createMultiArcs(aA, aC, aD, 1, 28, { fill: 'rgba(13,148,136,0.22)', stroke: '#0D9488' })}
+                <circle cx="${aC.x}" cy="${aC.y}" r="3" fill="#0D9488"/>
+                <text x="148" y="76" font-size="10.5" font-weight="800">A</text>
+                <text x="259" y="24" font-size="10.5" font-weight="800">B</text>
+                <text x="261" y="76" font-size="10.5" font-weight="800" fill="#0F766E">C</text>
+                <text x="259" y="124" font-size="10.5" font-weight="800">D</text>
+                <text x="210" y="145" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0F766E">∠BAC ≅ ∠DAC</text>
+              </g>
+            </svg>
+          </div>
+        </article>
+      `;
+    }
+
+    const cpctcGeo = {
+      A: { x: 68, y: 162 },
+      B: { x: 218, y: 162 },
+      C: { x: 166, y: 54 },
+      g1: null,
+      g2: { x: 410, y: 120 },
+      rotDeg: 125
+    };
+    cpctcGeo.g1 = triCentroid([cpctcGeo.A, cpctcGeo.B, cpctcGeo.C]);
+
+    function render42Cpctc() {
+      const el = document.getElementById('svg-42-cpctc');
+      if (!el) return;
+
+      const { A, B, C, g1, g2, rotDeg } = cpctcGeo;
+      const dx0 = g2.x - g1.x;
+      const dy0 = g2.y - g1.y;
+
+      const labelPos = (P, dist = 14) => {
+        const vx = P.x - g1.x, vy = P.y - g1.y;
+        const len = Math.hypot(vx, vy) || 1;
+        return { x: P.x + (vx / len) * dist, y: P.y + (vy / len) * dist };
+      };
+      const lA = labelPos(A), lB = labelPos(B), lC = labelPos(C);
+
+      el.innerHTML = `
+        <svg viewBox="0 0 560 220" class="w-full max-w-2xl h-auto select-none">
+          <!-- Reference Triangle ABC (Fixed Left) -->
+          <g id="cpctc-base-tri">
+            <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="rgba(37,99,235,0.07)" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round"/>
+            <g id="cpctc-sas-base">
+              <line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#2563EB" stroke-width="3.4"/>
+              ${createMultiTicks(A, B, 1, '#2563EB', 2.4)}
+              <line x1="${A.x}" y1="${A.y}" x2="${C.x}" y2="${C.y}" stroke="#0D9488" stroke-width="3.4"/>
+              ${createMultiTicks(A, C, 2, '#0D9488', 2.4)}
+              ${createMultiArcs(A, B, C, 1, 24, { fill: 'rgba(37,99,235,0.2)', stroke: '#2563EB' })}
+            </g>
+            <g id="cpctc-unlocked-base" opacity="0">
+              <line x1="${B.x}" y1="${B.y}" x2="${C.x}" y2="${C.y}" stroke="#E11D48" stroke-width="3.6"/>
+              ${createMultiTicks(B, C, 3, '#E11D48', 2.4)}
+              ${createMultiArcs(B, C, A, 2, 20, { fill: 'rgba(217,119,6,0.22)', stroke: '#D97706' })}
+              ${createMultiArcs(C, A, B, 3, 18, { fill: 'rgba(124,58,237,0.2)', stroke: '#7C3AED' })}
+            </g>
+            <text id="cpctc-lbl-A" x="${lA.x.toFixed(1)}" y="${(lA.y + 4).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="#1D4ED8">A</text>
+            <text id="cpctc-lbl-B" x="${lB.x.toFixed(1)}" y="${(lB.y + 4).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="#1D4ED8">B</text>
+            <text id="cpctc-lbl-C" x="${lC.x.toFixed(1)}" y="${(lC.y + 4).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="#1D4ED8">C</text>
+          </g>
+
+          <!-- Moving Rigid-Motion Triangle DEF -->
+          <g id="cpctc-moving-tri" transform="translate(${dx0.toFixed(2)}, ${dy0.toFixed(2)}) rotate(${rotDeg}, ${g1.x.toFixed(2)}, ${g1.y.toFixed(2)})">
+            <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="rgba(13,148,136,0.12)" stroke="#0F766E" stroke-width="2.2" stroke-linejoin="round"/>
+            <g id="cpctc-sas-moving">
+              <line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#2563EB" stroke-width="3.4"/>
+              ${createMultiTicks(A, B, 1, '#2563EB', 2.4)}
+              <line x1="${A.x}" y1="${A.y}" x2="${C.x}" y2="${C.y}" stroke="#0D9488" stroke-width="3.4"/>
+              ${createMultiTicks(A, C, 2, '#0D9488', 2.4)}
+              ${createMultiArcs(A, B, C, 1, 24, { fill: 'rgba(37,99,235,0.2)', stroke: '#2563EB' })}
+            </g>
+            <g id="cpctc-unlocked-moving" opacity="0">
+              <line x1="${B.x}" y1="${B.y}" x2="${C.x}" y2="${C.y}" stroke="#E11D48" stroke-width="3.6"/>
+              ${createMultiTicks(B, C, 3, '#E11D48', 2.4)}
+              ${createMultiArcs(B, C, A, 2, 20, { fill: 'rgba(217,119,6,0.22)', stroke: '#D97706' })}
+              ${createMultiArcs(C, A, B, 3, 18, { fill: 'rgba(124,58,237,0.2)', stroke: '#7C3AED' })}
+            </g>
+            <g id="cpctc-lbl-D-wrap" transform="rotate(${-rotDeg}, ${lA.x.toFixed(1)}, ${lA.y.toFixed(1)})">
+              <text x="${lA.x.toFixed(1)}" y="${(lA.y + 4).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="#0F766E">D</text>
+            </g>
+            <g id="cpctc-lbl-E-wrap" transform="rotate(${-rotDeg}, ${lB.x.toFixed(1)}, ${lB.y.toFixed(1)})">
+              <text x="${lB.x.toFixed(1)}" y="${(lB.y + 4).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="#0F766E">E</text>
+            </g>
+            <g id="cpctc-lbl-F-wrap" transform="rotate(${-rotDeg}, ${lC.x.toFixed(1)}, ${lC.y.toFixed(1)})">
+              <text x="${lC.x.toFixed(1)}" y="${(lC.y + 4).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="#0F766E">F</text>
+            </g>
+          </g>
+        </svg>
+      `;
+    }
+
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function applyAngSumFrame(ms) {
+      const mA = document.getElementById('angsum-move-a');
+      const mB = document.getElementById('angsum-move-b');
+      const lbl = document.getElementById('angsum-lbl-180');
+      if (!mA || !mB) return;
+
+      const t = (ms % 5200) / 1000;
+      let p = 0;
+      let op = 0;
+      if (t < 0.4) { p = 0; op = 0; }
+      else if (t < 2.0) { p = easeInOutCubic((t - 0.4) / 1.6); op = Math.min(1, (t - 0.4) / 0.35); }
+      else if (t < 3.8) { p = 1; op = 1; }
+      else if (t < 4.9) { p = 1 - easeInOutCubic((t - 3.8) / 1.1); op = Math.max(0, 1 - (t - 4.4) / 0.5); }
+      else { p = 0; op = 0; }
+
+      const { A, B, C } = angSumGeo;
+      mA.setAttribute('opacity', op.toFixed(2));
+      mA.setAttribute('transform', `translate(${(p * (C.x - A.x)).toFixed(2)}, ${(p * (C.y - A.y)).toFixed(2)}) rotate(${(p * 180).toFixed(2)}, ${A.x}, ${A.y})`);
+      mB.setAttribute('opacity', op.toFixed(2));
+      mB.setAttribute('transform', `translate(${(p * (C.x - B.x)).toFixed(2)}, ${(p * (C.y - B.y)).toFixed(2)}) rotate(${(p * 180).toFixed(2)}, ${B.x}, ${B.y})`);
+
+      const seal = p > 0.85 ? Math.min(1, (p - 0.85) / 0.15) : 0;
+      if (lbl) lbl.setAttribute('opacity', seal.toFixed(2));
+      pulseBadge('angsum-badge-a', op, '#DBEAFE', '#2563EB', 'rgba(37,99,235,0.34)');
+      pulseBadge('angsum-badge-b', op, '#CCFBF1', '#0D9488', 'rgba(13,148,136,0.34)');
+      pulseBadge('angsum-badge-c', seal, '#FFE4E6', '#E11D48', 'rgba(225,29,72,0.34)');
+      pulseBadge('angsum-badge-180', seal, '#F1F5F9', '#0F172A', 'rgba(15,23,42,0.22)');
+    }
+
+    function applyExtAngFrame(ms) {
+      const mS = document.getElementById('ext-move-s');
+      const mT = document.getElementById('ext-move-t');
+      if (!mS || !mT) return;
+
+      const t = (ms % 5200) / 1000;
+      let p = 0;
+      let op = 0;
+      if (t < 0.4) { p = 0; op = 0; }
+      else if (t < 2.0) { p = easeInOutCubic((t - 0.4) / 1.6); op = Math.min(1, (t - 0.4) / 0.35); }
+      else if (t < 3.8) { p = 1; op = 1; }
+      else if (t < 4.9) { p = 1 - easeInOutCubic((t - 3.8) / 1.1); op = Math.max(0, 1 - (t - 4.4) / 0.5); }
+      else { p = 0; op = 0; }
+
+      const { S, T, U } = extAngGeo;
+      mS.setAttribute('opacity', op.toFixed(2));
+      mS.setAttribute('transform', `translate(${(p * (U.x - S.x)).toFixed(2)}, ${(p * (U.y - S.y)).toFixed(2)})`);
+      mT.setAttribute('opacity', op.toFixed(2));
+      mT.setAttribute('transform', `translate(${(p * (U.x - T.x)).toFixed(2)}, ${(p * (U.y - T.y)).toFixed(2)}) rotate(${(p * 180).toFixed(2)}, ${T.x}, ${T.y})`);
+
+      const seal = p > 0.85 ? Math.min(1, (p - 0.85) / 0.15) : 0;
+      pulseBadge('ext-badge-s', op, '#DBEAFE', '#2563EB', 'rgba(37,99,235,0.34)');
+      pulseBadge('ext-badge-t', op, '#CCFBF1', '#0D9488', 'rgba(13,148,136,0.34)');
+      pulseBadge('ext-badge-ext', seal, '#FFE4E6', '#E11D48', 'rgba(225,29,72,0.34)');
+    }
+
+    function applyReflFrame(ms) {
+      const reflTop = document.getElementById('refl-top-tri');
+      const reflBot = document.getElementById('refl-bot-tri');
+      if (!reflTop || !reflBot) return;
+
+      const rPhase = (ms % 3600) / 3600;
+      let split = 0;
+      if (rPhase < 0.1) split = 0;
+      else if (rPhase < 0.35) split = easeInOutCubic((rPhase - 0.1) / 0.25);
+      else if (rPhase < 0.65) split = 1;
+      else if (rPhase < 0.9) split = 1 - easeInOutCubic((rPhase - 0.65) / 0.25);
+      else split = 0;
+
+      const dy = split * 15;
+      reflTop.setAttribute('transform', `translate(0, ${(-dy).toFixed(2)})`);
+      reflBot.setAttribute('transform', `translate(0, ${dy.toFixed(2)})`);
+      pulseBadge('refl-congr-badge', split, '#FFE4E6', '#E11D48', 'rgba(225,29,72,0.34)');
+    }
+
+    function applyCpctcFrame(ms) {
+      const moving = document.getElementById('cpctc-moving-tri');
+      if (!moving) return;
+
+      const cycle = 7600;
+      const t = (ms % cycle) / 1000;
+      let p = 0;
+      let cpctcOp = 0;
+
+      if (t < 0.8) { p = 0; cpctcOp = 0; }
+      else if (t < 2.6) { p = easeInOutCubic((t - 0.8) / 1.8); cpctcOp = 0; }
+      else if (t < 5.2) { p = 1; cpctcOp = Math.min(1, (t - 2.6) / 0.5); }
+      else if (t < 6.8) { p = 1 - easeInOutCubic((t - 5.2) / 1.6); cpctcOp = 1; }
+      else { p = 0; cpctcOp = Math.max(0, 1 - (t - 6.8) / 0.5); }
+
+      const { A, B, C, g1, g2, rotDeg } = cpctcGeo;
+      const dx = (1 - p) * (g2.x - g1.x);
+      const dy = (1 - p) * (g2.y - g1.y);
+      const ang = (1 - p) * rotDeg;
+      moving.setAttribute('transform', `translate(${dx.toFixed(2)}, ${dy.toFixed(2)}) rotate(${ang.toFixed(2)}, ${g1.x.toFixed(2)}, ${g1.y.toFixed(2)})`);
+
+      const labelPos = (P, dist = 14) => {
+        const vx = P.x - g1.x, vy = P.y - g1.y;
+        const len = Math.hypot(vx, vy) || 1;
+        return { x: P.x + (vx / len) * dist, y: P.y + (vy / len) * dist };
+      };
+      [['D', A], ['E', B], ['F', C]].forEach(([ltr, pt]) => {
+        const wrap = document.getElementById(`cpctc-lbl-${ltr}-wrap`);
+        if (wrap) {
+          const lp = labelPos(pt);
+          wrap.setAttribute('transform', `rotate(${(-ang).toFixed(2)}, ${lp.x.toFixed(1)}, ${lp.y.toFixed(1)})`);
+          wrap.setAttribute('opacity', p > 0.9 ? '0' : '1');
+        }
+      });
+
+      const overlapped = p > 0.9;
+      const lblA = document.getElementById('cpctc-lbl-A');
+      const lblB = document.getElementById('cpctc-lbl-B');
+      const lblC = document.getElementById('cpctc-lbl-C');
+      if (lblA) lblA.textContent = overlapped ? 'A=D' : 'A';
+      if (lblB) lblB.textContent = overlapped ? 'B=E' : 'B';
+      if (lblC) lblC.textContent = overlapped ? 'C=F' : 'C';
+
+      const uBase = document.getElementById('cpctc-unlocked-base');
+      const uMov = document.getElementById('cpctc-unlocked-moving');
+      if (uBase) uBase.setAttribute('opacity', cpctcOp.toFixed(2));
+      if (uMov) uMov.setAttribute('opacity', cpctcOp.toFixed(2));
+
+      pulseBadge('cpctc-badge-bc', cpctcOp, '#FFE4E6', '#E11D48', 'rgba(225,29,72,0.35)');
+      pulseBadge('cpctc-badge-b',  cpctcOp, '#FEF3C7', '#D97706', 'rgba(217,119,6,0.35)');
+      pulseBadge('cpctc-badge-c',  cpctcOp, '#EDE9FE', '#7C3AED', 'rgba(124,58,237,0.35)');
+    }
+
+    function applyCoordDilFrame(geo, cx, cy, prefix, enlargeBadgeId, reduceBadgeId, ms) {
+      const poly = document.getElementById(`${prefix}-img`);
+      const kLbl = document.getElementById(`${prefix}-k-lbl`);
+      if (!poly) return;
+
+      const t = (ms % 6000) / 1000;
+      let k = 1;
+      let enlStrength = 0;
+      let redStrength = 0;
+      if (t < 1.3) {
+        const u = easeInOutCubic(t / 1.3);
+        k = 1 + u;
+        enlStrength = u;
+      } else if (t < 2.6) {
+        k = 2;
+        enlStrength = 1;
+      } else if (t < 3.4) {
+        const u = easeInOutCubic((t - 2.6) / 0.8);
+        k = 2 - u * 1.5;
+        enlStrength = Math.max(0, 1 - u * 2);
+        redStrength = Math.max(0, (u - 0.5) * 2);
+      } else if (t < 5.0) {
+        k = 0.5;
+        redStrength = 1;
+      } else {
+        const u = easeInOutCubic((t - 5.0) / 1.0);
+        k = 0.5 + u * 0.5;
+        redStrength = 1 - u;
+      }
+
+      const { pts } = geo;
+      const { tx, ty } = coordTransform(geo);
+      const imgPts = pts.map(p => ({
+        x: tx(cx + k * (p.x - cx)),
+        y: ty(cy + k * (p.y - cy))
+      }));
+      const cImg = triCentroid(imgPts);
+      const isReduce = redStrength > 0.3;
+
+      poly.setAttribute('points', imgPts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '));
+      poly.setAttribute('stroke', isReduce ? '#D97706' : '#0D9488');
+      poly.setAttribute('fill', isReduce ? 'rgba(217,119,6,0.18)' : 'rgba(13,148,136,0.16)');
+
+      const showPrime = Math.abs(k - 1) >= 0.06;
+      imgPts.forEach((p, idx) => {
+        const lbl = document.getElementById(`${prefix}-lbl-${idx}`);
+        if (!lbl) return;
+        const lp = radialPos(p, cImg, 12);
+        lbl.setAttribute('x', lp.x.toFixed(1));
+        lbl.setAttribute('y', lp.y.toFixed(1));
+        lbl.setAttribute('fill', isReduce ? '#B45309' : '#0F766E');
+        lbl.setAttribute('opacity', showPrime ? '1' : '0');
+      });
+
+      if (kLbl) {
+        kLbl.textContent = `k = ${k.toFixed(1)}`;
+        kLbl.setAttribute('fill', isReduce ? '#B45309' : '#0F766E');
+      }
+      pulseBadge(enlargeBadgeId, enlStrength, '#CCFBF1', '#0D9488', 'rgba(13,148,136,0.34)');
+      pulseBadge(reduceBadgeId, redStrength, '#FEF3C7', '#D97706', 'rgba(217,119,6,0.34)');
+    }
+
+    function applyDilOriginFrame(ms) {
+      applyCoordDilFrame(dilOriginGeo, 0, 0, 'dil-origin', 'dil-badge-enlarge', 'dil-badge-reduce', ms);
+    }
+
+    function applyDilCenterFrame(ms) {
+      applyCoordDilFrame(dilCenterGeo, dilCenterGeo.cx, dilCenterGeo.cy, 'dil-center', 'dil-center-enlarge', 'dil-center-reduce', ms);
+    }
+
+    function applyAreaScaleFrame(ms) {
+      const restFills = ['rgba(225,29,72,0.11)', 'rgba(225,29,72,0.11)', 'rgba(225,29,72,0.11)', 'rgba(225,29,72,0.18)'];
+      if (!document.getElementById('area-tile-1')) return;
+
+      const t = (ms % 5200) / 1000;
+      let sidePulse = 0;
+      let areaPulse = 0;
+
+      for (let idx = 0; idx < 4; idx++) {
+        const gEl = document.getElementById(`area-tile-${idx + 1}`);
+        const fEl = document.getElementById(`area-tile-fill-${idx + 1}`);
+        if (!gEl || !fEl) continue;
+        if (ms <= 0) {
+          gEl.setAttribute('opacity', '1');
+          fEl.setAttribute('fill', restFills[idx]);
+          continue;
+        }
+        const start = 0.35 + idx * 0.45;
+        let op = 0.35;
+        let activeAlpha = 0;
+        if (t >= start && t < start + 0.4) {
+          const u = easeInOutCubic((t - start) / 0.4);
+          op = 0.35 + 0.65 * u;
+          activeAlpha = u;
+        } else if (t >= start + 0.4 && t < 4.1) {
+          op = 1;
+          activeAlpha = 1;
+        } else if (t >= 4.1) {
+          const fade = Math.max(0, 1 - (t - 4.1) / 0.9);
+          op = 1;
+          activeAlpha = fade;
+        }
+        const fillAlpha = idx === 3 ? 0.18 + activeAlpha * 0.14 : 0.11 + activeAlpha * 0.21;
+        gEl.setAttribute('opacity', op.toFixed(2));
+        fEl.setAttribute('fill', `rgba(225,29,72,${fillAlpha.toFixed(2)})`);
+      }
+
+      if (ms > 0) {
+        if (t < 1.0) sidePulse = Math.sin((t / 1.0) * Math.PI);
+        if (t >= 2.1 && t < 4.3) areaPulse = t < 2.5 ? (t - 2.1) / 0.4 : (t < 4.0 ? 1 : 1 - (t - 4.0) / 0.3);
+      }
+
+      const pill = document.getElementById('area-total-pill');
+      if (pill) {
+        const sc = 1 + areaPulse * 0.08;
+        pill.setAttribute('transform', `translate(${(528 * (1 - sc)).toFixed(2)}, ${(90 * (1 - sc)).toFixed(2)}) scale(${sc.toFixed(3)})`);
+      }
+      pulseBadge('area-badge-side', sidePulse, '#DBEAFE', '#2563EB', 'rgba(37,99,235,0.34)');
+      pulseBadge('area-badge-k2', areaPulse, '#FFE4E6', '#E11D48', 'rgba(225,29,72,0.34)');
+    }
+
+    function applySimCriteriaFrame(kind, ms) {
+      const prefix = `sim-${kind}`;
+      const movPoly = document.getElementById(`${prefix}-mov-poly`);
+      const movParts = document.getElementById(`${prefix}-mov-parts`);
+      if (!movPoly || !movParts) return;
+
+      const { P, Q, R, g1, g2, presets } = simGeo;
+      const { restScale, restRot } = presets[kind];
+      const t = (ms % 7600) / 1000;
+      let curX = g2.x;
+      let curY = g2.y;
+      let curScale = restScale;
+      let curRot = restRot;
+      let s1 = 0, s2 = 0, s3 = 0, seal = 0;
+
+      if (ms > 0) {
+        if (t < 0.3) {
+          curRot = restRot; curScale = restScale;
+        } else if (t < 1.5) {
+          const u = easeInOutCubic((t - 0.3) / 1.2);
+          curRot = restRot * (1 - u);
+          s1 = Math.sin(u * Math.PI);
+        } else if (t < 1.9) {
+          curRot = 0; curScale = restScale;
+          s1 = 0.35;
+        } else if (t < 3.3) {
+          const u = easeInOutCubic((t - 1.9) / 1.4);
+          curRot = 0;
+          curScale = restScale + (1.0 - restScale) * u;
+          s2 = Math.sin(u * Math.PI);
+          if (kind !== 'aa') s3 = u;
+        } else if (t < 3.9) {
+          curRot = 0; curScale = 1.0;
+          s2 = 0.65;
+          if (kind !== 'aa') s3 = 0.85;
+        } else if (t < 5.0) {
+          const u = easeInOutCubic((t - 3.9) / 1.1);
+          curRot = 0; curScale = 1.0;
+          curX = g2.x + (g1.x - g2.x) * u;
+          curY = g2.y + (g1.y - g2.y) * u;
+          if (u > 0.7) seal = (u - 0.7) / 0.3;
+          s1 = seal; s2 = seal; s3 = seal;
+        } else if (t < 6.3) {
+          curRot = 0; curScale = 1.0;
+          curX = g1.x; curY = g1.y;
+          seal = 1; s1 = 1; s2 = 1; s3 = 1;
+        } else {
+          const u = easeInOutCubic((t - 6.3) / 1.3);
+          curRot = restRot * u;
+          curScale = 1.0 + (restScale - 1.0) * u;
+          curX = g1.x + (g2.x - g1.x) * u;
+          curY = g1.y + (g2.y - g1.y) * u;
+          seal = Math.max(0, 1 - u * 2.5);
+          s1 = seal; s2 = seal; s3 = seal;
+        }
+      }
+
+      const center = { x: curX, y: curY };
+      const S = scaleRotateTranslate(P, g1, center, curScale, curRot);
+      const T = scaleRotateTranslate(Q, g1, center, curScale, curRot);
+      const U = scaleRotateTranslate(R, g1, center, curScale, curRot);
+
+      movPoly.setAttribute('points', `${S.x.toFixed(1)},${S.y.toFixed(1)} ${T.x.toFixed(1)},${T.y.toFixed(1)} ${U.x.toFixed(1)},${U.y.toFixed(1)}`);
+      movParts.innerHTML = buildSimMovingParts(kind, S, T, U, curScale);
+
+      const distCenter = Math.hypot(curX - g1.x, curY - g1.y);
+      const overlapped = distCenter < 6 && Math.abs(curScale - 1.0) < 0.04 && Math.abs(curRot) < 4;
+
+      const lblP = document.getElementById(`${prefix}-lbl-P`);
+      const lblQ = document.getElementById(`${prefix}-lbl-Q`);
+      const lblR = document.getElementById(`${prefix}-lbl-R`);
+      if (lblP) lblP.textContent = overlapped ? 'P=S' : 'P';
+      if (lblQ) lblQ.textContent = overlapped ? 'Q=T' : 'Q';
+      if (lblR) lblR.textContent = overlapped ? 'R=U' : 'R';
+
+      [['S', S], ['T', T], ['U', U]].forEach(([ltr, pt]) => {
+        const el = document.getElementById(`${prefix}-lbl-${ltr}`);
+        if (!el) return;
+        const lp = radialPos(pt, center, 12);
+        el.setAttribute('x', lp.x.toFixed(1));
+        el.setAttribute('y', lp.y.toFixed(1));
+        el.setAttribute('opacity', overlapped ? '0' : '1');
+      });
+
+      const pulseLtr = (id, strength) => {
+        const el = document.getElementById(id);
+        if (el) el.style.transform = `scale(${(1 + strength * 0.2).toFixed(3)})`;
+      };
+      pulseBadge(`${prefix}-badge-1`, s1, '#DBEAFE', '#2563EB', 'rgba(37,99,235,0.34)');
+      pulseBadge(`${prefix}-badge-2`, s2, '#CCFBF1', '#0D9488', 'rgba(13,148,136,0.34)');
+      pulseLtr(`${prefix}-ltr-1`, s1);
+      pulseLtr(`${prefix}-ltr-2`, s2);
+      if (kind !== 'aa') {
+        pulseBadge(`${prefix}-badge-3`, s3, '#FFE4E6', '#E11D48', 'rgba(225,29,72,0.34)');
+        pulseLtr(`${prefix}-ltr-3`, s3);
+      }
+      pulseBadge(`${prefix}-seal`, seal, '#F0FDFA', '#0D9488', 'rgba(13,148,136,0.32)');
+      pulseBadge('sim-header-seal', seal, '#CCFBF1', '#0D9488', 'rgba(13,148,136,0.34)');
+      pulseBadge('sim-ratio-badge-1', seal, '#DBEAFE', '#2563EB', 'rgba(37,99,235,0.34)');
+      pulseBadge('sim-ratio-badge-2', seal, '#CCFBF1', '#0D9488', 'rgba(13,148,136,0.34)');
+      pulseBadge('sim-ratio-badge-3', seal, '#FFE4E6', '#E11D48', 'rgba(225,29,72,0.34)');
+    }
+
+    function applySimRatiosFrame(ms) {
+      let r1 = 0, r2 = 0, r3 = 0, hSeal = 0;
+      if (ms > 0) {
+        const t = (ms % 3600) / 1000;
+        if (t < 0.85) { r1 = Math.sin((t / 0.85) * Math.PI); }
+        else if (t < 1.7) { r2 = Math.sin(((t - 0.85) / 0.85) * Math.PI); }
+        else if (t < 2.55) { r3 = Math.sin(((t - 1.7) / 0.85) * Math.PI); }
+        else { r1 = 1; r2 = 1; r3 = 1; hSeal = 1; }
+      }
+      pulseBadge('sim-ratio-badge-1', r1, '#DBEAFE', '#2563EB', 'rgba(37,99,235,0.34)');
+      pulseBadge('sim-ratio-badge-2', r2, '#CCFBF1', '#0D9488', 'rgba(13,148,136,0.34)');
+      pulseBadge('sim-ratio-badge-3', r3, '#FFE4E6', '#E11D48', 'rgba(225,29,72,0.34)');
+      pulseBadge('sim-header-seal', hSeal, '#CCFBF1', '#0D9488', 'rgba(13,148,136,0.34)');
+    }
+
+    function setSvgOpacity(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.setAttribute('opacity', val.toFixed(2));
+    }
+
+    function applyMidsegFrame(ms) {
+      const cL = document.getElementById('midseg-copy-left');
+      const cR = document.getElementById('midseg-copy-right');
+      const tick = document.getElementById('midseg-mid-tick');
+      if (!cL || !cR) return;
+
+      const t = (ms % 5000) / 1000;
+      let p = 0;
+      let op = 0;
+      let parPulse = 0;
+      if (ms > 0) {
+        if (t < 1.0) {
+          parPulse = Math.sin((t / 1.0) * Math.PI);
+        } else if (t < 2.2) {
+          p = easeInOutCubic((t - 1.0) / 1.2);
+          op = Math.min(1, (t - 1.0) / 0.25);
+        } else if (t < 3.8) {
+          p = 1;
+          op = 1;
+        } else {
+          p = 1 - easeInOutCubic((t - 3.8) / 1.2);
+          op = Math.max(0, 1 - (t - 4.4) / 0.6);
+        }
+      }
+
+      // MN is (88,73)->(192,73); left half of QR is (36,126)->(140,126); right half is (140,126)->(244,126)
+      cL.setAttribute('opacity', op.toFixed(2));
+      cL.setAttribute('transform', `translate(${(p * -52).toFixed(2)}, ${(p * 53).toFixed(2)})`);
+      cR.setAttribute('opacity', op.toFixed(2));
+      cR.setAttribute('transform', `translate(${(p * 52).toFixed(2)}, ${(p * 53).toFixed(2)})`);
+      if (tick) tick.setAttribute('opacity', (p > 0.78 ? (p - 0.78) / 0.22 : 0).toFixed(2));
+      pulseBadge('midseg-badge-par', parPulse, '#DBEAFE', '#2563EB', 'rgba(37,99,235,0.34)');
+      pulseBadge('midseg-badge-len', p > 0.7 ? (p - 0.7) / 0.3 : 0, '#FFE4E6', '#E11D48', 'rgba(225,29,72,0.34)');
+    }
+
+    function applyTriPropFrame(ms) {
+      let parOp = 1, leftOp = 1, rightOp = 1;
+      let parPulse = 0, p1 = 0, p2 = 0;
+      if (ms > 0) {
+        const t = (ms % 4800) / 1000;
+        if (t < 1.1) {
+          parOp = 1; leftOp = 0.32; rightOp = 0.32;
+          parPulse = Math.sin((t / 1.1) * Math.PI);
+        } else if (t < 2.3) {
+          parOp = 0.45; leftOp = 1; rightOp = 0.28;
+          p1 = Math.sin(((t - 1.1) / 1.2) * Math.PI);
+        } else if (t < 3.5) {
+          parOp = 0.45; leftOp = 0.28; rightOp = 1;
+          p2 = Math.sin(((t - 2.3) / 1.2) * Math.PI);
+        } else {
+          parOp = 1; leftOp = 1; rightOp = 1;
+          p1 = 1; p2 = 1;
+        }
+      }
+      setSvgOpacity('triprop-par', parOp);
+      setSvgOpacity('triprop-left', leftOp);
+      setSvgOpacity('triprop-right', rightOp);
+      pulseBadge('triprop-badge-par', parPulse, '#EDE9FE', '#7C3AED', 'rgba(124,58,237,0.34)');
+      pulseBadge('triprop-badge-1', p1, '#DBEAFE', '#2563EB', 'rgba(37,99,235,0.34)');
+      pulseBadge('triprop-badge-2', p2, '#CCFBF1', '#0D9488', 'rgba(13,148,136,0.34)');
+    }
+
+    function applyThreeParFrame(ms) {
+      let leftOp = 1, rightOp = 1, p1 = 0, p2 = 0;
+      if (ms > 0) {
+        const t = (ms % 4400) / 1000;
+        if (t < 1.4) {
+          leftOp = 1; rightOp = 0.28;
+          p1 = Math.sin((t / 1.4) * Math.PI);
+        } else if (t < 2.8) {
+          leftOp = 0.28; rightOp = 1;
+          p2 = Math.sin(((t - 1.4) / 1.4) * Math.PI);
+        } else {
+          leftOp = 1; rightOp = 1;
+          p1 = 1; p2 = 1;
+        }
+      }
+      setSvgOpacity('threepar-left', leftOp);
+      setSvgOpacity('threepar-right', rightOp);
+      pulseBadge('threepar-badge-1', p1, '#DBEAFE', '#2563EB', 'rgba(37,99,235,0.34)');
+      pulseBadge('threepar-badge-2', p2, '#CCFBF1', '#0D9488', 'rgba(13,148,136,0.34)');
+    }
+
+    const animState = {
+      tracks: {
+        angSum:    { active: false, ms: 0, cardId: 'card-41-anglesum',      apply: applyAngSumFrame },
+        extAng:    { active: false, ms: 0, cardId: 'card-41-exterior',      apply: applyExtAngFrame },
+        refl:      { active: false, ms: 0, cardId: 'card-hidden-reflexive', apply: applyReflFrame },
+        cpctc:     { active: false, ms: 0, cardId: 'card-42-cpctc',         apply: applyCpctcFrame },
+        dilOrigin: { active: false, ms: 0, cardId: 'card-43-origin',        apply: applyDilOriginFrame },
+        dilCenter: { active: false, ms: 0, cardId: 'card-43-center',        apply: applyDilCenterFrame },
+        areaScale: { active: false, ms: 0, cardId: 'card-43-area',          apply: applyAreaScaleFrame },
+        simAA:     { active: false, ms: 0, cardId: 'card-43-sim-aa',        apply: (ms) => applySimCriteriaFrame('aa', ms) },
+        simSAS:    { active: false, ms: 0, cardId: 'card-43-sim-sas',       apply: (ms) => applySimCriteriaFrame('sas', ms) },
+        simSSS:    { active: false, ms: 0, cardId: 'card-43-sim-sss',       apply: (ms) => applySimCriteriaFrame('sss', ms) },
+        simRatios: { active: false, ms: 0, cardId: 'card-43-sim-ratios',    apply: applySimRatiosFrame },
+        midseg:    { active: false, ms: 0, cardId: 'card-44-midseg',        apply: applyMidsegFrame },
+        triProp:   { active: false, ms: 0, cardId: 'card-44-tri-prop',      apply: applyTriPropFrame },
+        threePar:  { active: false, ms: 0, cardId: 'card-44-three-par',     apply: applyThreeParFrame }
+      },
+      lastTs: null,
+      rafId: null
+    };
+
+    function tickAllAnimations(ts) {
+      if (animState.lastTs === null) animState.lastTs = ts;
+      const dt = Math.min(ts - animState.lastTs, 100);
+      animState.lastTs = ts;
+
+      let anyActive = false;
+      Object.values(animState.tracks).forEach(tr => {
+        if (tr.active) {
+          anyActive = true;
+          tr.ms += dt;
+          tr.apply(tr.ms);
+        }
+      });
+
+      if (anyActive) {
+        animState.rafId = requestAnimationFrame(tickAllAnimations);
+      } else {
+        animState.rafId = null;
+        animState.lastTs = null;
+      }
+    }
+
+    function ensureAnimationTick() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const anyActive = Object.values(animState.tracks).some(tr => tr.active);
+      if (!animState.rafId && anyActive) {
+        animState.lastTs = null;
+        animState.rafId = requestAnimationFrame(tickAllAnimations);
+      }
+    }
+
+    function setupAllHoverControls() {
+      document.querySelectorAll('.hover-anim-card').forEach(card => {
+        card.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'touch') card.classList.toggle('is-touch-active');
+        });
+      });
+
+      Object.values(animState.tracks).forEach(tr => {
+        tr.apply(0);
+        const card = document.getElementById(tr.cardId);
+        if (!card) return;
+        const start = () => { tr.active = true; ensureAnimationTick(); };
+        const stop = () => { tr.active = false; tr.ms = 0; tr.apply(0); };
+        card.addEventListener('mouseenter', start);
+        card.addEventListener('mouseleave', stop);
+        card.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'touch') tr.active ? stop() : start();
+        });
+      });
+    }
+
+    function renderDiagrams() {
+      render41Cards();
+      render42Criteria();
+      render42Hidden();
+      render42Cpctc();
+      render43Cards();
+      render44Cards();
+      setupAllHoverControls();
+    }
+
+    // =========================================================================
+    // LARGE TOPIC BUTTON FILTERING
+    // =========================================================================
+    let activeModule = 'all';
+
+    function selectModule(modKey) {
+      activeModule = (modKey !== 'all' && activeModule === modKey) ? 'all' : modKey;
+
+      ['4.1', '4.2', '4.3', '4.4'].forEach(key => {
+        const btn = document.getElementById(`topic-btn-${key}`);
+        if (!btn) return;
+        const isCurrent = key === activeModule;
+        btn.setAttribute('aria-pressed', String(isCurrent));
+        btn.classList.toggle('bg-blue-50/80', isCurrent);
+        btn.classList.toggle('border-blue-500', isCurrent);
+        btn.classList.toggle('ring-2', isCurrent);
+        btn.classList.toggle('ring-blue-500/20', isCurrent);
+        btn.classList.toggle('bg-slate-50/90', !isCurrent);
+        btn.classList.toggle('border-slate-200/80', !isCurrent);
+      });
+
+      const showAllBtn = document.getElementById('btn-show-all-topics');
+      if (showAllBtn) showAllBtn.classList.toggle('hidden', activeModule === 'all');
+
+      document.querySelectorAll('.module-section').forEach(sec => {
+        const key = sec.getAttribute('data-module');
+        const visible = activeModule === 'all' || key === activeModule;
+        sec.classList.toggle('hidden', !visible);
+      });
+    }
+
+    function renderAllMath() {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      } else {
+        setTimeout(renderAllMath, 60);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderVideoSlots();
+      renderDiagrams();
+      selectModule('all');
+      renderAllMath();
+    });
+  </script>
+
+  <script defer src="../../assets/js/online-counter.js"></script>
 </body>
 </html>

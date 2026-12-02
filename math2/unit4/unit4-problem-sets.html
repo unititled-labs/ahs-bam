@@ -275,7 +275,8 @@
     }
 
     /* KaTeX layout safeguards */
-    #solution-steps .katex-display { margin: 0; max-width: 100%; overflow: visible; }
+    #solution-steps .katex-display { margin: 0; max-width: 100%; overflow: visible; scrollbar-width: none; }
+    #solution-steps .katex-display::-webkit-scrollbar { display: none; }
     #solution-steps .katex { font-size: clamp(0.82rem, 2.5vw, 0.96rem); }
     #solution-steps .fcolorbox { border-radius: 0.4rem; padding: 0.14rem 0.45rem !important; border-width: 1px !important; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -302,35 +303,57 @@
         </a>
         <div class="flex items-center gap-2 min-w-0">
           <h1 class="text-sm sm:text-base font-extrabold tracking-[-0.02em] text-slate-900 truncate">Unit 4 Problem Sets</h1>
+          <span
+            id="online-pill"
+            class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 whitespace-nowrap shrink-0"
+            title="Students currently active on AHS BAM"
+          >
+            <span class="relative flex h-2 w-2 shrink-0">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+            <span><span id="online-count" class="tabular-nums">–</span> <span id="online-label">Students Online</span></span>
+          </span>
         </div>
       </div>
 
-      <!-- Custom Animated Section Picker -->
-      <div class="relative w-full sm:w-auto" id="section-picker-root">
-        <button
-          type="button"
-          id="section-picker-btn"
-          onclick="toggleSectionMenu()"
-          aria-haspopup="listbox"
-          aria-expanded="false"
-          class="interactive-surface w-full sm:w-[21rem] rounded-xl px-3.5 py-2 flex items-center justify-between gap-2 text-left"
-        >
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span id="header-sec-code" class="text-[11px] font-extrabold font-mono px-2 py-0.5 rounded-md bg-blue-600 text-white shrink-0">4.1</span>
-            <span id="header-sec-title" class="text-xs sm:text-sm font-semibold text-slate-900 truncate">Triangle Angle-Sum and Exterior Angles</span>
-          </div>
-          <svg id="section-picker-chevron" class="w-4 h-4 text-slate-500 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-          </svg>
-        </button>
+      <!-- Nav + Custom Animated Section Picker -->
+      <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+        <a href="unit4-notes.html" class="interactive-surface px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-blue-700">
+          Notes
+        </a>
+        <a href="unit4-study-guide.html" class="interactive-surface px-3 py-2 rounded-xl text-xs font-semibold text-amber-800">
+          Study Guide
+        </a>
+        <a href="../../index.html" class="interactive-surface px-3 py-2 rounded-xl text-xs font-semibold text-slate-700">
+          ← Home
+        </a>
+        <div class="relative w-full sm:w-auto" id="section-picker-root">
+          <button
+            type="button"
+            id="section-picker-btn"
+            onclick="toggleSectionMenu()"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+            class="interactive-surface w-full sm:w-[21rem] rounded-xl px-3.5 py-2 flex items-center justify-between gap-2 text-left"
+          >
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span id="header-sec-code" class="text-[11px] font-extrabold font-mono px-2 py-0.5 rounded-md bg-blue-600 text-white shrink-0">4.1</span>
+              <span id="header-sec-title" class="text-xs sm:text-sm font-semibold text-slate-900 truncate">Triangle Angle Sum &amp; Exterior Angles</span>
+            </div>
+            <svg id="section-picker-chevron" class="w-4 h-4 text-slate-500 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
 
-        <!-- Popover Menu -->
-        <div id="section-popover" role="listbox" class="popover-panel absolute right-0 mt-2 w-full sm:w-[24rem] bg-white rounded-2xl border border-slate-200/90 shadow-card-elevated p-1.5 z-50">
-          <div class="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
-            <span>Select Unit 4 Section</span>
-            <span class="font-mono">4 Modules</span>
+          <!-- Popover Menu -->
+          <div id="section-popover" role="listbox" class="popover-panel absolute right-0 mt-2 w-full sm:w-[24rem] bg-white rounded-2xl border border-slate-200/90 shadow-card-elevated p-1.5 z-50">
+            <div class="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+              <span>Select Unit 4 Section</span>
+              <span class="font-mono">4 Modules</span>
+            </div>
+            <div id="section-options-list" class="flex flex-col gap-1"></div>
           </div>
-          <div id="section-options-list" class="flex flex-col gap-1"></div>
         </div>
       </div>
     </div>
@@ -343,7 +366,7 @@
     <section class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
       <div class="flex flex-col max-w-2xl">
         <h2 id="section-title" class="text-xl sm:text-2xl font-extrabold tracking-[-0.03em] leading-tight text-slate-900">
-          4.1 - Triangle Angle-Sum and Exterior Angles
+          4.1: Triangle Angle Sum &amp; Exterior Angles
         </h2>
       </div>
 
@@ -611,7 +634,7 @@
         hint: `Because $\\overline{AB} \\cong \\overline{AC}$, base angles $\\angle B$ and $\\angle C$ are equal ($x$). Solve $${vertexAng} + 2x = 180$.`,
         steps: [
           { title: 'Identify equal base angles', refs: ['legs', 'baseAngs'], math: `$$m\\angle B = m\\angle C = x$$`, desc: 'By the Base Angles Theorem, angles opposite congruent legs in an isosceles triangle are congruent.' },
-          { title: 'Use the Triangle Angle-Sum Theorem', refs: ['angA', 'baseAngs'], math: `$$${vertexAng}^\\circ + x + x = 180^\\circ \\implies ${vertexAng}^\\circ + 2x = 180^\\circ$$`, desc: 'Sum all three interior angles to $180^\\circ$.' },
+          { title: 'Use the Triangle Angle Sum Theorem', refs: ['angA', 'baseAngs'], math: `$$${vertexAng}^\\circ + x + x = 180^\\circ,\\;\\; ${vertexAng}^\\circ + 2x = 180^\\circ$$`, desc: 'Sum all three interior angles to $180^\\circ$.' },
           { title: 'Solve for $x$', refs: ['baseAngs'], math: `$$\\begin{aligned} 2x &= ${180 - vertexAng}^\\circ \\\\[4pt] \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}^\\circ$} \\end{aligned}$$`, desc: `Subtract $${vertexAng}^\\circ$ from $180^\\circ$ and divide by $2$.` }
         ]
       };
@@ -678,7 +701,7 @@
         steps: [
           { title: 'Transfer the vertical angle inside $\\triangle ABX$', refs: ['angX'], math: `$$m\\angle AXB = (${cX}x ${sX})^\\circ$$`, desc: 'Vertical angles formed by intersecting lines are congruent.' },
           { title: 'Set up the Exterior Angle Theorem equation', refs: ['angA', 'angX', 'extB'], math: `$$(${cA}x ${sA}) + (${cX}x ${sX}) = ${extB}$$`, desc: `Sum the two remote interior angles to equal the $${extB}^\\circ$ exterior angle at $B$.` },
-          { title: 'Solve for $x$ and compute $m\\angle A$', refs: ['angA'], math: `$$\\begin{aligned} ${cA + cX}x ${fmtSign(kA + kX)} &= ${extB} \\implies \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$} \\\\[4pt] m\\angle A &= ${cA}(${ansX}) ${sA} = \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} ${angA}^\\circ$} \\end{aligned}$$`, desc: `Isolate $x = ${ansX}$ and substitute back into $\\angle A$.` }
+          { title: 'Solve for $x$ and compute $m\\angle A$', refs: ['angA'], math: `$$\\begin{aligned} ${cA + cX}x ${fmtSign(kA + kX)} &= ${extB},\\;\\; x = \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} ${ansX}$} \\\\[4pt] m\\angle A &= ${cA}(${ansX}) ${sA} = \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} ${angA}^\\circ$} \\end{aligned}$$`, desc: `Isolate $x = ${ansX}$ and substitute back into $\\angle A$.` }
         ]
       };
     }
@@ -714,9 +737,9 @@
         check: (v) => v.crit === 'SAS' && v.x !== '' && v.ab !== '' && Number(v.x) === ansX && Number(v.ab) === ansAB,
         hint: `Vertical angles at $M$ are included between the two pairs of congruent segments (SAS). By CPCTC, $${c1}x ${s1} = ${c2}x ${s2}$.`,
         steps: [
-          { title: 'Prove $\\triangle ABM \\cong \\triangle CDM$ by SAS', refs: ['bisect'], math: `$$\\overline{AM} \\cong \\overline{CM}, \\; \\angle AMB \\cong \\angle CMD, \\; \\overline{BM} \\cong \\overline{DM} \\implies \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} \\mathbf{SAS}$}$$`, desc: 'Two pairs of congruent sides include the vertical angles at $M$.' },
+          { title: 'Prove $\\triangle ABM \\cong \\triangle CDM$ by SAS', refs: ['bisect'], math: `$$\\overline{AM} \\cong \\overline{CM}, \\; \\angle AMB \\cong \\angle CMD, \\; \\overline{BM} \\cong \\overline{DM},\\;\\; \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} \\mathbf{SAS}$}$$`, desc: 'Two pairs of congruent sides include the vertical angles at $M$.' },
           { title: 'Set corresponding sides equal (CPCTC)', refs: ['sideAB', 'sideCD'], math: `$$${c1}x ${s1} = ${c2}x ${s2}$$`, desc: 'Corresponding Parts of Congruent Triangles are Congruent (CPCTC).' },
-          { title: 'Solve for $x$ and calculate $AB$', refs: ['sideAB'], math: `$$\\begin{aligned} ${c1 - c2}x &= ${k2 - k1} \\implies \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$} \\\\[4pt] AB &= ${c1}(${ansX}) ${s1} = \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} ${ansAB}$} \\end{aligned}$$`, desc: `Solve for $x = ${ansX}$ and substitute back into $AB$.` }
+          { title: 'Solve for $x$ and calculate $AB$', refs: ['sideAB'], math: `$$\\begin{aligned} ${c1 - c2}x &= ${k2 - k1},\\;\\; \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$} \\\\[4pt] AB &= ${c1}(${ansX}) ${s1} = \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} ${ansAB}$} \\end{aligned}$$`, desc: `Solve for $x = ${ansX}$ and substitute back into $AB$.` }
         ]
       };
     }
@@ -736,7 +759,7 @@
         check: (v) => v.x !== '' && v.bca !== '' && Number(v.x) === ansX && Number(v.bca) === ansBCA,
         hint: `Alternate interior angles $\\angle ACD$ and $\\angle BAC$ are equal: $${cC}x ${sC} = ${angCAB}$. Then use Triangle Angle-Sum in $\\triangle ABC$.`,
         steps: [
-          { title: 'Match alternate interior angles to solve for $x$', refs: ['par', 'angBAC', 'angACD'], math: `$$${cC}x ${sC} = ${angCAB} \\implies ${cC}x = ${angCAB - kC} \\implies \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$}$$`, desc: 'Parallel lines $\\overline{AB} \\parallel \\overline{DC}$ cut by transversal $\\overline{AC}$ form congruent alternate interior angles.' },
+          { title: 'Match alternate interior angles to solve for $x$', refs: ['par', 'angBAC', 'angACD'], math: `$$${cC}x ${sC} = ${angCAB},\\;\\; ${cC}x = ${angCAB - kC},\\;\\; \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$}$$`, desc: 'Parallel lines $\\overline{AB} \\parallel \\overline{DC}$ cut by transversal $\\overline{AC}$ form congruent alternate interior angles.' },
           { title: 'Find $m\\angle BCA$ via Triangle Angle-Sum', refs: ['angB', 'angBAC'], math: `$$m\\angle BCA = 180^\\circ - ${angB}^\\circ - ${angCAB}^\\circ = \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} ${ansBCA}^\\circ$}$$`, desc: 'Subtract the two known angles in $\\triangle ABC$ from $180^\\circ$.' }
         ]
       };
@@ -792,8 +815,8 @@
         check: (v) => v.x !== '' && v.pr !== '' && Number(v.x) === ansX && Number(v.pr) === ansPR,
         hint: `Set up $\\frac{PQ}{ST} = \\frac{PR}{SU}$, reduce $\\frac{${pq}}{${st}}$ to $\\frac{${r1}}{${r2}}$, and cross-multiply.`,
         steps: [
-          { title: 'Write a proportion of corresponding sides', refs: ['sim', 'pair1', 'pair2'], math: `$$\\frac{${pq}}{${st}} = \\frac{${cPR}x ${sPR}}{${cSU}x ${sSU}} \\implies \\frac{${r1}}{${r2}} = \\frac{${cPR}x ${sPR}}{${cSU}x ${sSU}}$$`, desc: 'Corresponding sides of similar triangles are proportional.' },
-          { title: 'Cross-multiply and solve for $x$', refs: [], math: `$$${r1}(${cSU}x ${sSU}) = ${r2}(${cPR}x ${sPR}) \\implies \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$}$$`, desc: `Solve the linear equation to find $x = ${ansX}$.` },
+          { title: 'Write a proportion of corresponding sides', refs: ['sim', 'pair1', 'pair2'], math: `$$\\frac{${pq}}{${st}} = \\frac{${cPR}x ${sPR}}{${cSU}x ${sSU}},\\;\\; \\frac{${r1}}{${r2}} = \\frac{${cPR}x ${sPR}}{${cSU}x ${sSU}}$$`, desc: 'Corresponding sides of similar triangles are proportional.' },
+          { title: 'Cross-multiply and solve for $x$', refs: [], math: `$$${r1}(${cSU}x ${sSU}) = ${r2}(${cPR}x ${sPR}),\\;\\; \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$}$$`, desc: `Solve the linear equation to find $x = ${ansX}$.` },
           { title: 'Compute $PR$', refs: ['pair2'], math: `$$PR = ${cPR}(${ansX}) ${sPR} = \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} ${ansPR}$}$$`, desc: `Substitute $x = ${ansX}$ into $PR$.` }
         ]
       };
@@ -813,7 +836,7 @@
       const ansArea = baseArea * k * k;
       return {
         type: 'dil_center',
-        theorem: 'Dilation About Point $C(h,k)$ & Area Scaling ($k^2$)',
+        theorem: 'Dilation About Center $C(x_c, y_c)$ & Area Scaling ($k^2$)',
         cx, cy, k, pts, imgPts, baseArea, ansArea,
         prompt: `Dilate $\\triangle PQR$ with <span data-ref="pts">$P(${pts[0].x},${pts[0].y})$, $Q(${pts[1].x},${pts[1].y})$, and $R(${pts[2].x},${pts[2].y})$</span> from <span data-ref="centerC">center <strong class="text-slate-900">$C(${cx},${cy})$</strong></span> by scale factor <strong class="text-slate-900">$k = ${k}$</strong>. Given $\\text{Area}(\\triangle PQR) = ${baseArea}$, find the new vertices and <strong class="text-slate-900">$\\text{Area}(\\triangle P'Q'R')$</strong>.`,
         inputs: [
@@ -828,10 +851,10 @@
           Number(v.qx) === imgPts[1].x && Number(v.qy) === imgPts[1].y &&
           Number(v.rx) === imgPts[2].x && Number(v.ry) === imgPts[2].y &&
           Math.abs(Number(v.area) - ansArea) < 0.01,
-        hint: `Use $(h + k(x - h),\\; k_y + k(y - k_y))$ from center $C(${cx},${cy})$. Area scales by $k^2 = ${k * k}$.`,
+        hint: `Use $(x_c + k(x - x_c),\\; y_c + k(y - y_c))$ from center $C(${cx},${cy})$. Area scales by $k^2 = ${k * k}$.`,
         steps: [
-          { title: `Scale offsets from center $C(${cx},${cy})$ by $k = ${k}$`, refs: ['pts', 'centerC'], math: `$$P'(${imgPts[0].x},${imgPts[0].y}), \\quad Q'(${imgPts[1].x},${imgPts[1].y}), \\quad R'(${imgPts[2].x},${imgPts[2].y})$$`, desc: 'Subtract $C$, multiply by $k$, and add $C$ back.' },
-          { title: 'Multiply original area by $k^2$', refs: [], math: `$$\\text{Area}(\\triangle P'Q'R') = ${k}^2 \\times ${baseArea} = \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} ${ansArea}$}$$`, desc: `Area scales by the square of the scale factor ($k^2 = ${k * k}$).` }
+          { title: `Scale offsets from center $C(${cx},${cy})$ by $k = ${k}$`, refs: ['pts', 'centerC'], math: `$$P'(${imgPts[0].x},${imgPts[0].y}), \\quad Q'(${imgPts[1].x},${imgPts[1].y}), \\quad R'(${imgPts[2].x},${imgPts[2].y})$$`, desc: 'Subtract $C(x_c, y_c)$, multiply by $k$, and add $C(x_c, y_c)$ back.' },
+          { title: 'Multiply original area by $k^2$', refs: [], math: `$$\\text{Area}_{\\text{new}} = k^2 \\cdot \\text{Area}_{\\text{original}} = ${k}^2 \\cdot ${baseArea} = \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} ${ansArea}$}$$`, desc: `Area scales by the square of the scale factor ($k^2 = ${k * k}$).` }
         ]
       };
     }
@@ -880,10 +903,10 @@
         prompt: `In $\\triangle FGH$, <span data-ref="par">$\\overline{JK} \\parallel \\overline{GH}$</span> with <span data-ref="leftSide">$FJ = ${fj}$, $JG = ${jgExpr}$</span>, <span data-ref="rightSide">$FK = ${fk}$, and $KH = ${khExpr}$</span>. Solve for <strong class="text-slate-900">$x$</strong>.`,
         inputs: [{ id: 'x', label: '$x =$' }],
         check: (v) => v.x !== '' && Number(v.x) === ansX,
-        hint: `Set up $\\frac{FJ}{JG} = \\frac{FK}{KH} \\implies \\frac{${fj}}{${jgExpr}} = \\frac{${fk}}{${khExpr}}$, reduce $\\frac{${fj}}{${fk}}$ to $\\frac{${r1}}{${r2}}$, and cross-multiply.`,
+        hint: `Set up $\\frac{FJ}{JG} = \\frac{FK}{KH}$, so $\\frac{${fj}}{${jgExpr}} = \\frac{${fk}}{${khExpr}}$, reduce $\\frac{${fj}}{${fk}}$ to $\\frac{${r1}}{${r2}}$, and cross-multiply.`,
         steps: [
-          { title: 'Set up the side-splitter proportion', refs: ['par', 'leftSide', 'rightSide'], math: `$$\\frac{${fj}}{${jgExpr}} = \\frac{${fk}}{${khExpr}} \\implies \\frac{${r1}}{${r2}} = \\frac{${jgExpr}}{${khExpr}}$$`, desc: 'A line parallel to one side of a triangle divides the other two sides proportionally.' },
-          { title: 'Cross-multiply and solve for $x$', refs: [], math: `$$${r1}(${khExpr}) = ${r2}(${jgExpr}) \\implies \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$}$$`, desc: `Solve the resulting linear equation for $x$.` }
+          { title: 'Set up the side-splitter proportion', refs: ['par', 'leftSide', 'rightSide'], math: `$$\\frac{${fj}}{${jgExpr}} = \\frac{${fk}}{${khExpr}},\\;\\; \\frac{${r1}}{${r2}} = \\frac{${jgExpr}}{${khExpr}}$$`, desc: 'A line parallel to one side of a triangle divides the other two sides proportionally.' },
+          { title: 'Cross-multiply and solve for $x$', refs: [], math: `$$${r1}(${khExpr}) = ${r2}(${jgExpr}),\\;\\; \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$}$$`, desc: `Solve the resulting linear equation for $x$.` }
         ]
       };
     }
@@ -898,10 +921,10 @@
         prompt: `Three parallel lines <span data-ref="par">$\\overleftrightarrow{AD} \\parallel \\overleftrightarrow{BE} \\parallel \\overleftrightarrow{CF}$</span> cut two transversals. Given <span data-ref="trans1">$AB = ${ab}$, $BC = ${bc}$</span>, and <span data-ref="trans2">$DE = ${de}$, find $EF = x$</span>.`,
         inputs: [{ id: 'x', label: '$x =$' }],
         check: (v) => v.x !== '' && Number(v.x) === ansX,
-        hint: `Three parallel lines divide transversals proportionally: $\\frac{AB}{BC} = \\frac{DE}{EF} \\implies \\frac{${ab}}{${bc}} = \\frac{${de}}{x}$.`,
+        hint: `Three parallel lines divide transversals proportionally: $\\frac{AB}{BC} = \\frac{DE}{EF}$, so $\\frac{${ab}}{${bc}} = \\frac{${de}}{x}$.`,
         steps: [
-          { title: 'Set up the transversal proportion', refs: ['par', 'trans1', 'trans2'], math: `$$\\frac{${ab}}{${bc}} = \\frac{${de}}{x} \\implies \\frac{${r1}}{${r2}} = \\frac{${de}}{x}$$`, desc: 'Parallel lines cut any two transversals into proportional segments.' },
-          { title: 'Cross-multiply and solve for $x$', refs: ['trans2'], math: `$$${r1}x = ${r2 * de} \\implies \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$}$$`, desc: `Divide $${r2 * de}$ by $${r1}$ to find $x = ${ansX}$.` }
+          { title: 'Set up the transversal proportion', refs: ['par', 'trans1', 'trans2'], math: `$$\\frac{${ab}}{${bc}} = \\frac{${de}}{x},\\;\\; \\frac{${r1}}{${r2}} = \\frac{${de}}{x}$$`, desc: 'Parallel lines cut any two transversals into proportional segments.' },
+          { title: 'Cross-multiply and solve for $x$', refs: ['trans2'], math: `$$${r1}x = ${r2 * de},\\;\\; \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$}$$`, desc: `Divide $${r2 * de}$ by $${r1}$ to find $x = ${ansX}$.` }
         ]
       };
     }
@@ -912,8 +935,8 @@
     const CURRICULUM = {
       '4.1': {
         code: '4.1',
-        shortTitle: 'Triangle Angle-Sum & Exterior Angles',
-        title: '4.1 - Triangle Angle-Sum and Exterior Angles',
+        shortTitle: 'Triangle Angle Sum & Exterior Angles',
+        title: '4.1: Triangle Angle Sum & Exterior Angles',
         standard: 'Standard G.CO.10',
         tiers: {
           mild: [
@@ -1007,8 +1030,8 @@
 
       '4.2': {
         code: '4.2',
-        shortTitle: 'Triangle Congruence & CPCTC',
-        title: '4.2 - Triangle Congruence & CPCTC',
+        shortTitle: 'Triangle Congruence Criteria & CPCTC',
+        title: '4.2: Triangle Congruence Criteria & CPCTC',
         standard: 'Standard G.CO.7 & G.CO.8',
         tiers: {
           mild: [
@@ -1078,7 +1101,7 @@
                   `Segments $\\overline{AE}$ and $\\overline{BD}$ <span data-ref="vertC">intersect at $C$</span>. Given <span data-ref="given1">$\\angle A \\cong \\angle E$</span> and <span data-ref="given2">$\\angle B \\cong \\angle D$</span>, decide if $\\triangle ABC \\cong \\triangle EDC$ (choose <strong class="text-slate-900">NEI</strong> if invalid).`,
                   'AAA only proves similarity, not congruence, because no side length is known.',
                   [
-                    { title: 'Check for congruent sides', refs: ['given1', 'given2', 'vertC'], math: `$$\\mathbf{AAA} \\implies \\text{Similar, not necessarily congruent}$$`, desc: 'Without at least one pair of congruent sides, triangles can have different sizes.' },
+                    { title: 'Check for congruent sides', refs: ['given1', 'given2', 'vertC'], math: `$$\\mathbf{AAA}:\\; \\text{Similar only, not necessarily congruent}$$`, desc: 'Without at least one pair of congruent sides, triangles can have different sizes.' },
                     { title: 'Conclude NEI', refs: [], math: `$$\\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} \\mathbf{NEI}$}$$`, desc: 'Not Enough Information.' }
                   ]),
                 makeCriterionProb('kite_aas', 'AAS', 'AAS Congruence Criterion',
@@ -1132,8 +1155,8 @@
 
       '4.3': {
         code: '4.3',
-        shortTitle: 'Coordinate Dilations & Similarity',
-        title: '4.3 - Coordinate Dilations & Triangle Similarity',
+        shortTitle: 'Coordinate Dilations & Triangle Similarity',
+        title: '4.3: Coordinate Dilations & Triangle Similarity',
         standard: 'Standard G.SRT.1 & G.SRT.2',
         tiers: {
           mild: [
@@ -1195,8 +1218,8 @@
 
       '4.4': {
         code: '4.4',
-        shortTitle: 'Proportional Parts & Midsegments',
-        title: '4.4 - Proportional Parts & Midsegments',
+        shortTitle: 'Parallel Lines, Proportional Parts & Midsegments',
+        title: '4.4: Parallel Lines, Proportional Parts & Midsegments',
         standard: 'Standard G.SRT.4 & G.SRT.5',
         tiers: {
           mild: [
@@ -1745,23 +1768,41 @@
         const isCenter = prob.type === 'dil_center';
         const minX = isCenter ? 0 : -6, maxX = isCenter ? 12 : 8;
         const minY = isCenter ? 0 : -5, maxY = isCenter ? 11 : 8;
-        const w = 420, h = 340, pad = 28;
-        const cellW = (w - 2 * pad) / (maxX - minX);
-        const cellH = (h - 2 * pad) / (maxY - minY);
-        const toSvgX = (x) => pad + (x - minX) * cellW;
-        const toSvgY = (y) => h - pad - (y - minY) * cellH;
+        const w = 440, h = 340, padL = 30, padR = 54, padT = 26, padB = 26;
+        const cellW = (w - padL - padR) / (maxX - minX);
+        const cellH = (h - padT - padB) / (maxY - minY);
+        const toSvgX = (x) => padL + (x - minX) * cellW;
+        const toSvgY = (y) => h - padB - (y - minY) * cellH;
+        const xAxisY = toSvgY(Math.max(minY, Math.min(maxY, 0)));
+        const yAxisX = toSvgX(Math.max(minX, Math.min(maxX, 0)));
+        const xEnd = w - padR + 10;
+        const yTop = padT - 10;
 
         let gridLines = '';
         for (let gx = minX; gx <= maxX; gx++) {
           const sx = toSvgX(gx);
-          gridLines += `<line x1="${sx}" y1="${pad}" x2="${sx}" y2="${h - pad}" stroke="${gx === 0 ? '#64748B' : '#E2E8F0'}" stroke-width="${gx === 0 ? 1.8 : 1}"/>`;
-          if (gx % 2 === 0 && (isCenter || gx !== 0)) gridLines += `<text x="${sx}" y="${toSvgY(0) + 13}" text-anchor="middle" font-size="10" fill="#64748B">${gx}</text>`;
+          gridLines += `<line x1="${sx.toFixed(1)}" y1="${padT}" x2="${sx.toFixed(1)}" y2="${h - padB}" stroke="#E2E8F0" stroke-width="0.9"/>`;
+          if (gx !== 0) {
+            gridLines += `<line x1="${sx.toFixed(1)}" y1="${(xAxisY - 3).toFixed(1)}" x2="${sx.toFixed(1)}" y2="${(xAxisY + 3).toFixed(1)}" stroke="#64748B" stroke-width="1.2"/>`;
+            gridLines += `<text x="${sx.toFixed(1)}" y="${(xAxisY + 13).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="600" fill="#475569">${gx}</text>`;
+          }
         }
         for (let gy = minY; gy <= maxY; gy++) {
           const sy = toSvgY(gy);
-          gridLines += `<line x1="${pad}" y1="${sy}" x2="${w - pad}" y2="${sy}" stroke="${gy === 0 ? '#64748B' : '#E2E8F0'}" stroke-width="${gy === 0 ? 1.8 : 1}"/>`;
-          if (gy % 2 === 0 && (isCenter || gy !== 0)) gridLines += `<text x="${toSvgX(0) - 8}" y="${sy + 3}" text-anchor="end" font-size="10" fill="#64748B">${gy}</text>`;
+          gridLines += `<line x1="${padL}" y1="${sy.toFixed(1)}" x2="${w - padR}" y2="${sy.toFixed(1)}" stroke="#E2E8F0" stroke-width="0.9"/>`;
+          if (gy !== 0) {
+            gridLines += `<line x1="${(yAxisX - 3).toFixed(1)}" y1="${sy.toFixed(1)}" x2="${(yAxisX + 3).toFixed(1)}" y2="${sy.toFixed(1)}" stroke="#64748B" stroke-width="1.2"/>`;
+            gridLines += `<text x="${(yAxisX - 6).toFixed(1)}" y="${(sy + 3).toFixed(1)}" text-anchor="end" font-size="9" font-weight="600" fill="#475569">${gy}</text>`;
+          }
         }
+        gridLines += `<line x1="${padL}" y1="${xAxisY.toFixed(1)}" x2="${xEnd.toFixed(1)}" y2="${xAxisY.toFixed(1)}" stroke="#475569" stroke-width="1.8"/>`;
+        gridLines += `<polygon points="${(xEnd + 4).toFixed(1)},${xAxisY.toFixed(1)} ${(xEnd - 3).toFixed(1)},${(xAxisY - 3.5).toFixed(1)} ${(xEnd - 3).toFixed(1)},${(xAxisY + 3.5).toFixed(1)}" fill="#475569"/>`;
+        gridLines += `<text x="${(xEnd + 7).toFixed(1)}" y="${(xAxisY + 3).toFixed(1)}" text-anchor="start" font-size="10" font-weight="800" fill="#334155">x-axis</text>`;
+
+        gridLines += `<line x1="${yAxisX.toFixed(1)}" y1="${h - padB}" x2="${yAxisX.toFixed(1)}" y2="${yTop.toFixed(1)}" stroke="#475569" stroke-width="1.8"/>`;
+        gridLines += `<polygon points="${yAxisX.toFixed(1)},${(yTop - 4).toFixed(1)} ${(yAxisX - 3.5).toFixed(1)},${(yTop + 3).toFixed(1)} ${(yAxisX + 3.5).toFixed(1)},${(yTop + 3).toFixed(1)}" fill="#475569"/>`;
+        gridLines += `<text x="${yAxisX.toFixed(1)}" y="${(yTop - 6).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" fill="#334155">y-axis</text>`;
+        gridLines += `<text x="${(yAxisX - 6).toFixed(1)}" y="${(xAxisY + 12).toFixed(1)}" text-anchor="end" font-size="9" font-weight="700" fill="#475569">0</text>`;
 
         const prePoly = prob.pts.map(p => `${toSvgX(p.x)},${toSvgY(p.y)}`).join(' ');
         const imgPoly = prob.imgPts.map(p => `${toSvgX(p.x)},${toSvgY(p.y)}`).join(' ');
@@ -1789,20 +1830,24 @@
         stage.innerHTML = `
           <svg viewBox="0 0 430 230" class="w-full max-w-lg h-auto select-none">
             <g data-ref="sim">
-              <polygon points="35,175 150,175 68,85" fill="rgba(37, 99, 235, 0.08)" stroke="#0F172A" stroke-width="2.2"/>
-              <polygon points="225,175 395,175 348,45" fill="rgba(13, 148, 136, 0.08)" stroke="#0F172A" stroke-width="2.2"/>
+              <polygon points="35,175 150,175 68,85" fill="rgba(37, 99, 235, 0.06)" stroke="#0F172A" stroke-width="2.2"/>
+              <polygon points="225,175 395,175 348,45" fill="rgba(13, 148, 136, 0.06)" stroke="#0F172A" stroke-width="2.2"/>
             </g>
             <g data-ref="pair1">
+              <line x1="68" y1="85" x2="35" y2="175" stroke="#2563EB" stroke-width="3.6" stroke-linecap="round"/>
+              <line x1="348" y1="45" x2="395" y2="175" stroke="#2563EB" stroke-width="3.6" stroke-linecap="round"/>
               <rect x="14" y="114" width="32" height="20" rx="5" fill="white" stroke="#DBEAFE"/>
               <text x="30" y="128" text-anchor="middle" font-size="12" font-weight="700" fill="#1D4ED8">${prob.pq}</text>
               <rect x="364" y="96" width="36" height="20" rx="5" fill="white" stroke="#DBEAFE"/>
               <text x="382" y="110" text-anchor="middle" font-size="12" font-weight="700" fill="#1D4ED8">${prob.st}</text>
             </g>
             <g data-ref="pair2">
-              <rect x="92" y="112" width="66" height="20" rx="5" fill="white" stroke="#FDE68A"/>
-              <text x="125" y="126" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309">${showSol ? prob.ansPR : `${prob.coefPR}x ${sPR}`}</text>
-              <rect x="234" y="94" width="66" height="20" rx="5" fill="white" stroke="#FDE68A"/>
-              <text x="267" y="108" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309">${prob.coefSU}x ${sSU}</text>
+              <line x1="68" y1="85" x2="150" y2="175" stroke="#E11D48" stroke-width="3.6" stroke-linecap="round"/>
+              <line x1="348" y1="45" x2="225" y2="175" stroke="#E11D48" stroke-width="3.6" stroke-linecap="round"/>
+              <rect x="92" y="112" width="66" height="20" rx="5" fill="white" stroke="#FECDD3"/>
+              <text x="125" y="126" text-anchor="middle" font-size="12" font-weight="700" fill="#BE123C">${showSol ? prob.ansPR : `${prob.coefPR}x ${sPR}`}</text>
+              <rect x="234" y="94" width="66" height="20" rx="5" fill="white" stroke="#FECDD3"/>
+              <text x="267" y="108" text-anchor="middle" font-size="12" font-weight="700" fill="#BE123C">${prob.coefSU}x ${sSU}</text>
             </g>
             <text x="62" y="76" font-size="14" font-weight="700" fill="#0F172A">P</text>
             <text x="24" y="190" font-size="14" font-weight="700" fill="#0F172A">Q</text>
@@ -1819,20 +1864,31 @@
       if (prob.type === 'midseg') {
         stage.innerHTML = `
           <svg viewBox="0 0 420 245" class="w-full max-w-lg h-auto select-none">
-            <polygon points="75,55 345,55 210,205" fill="rgba(13, 148, 136, 0.06)" stroke="#0F172A" stroke-width="2.2"/>
+            <polygon points="75,55 345,55 210,205" fill="rgba(37, 99, 235, 0.04)" stroke="#0F172A" stroke-width="2.2"/>
+            <line x1="75" y1="55" x2="345" y2="55" stroke="#E11D48" stroke-width="3.6" stroke-linecap="round"/>
+            <polyline points="204,50 212,55 204,60" fill="none" stroke="#E11D48" stroke-width="2"/>
             <g data-ref="midSeg">
-              <line x1="142.5" y1="130" x2="277.5" y2="130" stroke="#2563EB" stroke-width="2.6"/>
-              <line x1="103" y1="97" x2="115" y2="87" stroke="#2563EB" stroke-width="2.3"/>
-              <line x1="170" y1="172" x2="182" y2="162" stroke="#2563EB" stroke-width="2.3"/>
+              <line x1="142.5" y1="130" x2="277.5" y2="130" stroke="#2563EB" stroke-width="3.6" stroke-linecap="round"/>
+              <polyline points="204,125 212,130 204,135" fill="none" stroke="#2563EB" stroke-width="2"/>
+              <line x1="103" y1="97" x2="115" y2="87" stroke="#475569" stroke-width="2.2"/>
+              <line x1="170" y1="172" x2="182" y2="162" stroke="#475569" stroke-width="2.2"/>
+              <line x1="304" y1="84" x2="316" y2="94" stroke="#475569" stroke-width="2.2"/>
+              <line x1="298" y1="90" x2="310" y2="100" stroke="#475569" stroke-width="2.2"/>
+              <line x1="237" y1="158" x2="249" y2="168" stroke="#475569" stroke-width="2.2"/>
+              <line x1="231" y1="164" x2="243" y2="174" stroke="#475569" stroke-width="2.2"/>
             </g>
             <g data-ref="givenLen">
-              <rect x="188" y="26" width="44" height="22" rx="6" fill="white" stroke="#CBD5E1"/>
-              <text x="210" y="41" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">${prob.baseVal === 'x' && showSol ? prob.ansX : prob.baseVal}</text>
+              <rect x="188" y="26" width="44" height="22" rx="6" fill="white" stroke="#FECDD3"/>
+              <text x="210" y="41" text-anchor="middle" font-size="13" font-weight="700" fill="#BE123C">${prob.baseVal === 'x' && showSol ? prob.ansX : prob.baseVal}</text>
               <rect x="188" y="138" width="44" height="22" rx="6" fill="white" stroke="#DBEAFE"/>
               <text x="210" y="153" text-anchor="middle" font-size="13" font-weight="700" fill="#1D4ED8">${prob.midVal === 'x' && showSol ? prob.ansX : prob.midVal}</text>
             </g>
-            <text x="58" y="55" font-size="14" font-weight="700" fill="#0F172A">Q</text>
-            <text x="352" y="55" font-size="14" font-weight="700" fill="#0F172A">R</text>
+            <circle cx="75" cy="55" r="3.5" fill="#E11D48"/>
+            <circle cx="345" cy="55" r="3.5" fill="#E11D48"/>
+            <circle cx="142.5" cy="130" r="3.5" fill="#2563EB"/>
+            <circle cx="277.5" cy="130" r="3.5" fill="#2563EB"/>
+            <text x="58" y="55" font-size="14" font-weight="700" fill="#BE123C">Q</text>
+            <text x="352" y="55" font-size="14" font-weight="700" fill="#BE123C">R</text>
             <text x="205" y="224" font-size="14" font-weight="700" fill="#0F172A">P</text>
             <text x="124" y="135" font-size="14" font-weight="700" fill="#1D4ED8">M</text>
             <text x="284" y="135" font-size="14" font-weight="700" fill="#1D4ED8">N</text>
@@ -1846,29 +1902,39 @@
         const sJG = fmtSign(prob.constJG), sKH = fmtSign(prob.constKH);
         stage.innerHTML = `
           <svg viewBox="0 0 420 245" class="w-full max-w-lg h-auto select-none">
-            <polygon points="75,45 345,45 210,210" fill="rgba(217, 119, 6, 0.06)" stroke="#0F172A" stroke-width="2.2"/>
+            <polygon points="75,45 345,45 210,210" fill="rgba(37, 99, 235, 0.04)" stroke="#CBD5E1" stroke-width="1.8"/>
             <g data-ref="par">
-              <line x1="145" y1="130" x2="275" y2="130" stroke="#2563EB" stroke-width="2.4"/>
-              <polyline points="204,40 212,45 204,50" fill="none" stroke="#2563EB" stroke-width="2"/>
-              <polyline points="204,125 212,130 204,135" fill="none" stroke="#2563EB" stroke-width="2"/>
+              <line x1="75" y1="45" x2="345" y2="45" stroke="#7C3AED" stroke-width="2.8" stroke-linecap="round"/>
+              <line x1="145" y1="130" x2="275" y2="130" stroke="#7C3AED" stroke-width="2.8" stroke-linecap="round"/>
+              <polyline points="204,40 212,45 204,50" fill="none" stroke="#7C3AED" stroke-width="2"/>
+              <polyline points="204,125 212,130 204,135" fill="none" stroke="#7C3AED" stroke-width="2"/>
             </g>
             <g data-ref="leftSide">
-              <rect x="62" y="76" width="58" height="22" rx="6" fill="white" stroke="#CCFBF1"/>
-              <text x="91" y="91" text-anchor="middle" font-size="12" font-weight="700" fill="#0F766E">x ${sJG}</text>
+              <line x1="210" y1="210" x2="145" y2="130" stroke="#2563EB" stroke-width="3.8" stroke-linecap="round"/>
+              <line x1="145" y1="130" x2="75" y2="45" stroke="#D97706" stroke-width="3.8" stroke-linecap="round"/>
+              <rect x="62" y="76" width="58" height="22" rx="6" fill="white" stroke="#FDE68A"/>
+              <text x="91" y="91" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309">x ${sJG}</text>
               <rect x="132" y="162" width="34" height="22" rx="6" fill="white" stroke="#DBEAFE"/>
               <text x="149" y="177" text-anchor="middle" font-size="12" font-weight="700" fill="#1D4ED8">${prob.fj}</text>
             </g>
             <g data-ref="rightSide">
-              <rect x="254" y="162" width="34" height="22" rx="6" fill="white" stroke="#DBEAFE"/>
-              <text x="271" y="177" text-anchor="middle" font-size="12" font-weight="700" fill="#1D4ED8">${prob.fk}</text>
-              <rect x="302" y="76" width="66" height="22" rx="6" fill="white" stroke="#CCFBF1"/>
-              <text x="335" y="91" text-anchor="middle" font-size="12" font-weight="700" fill="#0F766E">${prob.coefKH}x ${sKH}</text>
+              <line x1="210" y1="210" x2="275" y2="130" stroke="#0D9488" stroke-width="3.8" stroke-linecap="round"/>
+              <line x1="275" y1="130" x2="345" y2="45" stroke="#E11D48" stroke-width="3.8" stroke-linecap="round"/>
+              <rect x="254" y="162" width="34" height="22" rx="6" fill="white" stroke="#CCFBF1"/>
+              <text x="271" y="177" text-anchor="middle" font-size="12" font-weight="700" fill="#0F766E">${prob.fk}</text>
+              <rect x="302" y="76" width="66" height="22" rx="6" fill="white" stroke="#FECDD3"/>
+              <text x="335" y="91" text-anchor="middle" font-size="12" font-weight="700" fill="#BE123C">${prob.coefKH}x ${sKH}</text>
             </g>
+            <circle cx="75" cy="45" r="3.2" fill="#0F172A"/>
+            <circle cx="345" cy="45" r="3.2" fill="#0F172A"/>
+            <circle cx="210" cy="210" r="3.2" fill="#0F172A"/>
+            <circle cx="145" cy="130" r="3.2" fill="#0F172A"/>
+            <circle cx="275" cy="130" r="3.2" fill="#0F172A"/>
             <text x="58" y="45" font-size="14" font-weight="700" fill="#0F172A">G</text>
             <text x="352" y="45" font-size="14" font-weight="700" fill="#0F172A">H</text>
             <text x="205" y="228" font-size="14" font-weight="700" fill="#0F172A">F</text>
-            <text x="128" y="135" font-size="14" font-weight="700" fill="#1D4ED8">J</text>
-            <text x="281" y="135" font-size="14" font-weight="700" fill="#1D4ED8">K</text>
+            <text x="128" y="135" font-size="14" font-weight="700" fill="#0F172A">J</text>
+            <text x="281" y="135" font-size="14" font-weight="700" fill="#0F172A">K</text>
           </svg>
         `;
         if (opts.animate) choreographSvgStage();
@@ -1879,27 +1945,37 @@
         stage.innerHTML = `
           <svg viewBox="0 0 430 255" class="w-full max-w-lg h-auto select-none">
             <g data-ref="par">
-              <line x1="35" y1="55" x2="395" y2="55" stroke="#2563EB" stroke-width="2.4"/>
-              <line x1="35" y1="128" x2="395" y2="128" stroke="#2563EB" stroke-width="2.4"/>
-              <line x1="35" y1="205" x2="395" y2="205" stroke="#2563EB" stroke-width="2.4"/>
-              <polyline points="212,50 220,55 212,60" fill="none" stroke="#2563EB" stroke-width="2.2"/>
-              <polyline points="212,123 220,128 212,133" fill="none" stroke="#2563EB" stroke-width="2.2"/>
-              <polyline points="212,200 220,205 212,210" fill="none" stroke="#2563EB" stroke-width="2.2"/>
+              <line x1="35" y1="55" x2="395" y2="55" stroke="#7C3AED" stroke-width="2.4"/>
+              <line x1="35" y1="128" x2="395" y2="128" stroke="#7C3AED" stroke-width="2.4"/>
+              <line x1="35" y1="205" x2="395" y2="205" stroke="#7C3AED" stroke-width="2.4"/>
+              <polyline points="212,50 220,55 212,60" fill="none" stroke="#7C3AED" stroke-width="2.2"/>
+              <polyline points="212,123 220,128 212,133" fill="none" stroke="#7C3AED" stroke-width="2.2"/>
+              <polyline points="212,200 220,205 212,210" fill="none" stroke="#7C3AED" stroke-width="2.2"/>
             </g>
-            <line x1="158" y1="22" x2="108" y2="238" stroke="#0F172A" stroke-width="2.4"/>
-            <line x1="268" y1="22" x2="328" y2="238" stroke="#0F172A" stroke-width="2.4"/>
+            <line x1="158" y1="22" x2="108" y2="238" stroke="#475569" stroke-width="2"/>
+            <line x1="268" y1="22" x2="328" y2="238" stroke="#475569" stroke-width="2"/>
             <g data-ref="trans1">
-              <rect x="82" y="81" width="44" height="22" rx="6" fill="white" stroke="#CCFBF1"/>
-              <text x="104" y="96" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F766E">${prob.ab}</text>
-              <rect x="64" y="156" width="44" height="22" rx="6" fill="white" stroke="#CCFBF1"/>
-              <text x="86" y="171" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F766E">${prob.bc}</text>
+              <line x1="150.4" y1="55" x2="133.5" y2="128" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+              <line x1="133.5" y1="128" x2="115.6" y2="205" stroke="#D97706" stroke-width="4" stroke-linecap="round"/>
+              <rect x="82" y="81" width="44" height="22" rx="6" fill="white" stroke="#DBEAFE"/>
+              <text x="104" y="96" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1D4ED8">${prob.ab}</text>
+              <rect x="64" y="156" width="44" height="22" rx="6" fill="white" stroke="#FDE68A"/>
+              <text x="86" y="171" text-anchor="middle" font-size="12.5" font-weight="700" fill="#B45309">${prob.bc}</text>
             </g>
             <g data-ref="trans2">
-              <rect x="302" y="81" width="44" height="22" rx="6" fill="white" stroke="#FDE68A"/>
-              <text x="324" y="96" text-anchor="middle" font-size="12.5" font-weight="700" fill="#B45309">${prob.de}</text>
+              <line x1="277.2" y1="55" x2="297.4" y2="128" stroke="#0D9488" stroke-width="4" stroke-linecap="round"/>
+              <line x1="297.4" y1="128" x2="318.8" y2="205" stroke="#E11D48" stroke-width="4" stroke-linecap="round"/>
+              <rect x="302" y="81" width="44" height="22" rx="6" fill="white" stroke="#CCFBF1"/>
+              <text x="324" y="96" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F766E">${prob.de}</text>
               <rect x="322" y="156" width="46" height="22" rx="6" fill="white" stroke="#FECDD3"/>
               <text x="345" y="171" text-anchor="middle" font-size="13" font-weight="800" fill="#BE123C">${showSol ? prob.ansX : 'x'}</text>
             </g>
+            <circle cx="150.4" cy="55" r="3.2" fill="#0F172A"/>
+            <circle cx="133.5" cy="128" r="3.2" fill="#0F172A"/>
+            <circle cx="115.6" cy="205" r="3.2" fill="#0F172A"/>
+            <circle cx="277.2" cy="55" r="3.2" fill="#0F172A"/>
+            <circle cx="297.4" cy="128" r="3.2" fill="#0F172A"/>
+            <circle cx="318.8" cy="205" r="3.2" fill="#0F172A"/>
             <text x="160" y="47" font-size="13.5" font-weight="700" fill="#0F172A">A</text>
             <text x="143" y="120" font-size="13.5" font-weight="700" fill="#0F172A">B</text>
             <text x="125" y="197" font-size="13.5" font-weight="700" fill="#0F172A">C</text>
@@ -2494,5 +2570,6 @@
       renderWorkspace({ animateSwap: true });
     });
   </script>
+  <script defer src="../../assets/js/online-counter.js"></script>
 </body>
 </html>
