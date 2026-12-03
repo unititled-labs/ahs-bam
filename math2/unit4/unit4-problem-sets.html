@@ -275,7 +275,7 @@
     }
 
     /* KaTeX layout safeguards */
-    #solution-steps .katex-display { margin: 0; max-width: 100%; overflow: visible; scrollbar-width: none; }
+    #solution-steps .katex-display { margin: 0; width: 100%; max-width: 100%; overflow-x: auto; overflow-y: visible; scrollbar-width: none; }
     #solution-steps .katex-display::-webkit-scrollbar { display: none; }
     #solution-steps .katex { font-size: clamp(0.82rem, 2.5vw, 0.96rem); }
     #solution-steps .fcolorbox { border-radius: 0.4rem; padding: 0.14rem 0.45rem !important; border-width: 1px !important; }
@@ -581,6 +581,67 @@
       return n >= 0 ? `+ ${n}` : `- ${Math.abs(n)}`;
     }
 
+    function fmtLinear(coef, constant) {
+      const term = coef === 1 ? 'x' : `${coef}x`;
+      return constant === 0 ? term : `${term} ${fmtSign(constant)}`;
+    }
+
+    function boxVal(tex) {
+      return `\\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} ${tex}$}`;
+    }
+
+    function fmtDilationCoord(coord, center, k) {
+      if (center === 0) return `0 + ${k}(${coord})`;
+      return `${center} + ${k}(${coord} ${fmtSign(-center)})`;
+    }
+
+    function buildLinearSolveAlign(c1, k1, c2, k2) {
+      let L = { c: c1, k: k1 }, R = { c: c2, k: k2 };
+      if (L.c < R.c) [L, R] = [R, L];
+      const diffC = L.c - R.c;
+      if (diffC === 0) throw new Error(`Degenerate linear equation: ${c1}x + ${k1} = ${c2}x + ${k2}`);
+      const rhsFinal = R.k - L.k;
+      const ansX = rhsFinal / diffC;
+      const rows = [`${fmtLinear(L.c, L.k)} &= ${fmtLinear(R.c, R.k)}`];
+      if (L.k !== 0) rows.push(`${fmtLinear(diffC, L.k)} &= ${R.k}`);
+      if (diffC > 1) rows.push(`${diffC}x &= ${rhsFinal}`);
+      const body = rows.join(' \\\\ ');
+      return {
+        ansX,
+        math: `$$\\begin{align*} ${body} \\\\[4pt] x &= ${boxVal(ansX)} \\end{align*}$$`
+      };
+    }
+
+    function buildCrossMultSolveAlign(r1, c1, k1, r2, c2, k2) {
+      let L = { mult: r1, c: c1, k: k1, a: r1 * c1, b: r1 * k1 };
+      let R = { mult: r2, c: c2, k: k2, a: r2 * c2, b: r2 * k2 };
+      if (L.a < R.a) [L, R] = [R, L];
+      const diffA = L.a - R.a;
+      if (diffA === 0) throw new Error(`Degenerate cross-multiplication: ${r1}(${c1}x + ${k1}) = ${r2}(${c2}x + ${k2})`);
+      const rhsFinal = R.b - L.b;
+      const ansX = rhsFinal / diffA;
+      const rows = [
+        `${L.mult}(${fmtLinear(L.c, L.k)}) &= ${R.mult}(${fmtLinear(R.c, R.k)})`,
+        `${fmtLinear(L.a, L.b)} &= ${fmtLinear(R.a, R.b)}`
+      ];
+      if (L.b !== 0) rows.push(`${fmtLinear(diffA, L.b)} &= ${R.b}`);
+      if (diffA > 1) rows.push(`${diffA}x &= ${rhsFinal}`);
+      const body = rows.join(' \\\\ ');
+      return {
+        ansX,
+        math: `$$\\begin{align*} ${body} \\\\[4pt] x &= ${boxVal(ansX)} \\end{align*}$$`
+      };
+    }
+
+    function buildEvalLinearAlign(lhs, coef, xVal, constant, suffix = '') {
+      const ans = coef * xVal + constant;
+      const s = fmtSign(constant);
+      const rows = coef === 1
+        ? [`${lhs} &= ${xVal} ${s}`]
+        : [`${lhs} &= ${coef}(${xVal}) ${s}`, `&= ${coef * xVal} ${s}`];
+      return `$$\\begin{align*} ${rows.join(' \\\\ ')} \\\\[4pt] &= ${boxVal(`${ans}${suffix}`)} \\end{align*}$$`;
+    }
+
     // =========================================================================
     // WORKSHEET BUILDERS (Original Worksheet + Practice Problem 1 + Practice 2)
     // =========================================================================
@@ -598,8 +659,8 @@
         hint: `All three interior angles in a triangle sum to $180^\\circ$: $x = 180^\\circ - (${angA}^\\circ + ${angB}^\\circ)$.`,
         steps: [
           { title: 'Set up the Triangle Angle-Sum equation', refs: ['angA', 'angB', 'angC'], math: `$$${angA}^\\circ + ${angB}^\\circ + x = 180^\\circ$$`, desc: 'The sum of the measures of the three interior angles of any triangle is always $180^\\circ$.' },
-          { title: 'Combine the two known angles', refs: ['angA', 'angB'], math: `$$${angA + angB}^\\circ + x = 180^\\circ$$`, desc: `Add $${angA}^\\circ$ and $${angB}^\\circ$ together to get $${angA + angB}^\\circ$.` },
-          { title: 'Subtract from $180^\\circ$', refs: ['angC'], math: `$$\\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}^\\circ$}$$`, desc: `Subtract $${angA + angB}^\\circ$ from $180^\\circ$ to isolate $x$.` }
+          { title: 'Combine the two known angles', refs: ['angA', 'angB'], math: `$$\\begin{align*} ${angA}^\\circ + ${angB}^\\circ + x &= 180^\\circ \\\\ ${angA + angB}^\\circ + x &= 180^\\circ \\end{align*}$$`, desc: `Add $${angA}^\\circ$ and $${angB}^\\circ$ together to get $${angA + angB}^\\circ$.` },
+          { title: 'Subtract from $180^\\circ$', refs: ['angC'], math: `$$\\begin{align*} ${angA + angB}^\\circ + x &= 180^\\circ \\\\ x &= 180^\\circ - ${angA + angB}^\\circ \\\\[4pt] x &= ${boxVal(`${ansX}^\\circ`)} \\end{align*}$$`, desc: `Subtract $${angA + angB}^\\circ$ from $180^\\circ$ to isolate $x$.` }
         ]
       };
     }
@@ -615,9 +676,9 @@
         check: (v) => v.x !== '' && Number(v.x) === ansX,
         hint: `An exterior angle equals the sum of its two non-adjacent (remote) interior angles: $x = ${angS}^\\circ + ${angT}^\\circ$.`,
         steps: [
-          { title: 'Identify the two remote interior angles', refs: ['angS', 'angT'], math: `$$m\\angle S = ${angS}^\\circ, \\quad m\\angle T = ${angT}^\\circ$$`, desc: 'Both $\\angle S$ and $\\angle T$ are non-adjacent to the exterior angle at vertex $U$.' },
+          { title: 'Identify the two remote interior angles', refs: ['angS', 'angT'], math: `$$\\begin{align*} m\\angle S &= ${angS}^\\circ \\\\ m\\angle T &= ${angT}^\\circ \\end{align*}$$`, desc: 'Both $\\angle S$ and $\\angle T$ are non-adjacent to the exterior angle at vertex $U$.' },
           { title: 'Apply the Exterior Angle Theorem', refs: ['angS', 'angT', 'extU'], math: `$$x = ${angS}^\\circ + ${angT}^\\circ$$`, desc: 'The exterior angle of a triangle equals the sum of the two remote interior angles.' },
-          { title: 'Compute the sum', refs: ['extU'], math: `$$\\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}^\\circ$}$$`, desc: `Adding $${angS}^\\circ + ${angT}^\\circ$ gives $${ansX}^\\circ$.` }
+          { title: 'Compute the sum', refs: ['extU'], math: `$$\\begin{align*} x &= ${angS}^\\circ + ${angT}^\\circ \\\\[4pt] &= ${boxVal(`${ansX}^\\circ`)} \\end{align*}$$`, desc: `Adding $${angS}^\\circ + ${angT}^\\circ$ gives $${ansX}^\\circ$.` }
         ]
       };
     }
@@ -634,8 +695,8 @@
         hint: `Because $\\overline{AB} \\cong \\overline{AC}$, base angles $\\angle B$ and $\\angle C$ are equal ($x$). Solve $${vertexAng} + 2x = 180$.`,
         steps: [
           { title: 'Identify equal base angles', refs: ['legs', 'baseAngs'], math: `$$m\\angle B = m\\angle C = x$$`, desc: 'By the Base Angles Theorem, angles opposite congruent legs in an isosceles triangle are congruent.' },
-          { title: 'Use the Triangle Angle Sum Theorem', refs: ['angA', 'baseAngs'], math: `$$${vertexAng}^\\circ + x + x = 180^\\circ,\\;\\; ${vertexAng}^\\circ + 2x = 180^\\circ$$`, desc: 'Sum all three interior angles to $180^\\circ$.' },
-          { title: 'Solve for $x$', refs: ['baseAngs'], math: `$$\\begin{aligned} 2x &= ${180 - vertexAng}^\\circ \\\\[4pt] \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}^\\circ$} \\end{aligned}$$`, desc: `Subtract $${vertexAng}^\\circ$ from $180^\\circ$ and divide by $2$.` }
+          { title: 'Use the Triangle Angle Sum Theorem', refs: ['angA', 'baseAngs'], math: `$$\\begin{align*} ${vertexAng}^\\circ + x + x &= 180^\\circ \\\\ ${vertexAng}^\\circ + 2x &= 180^\\circ \\end{align*}$$`, desc: 'Sum all three interior angles to $180^\\circ$.' },
+          { title: 'Solve for $x$', refs: ['baseAngs'], math: `$$\\begin{align*} ${vertexAng}^\\circ + 2x &= 180^\\circ \\\\ 2x &= 180^\\circ - ${vertexAng}^\\circ \\\\ 2x &= ${180 - vertexAng}^\\circ \\\\[4pt] x &= ${boxVal(`${ansX}^\\circ`)} \\end{align*}$$`, desc: `Subtract $${vertexAng}^\\circ$ from $180^\\circ$ and divide by $2$.` }
         ]
       };
     }
@@ -645,6 +706,10 @@
       const ang2 = c2 * ansX + k2;
       const extVal = ang1 + ang2;
       const s1 = fmtSign(k1), s2 = fmtSign(k2);
+      const sumCoef = c1 + c2, sumConst = k1 + k2;
+      const rows = [`(${c1}x ${s1}) + (${c2}x ${s2}) &= ${extVal}`];
+      if (sumConst !== 0) rows.push(`${fmtLinear(sumCoef, sumConst)} &= ${extVal}`);
+      if (sumCoef > 1) rows.push(`${sumCoef}x &= ${extVal - sumConst}`);
       return {
         type: 'ext_alg',
         theorem: 'Exterior Angle Theorem (Algebraic)',
@@ -658,8 +723,8 @@
         hint: `Set $(${c1}x ${s1}) + (${c2}x ${s2}) = ${extVal}$, solve for $x$, then substitute $x$ into $${c1}x ${s1}$.`,
         steps: [
           { title: 'Equate remote interior angles to the exterior angle', refs: ['angS', 'angT', 'extR'], math: `$$(${c1}x ${s1}) + (${c2}x ${s2}) = ${extVal}$$`, desc: 'Apply the Exterior Angle Theorem at vertex $R$.' },
-          { title: 'Combine like terms and solve for $x$', refs: ['extR'], math: `$$\\begin{aligned} ${c1 + c2}x ${fmtSign(k1 + k2)} &= ${extVal} \\\\ ${c1 + c2}x &= ${extVal - (k1 + k2)} \\\\[4pt] \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$} \\end{aligned}$$`, desc: `Combine like terms and divide by $${c1 + c2}$.` },
-          { title: `Substitute $x = ${ansX}$ to find $m\\angle S$`, refs: ['angS'], math: `$$\\begin{aligned} m\\angle S &= ${c1}(${ansX}) ${s1} \\\\[4pt] \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} m\\angle S = ${ang1}^\\circ$} \\end{aligned}$$`, desc: `Plug $x = ${ansX}$ into the expression for $\\angle S$.` }
+          { title: 'Combine like terms and solve for $x$', refs: ['extR'], math: `$$\\begin{align*} ${rows.join(' \\\\ ')} \\\\[4pt] x &= ${boxVal(ansX)} \\end{align*}$$`, desc: `Combine like terms and divide by $${sumCoef}$.` },
+          { title: `Substitute $x = ${ansX}$ to find $m\\angle S$`, refs: ['angS'], math: buildEvalLinearAlign('m\\angle S', c1, ansX, k1, '^\\circ'), desc: `Plug $x = ${ansX}$ into the expression for $\\angle S$.` }
         ]
       };
     }
@@ -676,8 +741,8 @@
         check: (v) => v.y !== '' && Number(v.y) === correctAns,
         hint: `The student calculated the <em>exterior</em> angle (${studentSum}°), not the <em>interior</em> angle $y$! Subtract ${studentSum}° from $180^\\circ$.`,
         steps: [
-          { title: 'Diagnose the student error', refs: ['angS', 'angT', 'adjInt'], math: `$$\\text{Exterior Angle} = ${ang1}^\\circ + ${ang2}^\\circ = ${studentSum}^\\circ$$`, desc: `The student correctly found the exterior angle ($${studentSum}^\\circ$), but confused it with the interior angle $y$ inside the triangle.` },
-          { title: 'Subtract from $180^\\circ$ to find interior angle $y$', refs: ['adjInt'], math: `$$\\begin{aligned} y &= 180^\\circ - ${studentSum}^\\circ \\\\[4pt] \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} y = ${correctAns}^\\circ$} \\end{aligned}$$`, desc: 'Interior angles of a triangle sum to $180^\\circ$, so $y$ and the exterior angle form a linear pair.' }
+          { title: 'Diagnose the student error', refs: ['angS', 'angT', 'adjInt'], math: `$$\\begin{align*} \\text{Exterior Angle} &= ${ang1}^\\circ + ${ang2}^\\circ \\\\ &= ${studentSum}^\\circ \\end{align*}$$`, desc: `The student correctly found the exterior angle ($${studentSum}^\\circ$), but confused it with the interior angle $y$ inside the triangle.` },
+          { title: 'Subtract from $180^\\circ$ to find interior angle $y$', refs: ['adjInt'], math: `$$\\begin{align*} y &= 180^\\circ - ${studentSum}^\\circ \\\\[4pt] &= ${boxVal(`${correctAns}^\\circ`)} \\end{align*}$$`, desc: 'Interior angles of a triangle sum to $180^\\circ$, so $y$ and the exterior angle form a linear pair.' }
         ]
       };
     }
@@ -687,6 +752,10 @@
       const angX = cX * ansX + kX;
       const extB = angA + angX;
       const sA = fmtSign(kA), sX = fmtSign(kX);
+      const sumCoef = cA + cX, sumConst = kA + kX;
+      const rows = [`(${cA}x ${sA}) + (${cX}x ${sX}) &= ${extB}`];
+      if (sumConst !== 0) rows.push(`${fmtLinear(sumCoef, sumConst)} &= ${extB}`);
+      if (sumCoef > 1) rows.push(`${sumCoef}x &= ${extB - sumConst}`);
       return {
         type: 'spicy_vert_ext',
         theorem: 'Vertical Angles & Exterior Angle Theorem',
@@ -701,7 +770,8 @@
         steps: [
           { title: 'Transfer the vertical angle inside $\\triangle ABX$', refs: ['angX'], math: `$$m\\angle AXB = (${cX}x ${sX})^\\circ$$`, desc: 'Vertical angles formed by intersecting lines are congruent.' },
           { title: 'Set up the Exterior Angle Theorem equation', refs: ['angA', 'angX', 'extB'], math: `$$(${cA}x ${sA}) + (${cX}x ${sX}) = ${extB}$$`, desc: `Sum the two remote interior angles to equal the $${extB}^\\circ$ exterior angle at $B$.` },
-          { title: 'Solve for $x$ and compute $m\\angle A$', refs: ['angA'], math: `$$\\begin{aligned} ${cA + cX}x ${fmtSign(kA + kX)} &= ${extB},\\;\\; x = \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} ${ansX}$} \\\\[4pt] m\\angle A &= ${cA}(${ansX}) ${sA} = \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} ${angA}^\\circ$} \\end{aligned}$$`, desc: `Isolate $x = ${ansX}$ and substitute back into $\\angle A$.` }
+          { title: 'Combine like terms and solve for $x$', refs: ['extB'], math: `$$\\begin{align*} ${rows.join(' \\\\ ')} \\\\[4pt] x &= ${boxVal(ansX)} \\end{align*}$$`, desc: `Combine like terms and divide by $${sumCoef}$.` },
+          { title: `Substitute $x = ${ansX}$ to find $m\\angle A$`, refs: ['angA'], math: buildEvalLinearAlign('m\\angle A', cA, ansX, kA, '^\\circ'), desc: `Substitute $x = ${ansX}$ into $\\angle A$.` }
         ]
       };
     }
@@ -724,10 +794,7 @@
     function makeCpctcAlgProb(c1, k1, c2, k2, ansX) {
       const ansAB = c1 * ansX + k1;
       const s1 = fmtSign(k1), s2 = fmtSign(k2);
-      const diffCoef = c1 - c2;
-      const solveXLine = diffCoef === 1
-        ? `x &= \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} ${ansX}$}`
-        : `${diffCoef}x &= ${k2 - k1},\\;\\; \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$}`;
+      const solved = buildLinearSolveAlign(c1, k1, c2, k2);
       return {
         type: 'cpctc_alg',
         theorem: 'SAS Congruence & CPCTC',
@@ -741,9 +808,9 @@
         check: (v) => v.crit === 'SAS' && v.x !== '' && v.ab !== '' && Number(v.x) === ansX && Number(v.ab) === ansAB,
         hint: `Vertical angles at $M$ are included between the two pairs of congruent segments (SAS). By CPCTC, $${c1}x ${s1} = ${c2}x ${s2}$.`,
         steps: [
-          { title: 'Prove $\\triangle ABM \\cong \\triangle CDM$ by SAS', refs: ['bisect'], math: `$$\\overline{AM} \\cong \\overline{CM}, \\; \\angle AMB \\cong \\angle CMD, \\; \\overline{BM} \\cong \\overline{DM},\\;\\; \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} \\mathbf{SAS}$}$$`, desc: 'Two pairs of congruent sides include the vertical angles at $M$.' },
-          { title: 'Set corresponding sides equal (CPCTC)', refs: ['sideAB', 'sideCD'], math: `$$${c1}x ${s1} = ${c2}x ${s2}$$`, desc: 'Corresponding Parts of Congruent Triangles are Congruent (CPCTC).' },
-          { title: 'Solve for $x$ and calculate $AB$', refs: ['sideAB'], math: `$$\\begin{aligned} ${solveXLine} \\\\[4pt] AB &= ${c1}(${ansX}) ${s1} = \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} ${ansAB}$} \\end{aligned}$$`, desc: `Solve for $x = ${ansX}$ and substitute back into $AB$.` }
+          { title: 'Prove $\\triangle ABM \\cong \\triangle CDM$ by SAS', refs: ['bisect'], math: `$$\\begin{align*} \\overline{AM} &\\cong \\overline{CM} \\\\ \\angle AMB &\\cong \\angle CMD \\\\ \\overline{BM} &\\cong \\overline{DM} \\\\[4pt] \\triangle ABM &\\cong \\triangle CDM \\quad ${boxVal('\\mathbf{SAS}')} \\end{align*}$$`, desc: 'Two pairs of congruent sides include the vertical angles at $M$.' },
+          { title: 'Set corresponding sides equal and solve for $x$', refs: ['sideAB', 'sideCD'], math: solved.math, desc: 'Corresponding Parts of Congruent Triangles are Congruent (CPCTC).' },
+          { title: `Substitute $x = ${ansX}$ to find $AB$`, refs: ['sideAB'], math: buildEvalLinearAlign('AB', c1, ansX, k1), desc: `Substitute $x = ${ansX}$ into $AB$.` }
         ]
       };
     }
@@ -751,6 +818,8 @@
     function makeParallelQuadProofProb(angCAB, angB, cC, kC, ansX) {
       const ansBCA = 180 - angB - angCAB;
       const sC = fmtSign(kC);
+      const solveRows = [`${fmtLinear(cC, kC)} &= ${angCAB}`];
+      if (cC > 1) solveRows.push(`${cC}x &= ${angCAB - kC}`);
       return {
         type: 'parallel_quad',
         theorem: 'Alternate Interior Angles, SAS & CPCTC',
@@ -763,8 +832,8 @@
         check: (v) => v.x !== '' && v.bca !== '' && Number(v.x) === ansX && Number(v.bca) === ansBCA,
         hint: `Alternate interior angles $\\angle ACD$ and $\\angle BAC$ are equal: $${cC}x ${sC} = ${angCAB}$. Then use Triangle Angle-Sum in $\\triangle ABC$.`,
         steps: [
-          { title: 'Match alternate interior angles to solve for $x$', refs: ['par', 'angBAC', 'angACD'], math: `$$${cC}x ${sC} = ${angCAB},\\;\\; ${cC}x = ${angCAB - kC},\\;\\; \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$}$$`, desc: 'Parallel lines $\\overline{AB} \\parallel \\overline{DC}$ cut by transversal $\\overline{AC}$ form congruent alternate interior angles.' },
-          { title: 'Find $m\\angle BCA$ via Triangle Angle-Sum', refs: ['angB', 'angBAC'], math: `$$m\\angle BCA = 180^\\circ - ${angB}^\\circ - ${angCAB}^\\circ = \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} ${ansBCA}^\\circ$}$$`, desc: 'Subtract the two known angles in $\\triangle ABC$ from $180^\\circ$.' }
+          { title: 'Match alternate interior angles to solve for $x$', refs: ['par', 'angBAC', 'angACD'], math: `$$\\begin{align*} ${solveRows.join(' \\\\ ')} \\\\[4pt] x &= ${boxVal(ansX)} \\end{align*}$$`, desc: 'Parallel lines $\\overline{AB} \\parallel \\overline{DC}$ cut by transversal $\\overline{AC}$ form congruent alternate interior angles.' },
+          { title: 'Find $m\\angle BCA$ via Triangle Angle-Sum', refs: ['angB', 'angBAC'], math: `$$\\begin{align*} m\\angle BCA &= 180^\\circ - ${angB}^\\circ - ${angCAB}^\\circ \\\\ &= ${180 - angB}^\\circ - ${angCAB}^\\circ \\\\[4pt] &= ${boxVal(`${ansBCA}^\\circ`)} \\end{align*}$$`, desc: 'Subtract the two known angles in $\\triangle ABC$ from $180^\\circ$.' }
         ]
       };
     }
@@ -777,6 +846,9 @@
         y: Math.round(p.y * k * 100) / 100
       }));
       const ansType = k > 1 ? 'Enlargement' : 'Reduction';
+      const dilRows = pts.map((p, i) =>
+        `${p.name}' &= \\left(${kLabel}(${p.x}),\\; ${kLabel}(${p.y})\\right) = (${imgPts[i].x},\\; ${imgPts[i].y})`
+      ).join(k < 1 ? ' \\\\[4pt] ' : ' \\\\ ');
       return {
         type: 'dil_origin',
         theorem: 'Coordinate Dilation Centered at Origin: $(kx, ky)$',
@@ -796,8 +868,8 @@
           v.cls === ansType,
         hint: `Multiply each coordinate by $k = ${kLabel}$. Since $${k > 1 ? 'k > 1' : '0 < k < 1'}$, it is an ${ansType}.`,
         steps: [
-          { title: 'Apply coordinate dilation rule $(kx, ky)$', refs: ['pts'], math: `$$\\begin{aligned} A'(${imgPts[0].x}, ${imgPts[0].y}), \\quad B'(${imgPts[1].x}, ${imgPts[1].y}), \\quad C'(${imgPts[2].x}, ${imgPts[2].y}) \\end{aligned}$$`, desc: `Multiply both $x$ and $y$ of each preimage vertex by $k = ${kLabel}$.` },
-          { title: 'Classify the scale factor', refs: [], math: `$$\\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} \\mathbf{${ansType}}$}$$`, desc: k > 1 ? 'Since $k > 1$, the figure expands (Enlargement).' : 'Since $0 < k < 1$, the figure shrinks (Reduction).' }
+          { title: 'Apply coordinate dilation rule $(kx, ky)$', refs: ['pts'], math: `$$\\begin{align*} ${dilRows} \\end{align*}$$`, desc: `Multiply both $x$ and $y$ of each preimage vertex by $k = ${kLabel}$.` },
+          { title: 'Classify the scale factor', refs: [], math: `$$${boxVal(`\\mathbf{${ansType}}`)}$$`, desc: k > 1 ? 'Since $k > 1$, the figure expands (Enlargement).' : 'Since $0 < k < 1$, the figure shrinks (Reduction).' }
         ]
       };
     }
@@ -805,22 +877,13 @@
     function makeSimProportionProb(pq, st, cPR, kPR, cSU, kSU) {
       const g = gcd(pq, st);
       const r1 = pq / g, r2 = st / g;
-      const lhsCoef = r1 * cSU, lhsConst = r1 * kSU;
-      const rhsCoef = r2 * cPR, rhsConst = r2 * kPR;
-      const xCoef = lhsCoef - rhsCoef;
-      if (xCoef === 0) {
-        throw new Error(`Degenerate similarity proportion: ${pq}/${st} = (${cPR}x ${fmtSign(kPR)})/(${cSU}x ${fmtSign(kSU)})`);
-      }
-      const ansX = (rhsConst - lhsConst) / xCoef;
+      const solved = buildCrossMultSolveAlign(r1, cSU, kSU, r2, cPR, kPR);
+      const ansX = solved.ansX;
       const ansPR = cPR * ansX + kPR;
       const sPR = fmtSign(kPR), sSU = fmtSign(kSU);
-      const lhsExpr = `${lhsCoef === 1 ? '' : lhsCoef}x${lhsConst === 0 ? '' : ' ' + fmtSign(lhsConst)}`;
-      const rhsExpr = `${rhsCoef === 1 ? '' : rhsCoef}x${rhsConst === 0 ? '' : ' ' + fmtSign(rhsConst)}`;
-      const posCoef = Math.abs(xCoef);
-      const posConst = xCoef > 0 ? (rhsConst - lhsConst) : (lhsConst - rhsConst);
-      const solvedLine = posCoef === 1
-        ? `\\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$}`
-        : `${posCoef}x = ${posConst},\\;\\; \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$}`;
+      const prExpr = fmtLinear(cPR, kPR), suExpr = fmtLinear(cSU, kSU);
+      const propRows = [`\\frac{${pq}}{${st}} &= \\frac{${prExpr}}{${suExpr}}`];
+      if (g > 1) propRows.push(`\\frac{${r1}}{${r2}} &= \\frac{${prExpr}}{${suExpr}}`);
       return {
         type: 'sim_prop',
         theorem: 'Similar Triangles & Side Proportions',
@@ -833,9 +896,9 @@
         check: (v) => v.x !== '' && v.pr !== '' && Number(v.x) === ansX && Number(v.pr) === ansPR,
         hint: `Set up $\\frac{PQ}{ST} = \\frac{PR}{SU}$, reduce $\\frac{${pq}}{${st}}$ to $\\frac{${r1}}{${r2}}$, and cross-multiply.`,
         steps: [
-          { title: 'Write a proportion of corresponding sides', refs: ['sim', 'pair1', 'pair2'], math: `$$\\frac{${pq}}{${st}} = \\frac{${cPR}x ${sPR}}{${cSU}x ${sSU}},\\;\\; \\frac{${r1}}{${r2}} = \\frac{${cPR}x ${sPR}}{${cSU}x ${sSU}}$$`, desc: 'Corresponding sides of similar triangles are proportional.' },
-          { title: 'Cross-multiply and solve for $x$', refs: [], math: `$$\\begin{gathered} ${r1}(${cSU}x ${sSU}) = ${r2}(${cPR}x ${sPR}) \\\\ ${lhsExpr} = ${rhsExpr} \\\\[4pt] ${solvedLine} \\end{gathered}$$`, desc: `Solve the linear equation to find $x = ${ansX}$.` },
-          { title: 'Compute $PR$', refs: ['pair2'], math: `$$PR = ${cPR}(${ansX}) ${sPR} = \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} ${ansPR}$}$$`, desc: `Substitute $x = ${ansX}$ into $PR$.` }
+          { title: 'Write a proportion of corresponding sides', refs: ['sim', 'pair1', 'pair2'], math: `$$\\begin{align*} ${propRows.join(' \\\\[6pt] ')} \\end{align*}$$`, desc: 'Corresponding sides of similar triangles are proportional.' },
+          { title: 'Cross-multiply and solve for $x$', refs: [], math: solved.math, desc: `Solve the linear equation to find $x = ${ansX}$.` },
+          { title: 'Compute $PR$', refs: ['pair2'], math: buildEvalLinearAlign('PR', cPR, ansX, kPR), desc: `Substitute $x = ${ansX}$ into $PR$.` }
         ]
       };
     }
@@ -852,6 +915,9 @@
         pts[2].x * (pts[0].y - pts[1].y)
       );
       const ansArea = baseArea * k * k;
+      const dilRows = pts.map((p, i) =>
+        `${p.name}' &= (${fmtDilationCoord(p.x, cx, k)},\\; ${fmtDilationCoord(p.y, cy, k)}) = (${imgPts[i].x},\\; ${imgPts[i].y})`
+      ).join(' \\\\ ');
       return {
         type: 'dil_center',
         theorem: 'Dilation About Center $C(x_c, y_c)$ & Area Scaling ($k^2$)',
@@ -871,8 +937,8 @@
           Math.abs(Number(v.area) - ansArea) < 0.01,
         hint: `Use $(x_c + k(x - x_c),\\; y_c + k(y - y_c))$ from center $C(${cx},${cy})$. Area scales by $k^2 = ${k * k}$.`,
         steps: [
-          { title: `Scale offsets from center $C(${cx},${cy})$ by $k = ${k}$`, refs: ['pts', 'centerC'], math: `$$P'(${imgPts[0].x},${imgPts[0].y}), \\quad Q'(${imgPts[1].x},${imgPts[1].y}), \\quad R'(${imgPts[2].x},${imgPts[2].y})$$`, desc: 'Subtract $C(x_c, y_c)$, multiply by $k$, and add $C(x_c, y_c)$ back.' },
-          { title: 'Multiply original area by $k^2$', refs: [], math: `$$\\text{Area}_{\\text{new}} = k^2 \\cdot \\text{Area}_{\\text{original}} = ${k}^2 \\cdot ${baseArea} = \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} ${ansArea}$}$$`, desc: `Area scales by the square of the scale factor ($k^2 = ${k * k}$).` }
+          { title: `Scale offsets from center $C(${cx},${cy})$ by $k = ${k}$`, refs: ['pts', 'centerC'], math: `$$\\begin{align*} ${dilRows} \\end{align*}$$`, desc: 'Subtract $C(x_c, y_c)$, multiply by $k$, and add $C(x_c, y_c)$ back.' },
+          { title: 'Multiply original area by $k^2$', refs: [], math: `$$\\begin{align*} \\text{Area}_{\\text{new}} &= k^2 \\cdot \\text{Area}_{\\text{original}} \\\\ &= ${k}^2 \\cdot ${baseArea} \\\\ &= ${k * k} \\cdot ${baseArea} \\\\[4pt] &= ${boxVal(ansArea)} \\end{align*}$$`, desc: `Area scales by the square of the scale factor ($k^2 = ${k * k}$).` }
         ]
       };
     }
@@ -890,7 +956,7 @@
           check: (v) => v.x !== '' && Number(v.x) === half,
           hint: `A midsegment is half the length of the parallel third side: $x = \\frac{1}{2}(${full})$.`,
           steps: [
-            { title: 'Apply the Triangle Midsegment Theorem', refs: ['midSeg', 'givenLen'], math: `$$x = \\frac{1}{2} \\cdot QR = \\frac{1}{2}(${full}) = \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} ${half}$}$$`, desc: 'A midsegment is parallel to the third side and half as long.' }
+            { title: 'Apply the Triangle Midsegment Theorem', refs: ['midSeg', 'givenLen'], math: `$$\\begin{align*} x &= \\frac{1}{2} \\cdot QR \\\\[4pt] &= \\frac{1}{2}(${full}) \\\\[4pt] &= ${boxVal(half)} \\end{align*}$$`, desc: 'A midsegment is parallel to the third side and half as long.' }
           ]
         };
       }
@@ -903,31 +969,20 @@
         check: (v) => v.x !== '' && Number(v.x) === full,
         hint: `The parallel third side is twice the midsegment: $x = 2(${half})$.`,
         steps: [
-          { title: 'Apply the Triangle Midsegment Theorem', refs: ['midSeg', 'givenLen'], math: `$$x = 2 \\cdot MN = 2(${half}) = \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} ${full}$}$$`, desc: 'Double the midsegment length to find the parallel base.' }
+          { title: 'Apply the Triangle Midsegment Theorem', refs: ['midSeg', 'givenLen'], math: `$$\\begin{align*} x &= 2 \\cdot MN \\\\ &= 2(${half}) \\\\[4pt] &= ${boxVal(full)} \\end{align*}$$`, desc: 'Double the midsegment length to find the parallel base.' }
         ]
       };
     }
 
     function makeSideSplitterProb(fj, fk, cJG, kJG, cKH, kKH) {
-      const sJG = fmtSign(kJG), sKH = fmtSign(kKH);
-      const jgExpr = cJG === 1 ? `x ${sJG}` : `${cJG}x ${sJG}`;
-      const khExpr = cKH === 1 ? `x ${sKH}` : `${cKH}x ${sKH}`;
+      const jgExpr = fmtLinear(cJG, kJG);
+      const khExpr = fmtLinear(cKH, kKH);
       const g = gcd(fj, fk);
       const r1 = fj / g, r2 = fk / g;
-      const lhsCoef = r1 * cKH, lhsConst = r1 * kKH;
-      const rhsCoef = r2 * cJG, rhsConst = r2 * kJG;
-      const xCoef = lhsCoef - rhsCoef;
-      if (xCoef === 0) {
-        throw new Error(`Degenerate side-splitter proportion: ${fj}/${fk}`);
-      }
-      const ansX = (rhsConst - lhsConst) / xCoef;
-      const lhsExpr = `${lhsCoef === 1 ? '' : lhsCoef}x${lhsConst === 0 ? '' : ' ' + fmtSign(lhsConst)}`;
-      const rhsExpr = `${rhsCoef === 1 ? '' : rhsCoef}x${rhsConst === 0 ? '' : ' ' + fmtSign(rhsConst)}`;
-      const posCoef = Math.abs(xCoef);
-      const posConst = xCoef > 0 ? (rhsConst - lhsConst) : (lhsConst - rhsConst);
-      const solvedLine = posCoef === 1
-        ? `\\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$}`
-        : `${posCoef}x = ${posConst},\\;\\; \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$}`;
+      const solved = buildCrossMultSolveAlign(r1, cKH, kKH, r2, cJG, kJG);
+      const ansX = solved.ansX;
+      const propRows = [`\\frac{${fj}}{${jgExpr}} &= \\frac{${fk}}{${khExpr}}`];
+      if (g > 1) propRows.push(`\\frac{${r1}}{${r2}} &= \\frac{${jgExpr}}{${khExpr}}`);
       return {
         type: 'side_split',
         theorem: 'Triangle Proportionality (Side-Splitter) Theorem',
@@ -937,8 +992,8 @@
         check: (v) => v.x !== '' && Number(v.x) === ansX,
         hint: `Set up $\\frac{FJ}{JG} = \\frac{FK}{KH}$, so $\\frac{${fj}}{${jgExpr}} = \\frac{${fk}}{${khExpr}}$, reduce $\\frac{${fj}}{${fk}}$ to $\\frac{${r1}}{${r2}}$, and cross-multiply.`,
         steps: [
-          { title: 'Set up the side-splitter proportion', refs: ['par', 'leftSide', 'rightSide'], math: `$$\\frac{${fj}}{${jgExpr}} = \\frac{${fk}}{${khExpr}},\\;\\; \\frac{${r1}}{${r2}} = \\frac{${jgExpr}}{${khExpr}}$$`, desc: 'A line parallel to one side of a triangle divides the other two sides proportionally.' },
-          { title: 'Cross-multiply and solve for $x$', refs: [], math: `$$\\begin{gathered} ${r1}(${khExpr}) = ${r2}(${jgExpr}) \\\\ ${lhsExpr} = ${rhsExpr} \\\\[4pt] ${solvedLine} \\end{gathered}$$`, desc: `Solve the linear equation to find $x = ${ansX}$.` }
+          { title: 'Set up the side-splitter proportion', refs: ['par', 'leftSide', 'rightSide'], math: `$$\\begin{align*} ${propRows.join(' \\\\[6pt] ')} \\end{align*}$$`, desc: 'A line parallel to one side of a triangle divides the other two sides proportionally.' },
+          { title: 'Cross-multiply and solve for $x$', refs: [], math: solved.math, desc: `Solve the linear equation to find $x = ${ansX}$.` }
         ]
       };
     }
@@ -946,6 +1001,9 @@
     function makeThreeParallelProb(ab, bc, de, ansX) {
       const g = gcd(ab, bc);
       const r1 = ab / g, r2 = bc / g;
+      const propRows = [`\\frac{${ab}}{${bc}} &= \\frac{${de}}{x}`];
+      if (g > 1) propRows.push(`\\frac{${r1}}{${r2}} &= \\frac{${de}}{x}`);
+      const solveRows = [`${r1}x &= ${r2}(${de})`, `${r1}x &= ${r2 * de}`];
       return {
         type: 'three_par',
         theorem: 'Three Parallel Lines Corollary',
@@ -955,8 +1013,8 @@
         check: (v) => v.x !== '' && Number(v.x) === ansX,
         hint: `Three parallel lines divide transversals proportionally: $\\frac{AB}{BC} = \\frac{DE}{EF}$, so $\\frac{${ab}}{${bc}} = \\frac{${de}}{x}$.`,
         steps: [
-          { title: 'Set up the transversal proportion', refs: ['par', 'trans1', 'trans2'], math: `$$\\frac{${ab}}{${bc}} = \\frac{${de}}{x},\\;\\; \\frac{${r1}}{${r2}} = \\frac{${de}}{x}$$`, desc: 'Parallel lines cut any two transversals into proportional segments.' },
-          { title: 'Cross-multiply and solve for $x$', refs: ['trans2'], math: `$$${r1}x = ${r2 * de},\\;\\; \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$}$$`, desc: `Divide $${r2 * de}$ by $${r1}$ to find $x = ${ansX}$.` }
+          { title: 'Set up the transversal proportion', refs: ['par', 'trans1', 'trans2'], math: `$$\\begin{align*} ${propRows.join(' \\\\[6pt] ')} \\end{align*}$$`, desc: 'Parallel lines cut any two transversals into proportional segments.' },
+          { title: 'Cross-multiply and solve for $x$', refs: ['trans2'], math: `$$\\begin{align*} ${solveRows.join(' \\\\ ')} \\\\[4pt] x &= ${boxVal(ansX)} \\end{align*}$$`, desc: `Divide $${r2 * de}$ by $${r1}$ to find $x = ${ansX}$.` }
         ]
       };
     }
@@ -2034,6 +2092,7 @@
         renderMathInElement(el, {
           delimiters: [
             { left: '$$', right: '$$', display: true },
+            { left: '\\begin{align*}', right: '\\end{align*}', display: true },
             { left: '$', right: '$', display: false }
           ],
           throwOnError: false

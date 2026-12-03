@@ -203,7 +203,7 @@
     }
 
     /* KaTeX layout safeguards */
-    .sol-math-box .katex-display { margin: 0; max-width: 100%; overflow: visible; scrollbar-width: none; }
+    .sol-math-box .katex-display { margin: 0; width: 100%; max-width: 100%; overflow-x: auto; overflow-y: visible; scrollbar-width: none; }
     .sol-math-box .katex-display::-webkit-scrollbar { display: none; }
     .sol-math-box .katex { font-size: clamp(0.78rem, 2vw, 0.9rem); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -386,6 +386,59 @@
       return constant === 0 ? term : `${term} ${fmtSign(constant)}`;
     }
 
+    function fmtDilationCoord(coord, center, k) {
+      if (center === 0) return `0 + ${k}(${coord})`;
+      return `${center} + ${k}(${coord} ${fmtSign(-center)})`;
+    }
+
+    function buildLinearSolveAlign(c1, k1, c2, k2) {
+      let L = { c: c1, k: k1 }, R = { c: c2, k: k2 };
+      if (L.c < R.c) [L, R] = [R, L];
+      const diffC = L.c - R.c;
+      if (diffC === 0) throw new Error(`Degenerate linear equation: ${c1}x + ${k1} = ${c2}x + ${k2}`);
+      const rhsFinal = R.k - L.k;
+      const ansX = rhsFinal / diffC;
+      const rows = [`${fmtLinear(L.c, L.k)} &= ${fmtLinear(R.c, R.k)}`];
+      if (L.k !== 0) rows.push(`${fmtLinear(diffC, L.k)} &= ${R.k}`);
+      if (diffC > 1) rows.push(`${diffC}x &= ${rhsFinal}`);
+      rows.push(`x &= ${ansX}`);
+      return {
+        ansX,
+        math: `$$\\begin{align*} ${rows.join(' \\\\ ')} \\end{align*}$$`
+      };
+    }
+
+    function buildCrossMultSolveAlign(r1, c1, k1, r2, c2, k2) {
+      let L = { mult: r1, c: c1, k: k1, a: r1 * c1, b: r1 * k1 };
+      let R = { mult: r2, c: c2, k: k2, a: r2 * c2, b: r2 * k2 };
+      if (L.a < R.a) [L, R] = [R, L];
+      const diffA = L.a - R.a;
+      if (diffA === 0) throw new Error(`Degenerate cross-multiplication: ${r1}(${c1}x + ${k1}) = ${r2}(${c2}x + ${k2})`);
+      const rhsFinal = R.b - L.b;
+      const ansX = rhsFinal / diffA;
+      const rows = [
+        `${L.mult}(${fmtLinear(L.c, L.k)}) &= ${R.mult}(${fmtLinear(R.c, R.k)})`,
+        `${fmtLinear(L.a, L.b)} &= ${fmtLinear(R.a, R.b)}`
+      ];
+      if (L.b !== 0) rows.push(`${fmtLinear(diffA, L.b)} &= ${R.b}`);
+      if (diffA > 1) rows.push(`${diffA}x &= ${rhsFinal}`);
+      rows.push(`x &= ${ansX}`);
+      return {
+        ansX,
+        math: `$$\\begin{align*} ${rows.join(' \\\\ ')} \\end{align*}$$`
+      };
+    }
+
+    function buildEvalLinearAlign(lhs, coef, xVal, constant, suffix = '') {
+      const ans = coef * xVal + constant;
+      const s = fmtSign(constant);
+      const rows = coef === 1
+        ? [`${lhs} &= ${xVal} ${s}`]
+        : [`${lhs} &= ${coef}(${xVal}) ${s}`, `&= ${coef * xVal} ${s}`];
+      rows.push(`&= ${ans}${suffix}`);
+      return `$$\\begin{align*} ${rows.join(' \\\\ ')} \\end{align*}$$`;
+    }
+
     // =========================================================================
     // 5 COMPLETE DETERMINISTIC EXAM VERSIONS (Exam Example A – E)
     // =========================================================================
@@ -443,8 +496,8 @@
         prompt: `<strong>Find the value of $x$</strong> using the Exterior Angle Theorem.`,
         inputs: [{ id: 'x', label: '$x =$', suffix: '°', expected: ansX }],
         steps: [
-          { title: 'Remote Interior Angles', math: `$$m\\angle S = ${angS}^\\circ, \\quad m\\angle T = ${angT}^\\circ$$` },
-          { title: 'Exterior Angle Theorem', math: `$$x = ${angS} + ${angT} = ${ansX}^\\circ$$` }
+          { title: 'Remote Interior Angles', math: `$$\\begin{align*} m\\angle S &= ${angS}^\\circ \\\\ m\\angle T &= ${angT}^\\circ \\end{align*}$$` },
+          { title: 'Exterior Angle Theorem', math: `$$\\begin{align*} x &= ${angS}^\\circ + ${angT}^\\circ \\\\ &= ${ansX}^\\circ \\end{align*}$$` }
         ]
       };
     }
@@ -452,6 +505,10 @@
     function buildT1Med(coefS, constS, coefT, constT, extVal, ansX, ansS) {
       const sS = fmtSign(constS), sT = fmtSign(constT);
       const sumCoef = coefS + coefT, sumConst = constS + constT;
+      const rows = [`(${coefS}x ${sS}) + (${coefT}x ${sT}) &= ${extVal}`];
+      if (sumConst !== 0) rows.push(`${fmtLinear(sumCoef, sumConst)} &= ${extVal}`);
+      if (sumCoef > 1) rows.push(`${sumCoef}x &= ${extVal - sumConst}`);
+      rows.push(`x &= ${ansX}`);
       return {
         type: 't1_medium',
         coefS, constS, coefT, constT, extVal, ansX, ansS,
@@ -462,8 +519,8 @@
         ],
         steps: [
           { title: 'Set Up Equation', math: `$$(${coefS}x ${sS}) + (${coefT}x ${sT}) = ${extVal}$$` },
-          { title: 'Solve for x', math: `$$${sumCoef}x ${fmtSign(sumConst)} = ${extVal},\\;\\; x = ${ansX}$$` },
-          { title: 'Find m∠S', math: `$$m\\angle S = ${coefS}(${ansX}) ${sS} = ${ansS}^\\circ$$` }
+          { title: 'Solve for x', math: `$$\\begin{align*} ${rows.join(' \\\\ ')} \\end{align*}$$` },
+          { title: 'Find m∠S', math: buildEvalLinearAlign('m\\angle S', coefS, ansX, constS, '^\\circ') }
         ]
       };
     }
@@ -471,6 +528,10 @@
     function buildT1Spicy(coefA, constA, coefX, constX, extB, ansX, ansA) {
       const sA = fmtSign(constA), sX = fmtSign(constX);
       const sumCoef = coefA + coefX, sumConst = constA + constX;
+      const rows = [`(${coefA}x ${sA}) + (${coefX}x ${sX}) &= ${extB}`];
+      if (sumConst !== 0) rows.push(`${fmtLinear(sumCoef, sumConst)} &= ${extB}`);
+      if (sumCoef > 1) rows.push(`${sumCoef}x &= ${extB - sumConst}`);
+      rows.push(`x &= ${ansX}`);
       return {
         type: 't1_spicy',
         coefA, constA, coefX, constX, extB, ansX, ansA,
@@ -481,8 +542,8 @@
         ],
         steps: [
           { title: 'Vertical Angles at X', math: `$$m\\angle AXB = (${coefX}x ${sX})^\\circ$$` },
-          { title: 'Exterior Angle at B', math: `$$(${coefA}x ${sA}) + (${coefX}x ${sX}) = ${extB},\\;\\; ${sumCoef}x ${fmtSign(sumConst)} = ${extB}$$` },
-          { title: 'Solve & Substitute', math: `$$x = ${ansX}, \\quad m\\angle A = ${coefA}(${ansX}) ${sA} = ${ansA}^\\circ$$` }
+          { title: 'Solve for x', math: `$$\\begin{align*} ${rows.join(' \\\\ ')} \\end{align*}$$` },
+          { title: 'Find m∠A', math: buildEvalLinearAlign('m\\angle A', coefA, ansX, constA, '^\\circ') }
         ]
       };
     }
@@ -501,12 +562,6 @@
     }
 
     function buildT2Med(coef1, const1, coef2, const2, ansX, ansAB) {
-      const s1 = fmtSign(const1);
-      const expr1 = fmtLinear(coef1, const1), expr2 = fmtLinear(coef2, const2);
-      const diffCoef = coef1 - coef2;
-      const solveEq = diffCoef === 1
-        ? `${expr1} = ${expr2},\\;\\; x = ${ansX}`
-        : `${expr1} = ${expr2},\\;\\; ${diffCoef}x = ${const2 - const1},\\;\\; x = ${ansX}`;
       return {
         type: 't2_medium',
         coef1, const1, coef2, const2, ansX, ansAB,
@@ -517,15 +572,17 @@
           { id: 'ab', label: '$AB =$', suffix: '', expected: ansAB }
         ],
         steps: [
-          { title: 'Vertical Angles at M', math: `$$\\overline{AM}\\cong\\overline{CM},\\; \\angle AMB\\cong\\angle CMD,\\; \\overline{BM}\\cong\\overline{DM},\\;\\; \\mathbf{SAS}$$` },
-          { title: 'CPCTC (AB = CD)', math: `$$${solveEq}$$` },
-          { title: 'Evaluate AB', math: `$$AB = ${coef1 === 1 ? ansX : `${coef1}(${ansX})`} ${s1} = ${ansAB}$$` }
+          { title: 'Vertical Angles at M', math: `$$\\begin{align*} \\overline{AM} &\\cong \\overline{CM} \\\\ \\angle AMB &\\cong \\angle CMD \\\\ \\overline{BM} &\\cong \\overline{DM} \\\\ \\triangle ABM &\\cong \\triangle CDM \\quad (\\mathbf{SAS}) \\end{align*}$$` },
+          { title: 'CPCTC (AB = CD)', math: buildLinearSolveAlign(coef1, const1, coef2, const2).math },
+          { title: 'Evaluate AB', math: buildEvalLinearAlign('AB', coef1, ansX, const1) }
         ]
       };
     }
 
     function buildT2Spicy(angCAB, angB, coefC, constC, ansX, ansBCA) {
-      const sC = fmtSign(constC);
+      const rows = [`${fmtLinear(coefC, constC)} &= ${angCAB}`];
+      if (coefC > 1) rows.push(`${coefC}x &= ${angCAB - constC}`);
+      rows.push(`x &= ${ansX}`);
       return {
         type: 't2_spicy',
         angCAB, angB, coefC, constC, ansX, ansBCA,
@@ -535,14 +592,17 @@
           { id: 'bca', label: '$m\\angle BCA =$', suffix: '°', expected: ansBCA }
         ],
         steps: [
-          { title: 'Alternate Interior Angles', math: `$$\\overline{AB}\\parallel\\overline{DC},\\;\\; ${coefC}x ${sC} = ${angCAB},\\;\\; x = ${ansX}$$` },
-          { title: 'Angle Sum in △ABC', math: `$$m\\angle BCA = 180^\\circ - ${angB}^\\circ - ${angCAB}^\\circ = ${ansBCA}^\\circ$$` }
+          { title: 'Alternate Interior Angles', math: `$$\\begin{align*} ${rows.join(' \\\\ ')} \\end{align*}$$` },
+          { title: 'Angle Sum in △ABC', math: `$$\\begin{align*} m\\angle BCA &= 180^\\circ - ${angB}^\\circ - ${angCAB}^\\circ \\\\ &= ${180 - angB}^\\circ - ${angCAB}^\\circ \\\\ &= ${ansBCA}^\\circ \\end{align*}$$` }
         ]
       };
     }
 
     function buildT3Mild(pts, k, kTex, ansType) {
       const imgPts = pts.map(p => ({ name: p.name + "'", x: p.x * k, y: p.y * k }));
+      const dilRows = pts.map((p, i) =>
+        `${p.name}' &= \\left(${kTex}(${p.x}),\\; ${kTex}(${p.y})\\right) = (${imgPts[i].x},\\; ${imgPts[i].y})`
+      ).join(k < 1 ? ' \\\\[4pt] ' : ' \\\\ ');
       return {
         type: 'dil_origin',
         k, kTex, pts, imgPts, ansType,
@@ -558,15 +618,16 @@
         ],
         steps: [
           { title: 'Origin Dilation Rule', math: `$$(x, y) \\longrightarrow (${kTex}x,\\; ${kTex}y)$$` },
-          { title: 'Image Coordinates', math: `$$A'(${imgPts[0].x},${imgPts[0].y}),\\; B'(${imgPts[1].x},${imgPts[1].y}),\\; C'(${imgPts[2].x},${imgPts[2].y})$$` },
+          { title: 'Image Coordinates', math: `$$\\begin{align*} ${dilRows} \\end{align*}$$` },
           { title: 'Classification', math: `$$${k > 1 ? 'k > 1' : '0 < k < 1'},\\;\\; \\mathbf{${ansType}}$$` }
         ]
       };
     }
 
     function buildT3Med(pq, st, r1, r2, coefPR, constPR, coefSU, constSU, ansX, ansPR) {
-      const sPR = fmtSign(constPR);
       const prExpr = fmtLinear(coefPR, constPR), suExpr = fmtLinear(coefSU, constSU);
+      const propRows = [`\\frac{${pq}}{${st}} &= \\frac{${prExpr}}{${suExpr}}`];
+      if (pq !== r1) propRows.push(`\\frac{${r1}}{${r2}} &= \\frac{${prExpr}}{${suExpr}}`);
       return {
         type: 't3_medium',
         pq, st, coefPR, constPR, coefSU, constSU, ansX, ansPR,
@@ -576,9 +637,9 @@
           { id: 'pr', label: '$PR =$', suffix: '', expected: ansPR }
         ],
         steps: [
-          { title: 'Side Proportion', math: `$$\\frac{${pq}}{${st}} = \\frac{${prExpr}}{${suExpr}},\\;\\; \\frac{${r1}}{${r2}} = \\frac{${prExpr}}{${suExpr}}$$` },
-          { title: 'Cross-Multiply & Solve', math: `$$${r1}(${suExpr}) = ${r2}(${prExpr}),\\;\\; x = ${ansX}$$` },
-          { title: 'Evaluate PR', math: `$$PR = ${coefPR === 1 ? ansX : `${coefPR}(${ansX})`} ${sPR} = ${ansPR}$$` }
+          { title: 'Side Proportion', math: `$$\\begin{align*} ${propRows.join(' \\\\[6pt] ')} \\end{align*}$$` },
+          { title: 'Cross-Multiply & Solve', math: buildCrossMultSolveAlign(r1, coefSU, constSU, r2, coefPR, constPR).math },
+          { title: 'Evaluate PR', math: buildEvalLinearAlign('PR', coefPR, ansX, constPR) }
         ]
       };
     }
@@ -591,6 +652,9 @@
         pts[2].x * (pts[0].y - pts[1].y)
       );
       const ansArea = baseArea * k * k;
+      const dilRows = pts.map((p, i) =>
+        `${p.name}' &= (${fmtDilationCoord(p.x, cx, k)},\\; ${fmtDilationCoord(p.y, cy, k)}) = (${imgPts[i].x},\\; ${imgPts[i].y})`
+      ).join(' \\\\ ');
       return {
         type: 'dil_center',
         cx, cy, k, pts, imgPts, baseArea, ansArea,
@@ -606,8 +670,8 @@
         ],
         steps: [
           { title: `Center Dilation Rule about C(${cx},${cy})`, math: `$$(x_c + ${k}(x - x_c),\\; y_c + ${k}(y - y_c))$$` },
-          { title: `Image Coordinates (k=${k})`, math: `$$P'(${imgPts[0].x},${imgPts[0].y}),\\; Q'(${imgPts[1].x},${imgPts[1].y}),\\; R'(${imgPts[2].x},${imgPts[2].y})$$` },
-          { title: 'Area Scaling (k²)', math: `$$\\text{Area}_{\\text{new}} = k^2 \\cdot \\text{Area}_{\\text{original}} = ${k}^2(${baseArea}) = ${ansArea}$$` }
+          { title: `Image Coordinates (k=${k})`, math: `$$\\begin{align*} ${dilRows} \\end{align*}$$` },
+          { title: 'Area Scaling (k²)', math: `$$\\begin{align*} \\text{Area}_{\\text{new}} &= k^2 \\cdot \\text{Area}_{\\text{original}} \\\\ &= ${k}^2(${baseArea}) \\\\ &= ${k * k}(${baseArea}) \\\\ &= ${ansArea} \\end{align*}$$` }
         ]
       };
     }
@@ -623,34 +687,38 @@
         inputs: [{ id: 'x', label: '$x =$', suffix: '', expected: ansX }],
         steps: [
           { title: 'Midsegment Theorem', math: solvingMid ? `$$MN = \\frac{1}{2}QR$$` : `$$QR = 2 \\cdot MN$$` },
-          { title: 'Solve for x', math: solvingMid ? `$$x = \\frac{1}{2}(${baseVal}) = ${ansX}$$` : `$$x = 2(${midVal}) = ${ansX}$$` }
+          { title: 'Solve for x', math: solvingMid ? `$$\\begin{align*} x &= \\frac{1}{2}(${baseVal}) \\\\[4pt] &= ${ansX} \\end{align*}$$` : `$$\\begin{align*} x &= 2(${midVal}) \\\\ &= ${ansX} \\end{align*}$$` }
         ]
       };
     }
 
     function buildT4Med(fj, fk, r1, r2, constJG, coefKH, constKH, ansX) {
       const sJG = fmtSign(constJG), sKH = fmtSign(constKH);
+      const propRows = [`\\frac{${fj}}{x ${sJG}} &= \\frac{${fk}}{${coefKH}x ${sKH}}`];
+      if (fj !== r1) propRows.push(`\\frac{${r1}}{${r2}} &= \\frac{x ${sJG}}{${coefKH}x ${sKH}}`);
       return {
         type: 't4_medium',
         fj, fk, constJG, coefKH, constKH, ansX,
         prompt: `Given $\\overline{JK} \\parallel \\overline{GH}$ in $\\triangle FGH$, set up a proportion and <strong>solve for $x$</strong>.`,
         inputs: [{ id: 'x', label: '$x =$', suffix: '', expected: ansX }],
         steps: [
-          { title: 'Side Splitter Proportion', math: `$$\\frac{${fj}}{x ${sJG}} = \\frac{${fk}}{${coefKH}x ${sKH}},\\;\\; \\frac{${r1}}{${r2}} = \\frac{x ${sJG}}{${coefKH}x ${sKH}}$$` },
-          { title: 'Cross-Multiply & Solve', math: `$$${r1}(${coefKH}x ${sKH}) = ${r2}(x ${sJG}),\\;\\; x = ${ansX}$$` }
+          { title: 'Side Splitter Proportion', math: `$$\\begin{align*} ${propRows.join(' \\\\[6pt] ')} \\end{align*}$$` },
+          { title: 'Cross-Multiply & Solve', math: buildCrossMultSolveAlign(r1, coefKH, constKH, r2, 1, constJG).math }
         ]
       };
     }
 
     function buildT4Spicy(s7Top, s7Bot, r1, r2, scTop, ansX) {
+      const propRows = [`\\frac{${s7Top}}{${s7Bot}} &= \\frac{${scTop}}{x}`];
+      if (s7Top !== r1) propRows.push(`\\frac{${r1}}{${r2}} &= \\frac{${scTop}}{x}`);
       return {
         type: 't4_spicy',
         s7Top, s7Bot, scTop, ansX,
         prompt: `Parallel Avenal streets cut S 7th Ave. ($${s7Top}\\text{ ft}$, $${s7Bot}\\text{ ft}$) and S Central Ave. ($${scTop}\\text{ ft}$, $x$). <strong>Find distance $x$.</strong>`,
         inputs: [{ id: 'x', label: '$x =$', suffix: ' ft', expected: ansX }],
         steps: [
-          { title: 'Proportional Transversals', math: `$$\\frac{${s7Top}}{${s7Bot}} = \\frac{${scTop}}{x},\\;\\; \\frac{${r1}}{${r2}} = \\frac{${scTop}}{x}$$` },
-          { title: 'Solve for x', math: `$$${r1}x = ${r2 * scTop},\\;\\; x = ${ansX}\\text{ ft}$$` }
+          { title: 'Proportional Transversals', math: `$$\\begin{align*} ${propRows.join(' \\\\[6pt] ')} \\end{align*}$$` },
+          { title: 'Solve for x', math: `$$\\begin{align*} ${r1}x &= ${r2}(${scTop}) \\\\ ${r1}x &= ${r2 * scTop} \\\\ x &= ${ansX}\\text{ ft} \\end{align*}$$` }
         ]
       };
     }
@@ -668,7 +736,7 @@
             `Given $\\angle A \\cong \\angle E$ and $\\overline{AC} \\cong \\overline{EC}$ with intersection $C$, <strong>select the criterion</strong> proving $\\triangle ABC \\cong \\triangle EDC$.`,
             [
               { title: 'Vertical Angles at C', math: '$$\\angle ACB \\cong \\angle ECD$$' },
-              { title: 'Included Side AC', math: '$$\\angle A \\cong \\angle E,\\; \\overline{AC}\\cong\\overline{EC},\\; \\angle ACB\\cong\\angle ECD,\\;\\; \\mathbf{ASA}$$' }
+              { title: 'Included Side AC', math: '$$\\begin{align*} \\angle A &\\cong \\angle E \\\\ \\overline{AC} &\\cong \\overline{EC} \\\\ \\angle ACB &\\cong \\angle ECD \\\\ \\triangle ABC &\\cong \\triangle EDC \\quad (\\mathbf{ASA}) \\end{align*}$$' }
             ]
           ),
           medium: buildT2Med(4, -7, 2, 9, 8, 25),
@@ -698,7 +766,7 @@
             `Given $\\overline{AC} \\cong \\overline{EC}$ and $\\overline{BC} \\cong \\overline{DC}$ with intersection $C$, <strong>select the criterion</strong> proving $\\triangle ABC \\cong \\triangle EDC$.`,
             [
               { title: 'Vertical Angles at C', math: '$$\\angle ACB \\cong \\angle ECD$$' },
-              { title: 'Included Angle at C', math: '$$\\overline{AC}\\cong\\overline{EC},\\; \\angle ACB\\cong\\angle ECD,\\; \\overline{BC}\\cong\\overline{DC},\\;\\; \\mathbf{SAS}$$' }
+              { title: 'Included Angle at C', math: '$$\\begin{align*} \\overline{AC} &\\cong \\overline{EC} \\\\ \\angle ACB &\\cong \\angle ECD \\\\ \\overline{BC} &\\cong \\overline{DC} \\\\ \\triangle ABC &\\cong \\triangle EDC \\quad (\\mathbf{SAS}) \\end{align*}$$' }
             ]
           ),
           medium: buildT2Med(5, -9, 2, 12, 7, 26),
@@ -728,7 +796,7 @@
             `In quadrilateral $ABCD$ with diagonal $\\overline{BD}$, $\\overline{AB} \\cong \\overline{CB}$ and $\\overline{AD} \\cong \\overline{CD}$. <strong>Select the criterion</strong> proving $\\triangle ABD \\cong \\triangle CBD$.`,
             [
               { title: 'Reflexive Shared Side', math: '$$\\overline{BD} \\cong \\overline{BD}$$' },
-              { title: 'Three Pairs of Sides', math: '$$\\overline{AB}\\cong\\overline{CB},\\; \\overline{AD}\\cong\\overline{CD},\\; \\overline{BD}\\cong\\overline{BD},\\;\\; \\mathbf{SSS}$$' }
+              { title: 'Three Pairs of Sides', math: '$$\\begin{align*} \\overline{AB} &\\cong \\overline{CB} \\\\ \\overline{AD} &\\cong \\overline{CD} \\\\ \\overline{BD} &\\cong \\overline{BD} \\\\ \\triangle ABD &\\cong \\triangle CBD \\quad (\\mathbf{SSS}) \\end{align*}$$' }
             ]
           ),
           medium: buildT2Med(6, -8, 3, 19, 9, 46),
@@ -758,7 +826,7 @@
             `Given $\\angle A \\cong \\angle E$ and $\\overline{AB} \\cong \\overline{ED}$ with intersection $C$, <strong>select the criterion</strong> proving $\\triangle ABC \\cong \\triangle EDC$.`,
             [
               { title: 'Vertical Angles at C', math: '$$\\angle ACB \\cong \\angle ECD$$' },
-              { title: 'Non-Included Side AB', math: '$$\\angle A \\cong \\angle E,\\; \\angle ACB\\cong\\angle ECD,\\; \\overline{AB}\\cong\\overline{ED},\\;\\; \\mathbf{AAS}$$' }
+              { title: 'Non-Included Side AB', math: '$$\\begin{align*} \\angle A &\\cong \\angle E \\\\ \\angle ACB &\\cong \\angle ECD \\\\ \\overline{AB} &\\cong \\overline{ED} \\\\ \\triangle ABC &\\cong \\triangle EDC \\quad (\\mathbf{AAS}) \\end{align*}$$' }
             ]
           ),
           medium: buildT2Med(4, -3, 1, 15, 6, 21),
@@ -1183,6 +1251,7 @@
         renderMathInElement(el, {
           delimiters: [
             { left: '$$', right: '$$', display: true },
+            { left: '\\begin{align*}', right: '\\end{align*}', display: true },
             { left: '$', right: '$', display: false }
           ],
           throwOnError: false
