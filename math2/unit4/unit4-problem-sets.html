@@ -724,6 +724,10 @@
     function makeCpctcAlgProb(c1, k1, c2, k2, ansX) {
       const ansAB = c1 * ansX + k1;
       const s1 = fmtSign(k1), s2 = fmtSign(k2);
+      const diffCoef = c1 - c2;
+      const solveXLine = diffCoef === 1
+        ? `x &= \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} ${ansX}$}`
+        : `${diffCoef}x &= ${k2 - k1},\\;\\; \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$}`;
       return {
         type: 'cpctc_alg',
         theorem: 'SAS Congruence & CPCTC',
@@ -739,7 +743,7 @@
         steps: [
           { title: 'Prove $\\triangle ABM \\cong \\triangle CDM$ by SAS', refs: ['bisect'], math: `$$\\overline{AM} \\cong \\overline{CM}, \\; \\angle AMB \\cong \\angle CMD, \\; \\overline{BM} \\cong \\overline{DM},\\;\\; \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} \\mathbf{SAS}$}$$`, desc: 'Two pairs of congruent sides include the vertical angles at $M$.' },
           { title: 'Set corresponding sides equal (CPCTC)', refs: ['sideAB', 'sideCD'], math: `$$${c1}x ${s1} = ${c2}x ${s2}$$`, desc: 'Corresponding Parts of Congruent Triangles are Congruent (CPCTC).' },
-          { title: 'Solve for $x$ and calculate $AB$', refs: ['sideAB'], math: `$$\\begin{aligned} ${c1 - c2}x &= ${k2 - k1},\\;\\; \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$} \\\\[4pt] AB &= ${c1}(${ansX}) ${s1} = \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} ${ansAB}$} \\end{aligned}$$`, desc: `Solve for $x = ${ansX}$ and substitute back into $AB$.` }
+          { title: 'Solve for $x$ and calculate $AB$', refs: ['sideAB'], math: `$$\\begin{aligned} ${solveXLine} \\\\[4pt] AB &= ${c1}(${ansX}) ${s1} = \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} ${ansAB}$} \\end{aligned}$$`, desc: `Solve for $x = ${ansX}$ and substitute back into $AB$.` }
         ]
       };
     }
@@ -777,7 +781,7 @@
         type: 'dil_origin',
         theorem: 'Coordinate Dilation Centered at Origin: $(kx, ky)$',
         k, kLabel, pts, imgPts, ansType,
-        prompt: `Dilate $\\triangle ABC$ with <span data-ref="pts">vertices $A(${pts[0].x},${pts[0].y})$, $B(${pts[1].x},${pts[1].y})$, and $C(${pts[2].x},${pts[2].y})$</span> by <span data-ref="scaleK">scale factor <strong class="text-slate-900">$k = ${kLabel}$</strong></span> centered at $(0,0)$. Enter the image coordinates and classify the dilation.`,
+        prompt: `Dilate $\\triangle ABC$ with <span data-ref="pts">vertices $A(${pts[0].x},${pts[0].y})$, $B(${pts[1].x},${pts[1].y})$, and $C(${pts[2].x},${pts[2].y})$</span> by scale factor <strong class="text-slate-900">$k = ${kLabel}$</strong> centered at $(0,0)$. Enter the image coordinates and classify the dilation.`,
         inputs: [
           { id: 'ax', label: "$A' x =$" }, { id: 'ay', label: "$A' y =$" },
           { id: 'bx', label: "$B' x =$" }, { id: 'by', label: "$B' y =$" },
@@ -798,11 +802,25 @@
       };
     }
 
-    function makeSimProportionProb(pq, st, cPR, kPR, cSU, kSU, ansX) {
-      const ansPR = cPR * ansX + kPR;
-      const sPR = fmtSign(kPR), sSU = fmtSign(kSU);
+    function makeSimProportionProb(pq, st, cPR, kPR, cSU, kSU) {
       const g = gcd(pq, st);
       const r1 = pq / g, r2 = st / g;
+      const lhsCoef = r1 * cSU, lhsConst = r1 * kSU;
+      const rhsCoef = r2 * cPR, rhsConst = r2 * kPR;
+      const xCoef = lhsCoef - rhsCoef;
+      if (xCoef === 0) {
+        throw new Error(`Degenerate similarity proportion: ${pq}/${st} = (${cPR}x ${fmtSign(kPR)})/(${cSU}x ${fmtSign(kSU)})`);
+      }
+      const ansX = (rhsConst - lhsConst) / xCoef;
+      const ansPR = cPR * ansX + kPR;
+      const sPR = fmtSign(kPR), sSU = fmtSign(kSU);
+      const lhsExpr = `${lhsCoef === 1 ? '' : lhsCoef}x${lhsConst === 0 ? '' : ' ' + fmtSign(lhsConst)}`;
+      const rhsExpr = `${rhsCoef === 1 ? '' : rhsCoef}x${rhsConst === 0 ? '' : ' ' + fmtSign(rhsConst)}`;
+      const posCoef = Math.abs(xCoef);
+      const posConst = xCoef > 0 ? (rhsConst - lhsConst) : (lhsConst - rhsConst);
+      const solvedLine = posCoef === 1
+        ? `\\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$}`
+        : `${posCoef}x = ${posConst},\\;\\; \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$}`;
       return {
         type: 'sim_prop',
         theorem: 'Similar Triangles & Side Proportions',
@@ -816,7 +834,7 @@
         hint: `Set up $\\frac{PQ}{ST} = \\frac{PR}{SU}$, reduce $\\frac{${pq}}{${st}}$ to $\\frac{${r1}}{${r2}}$, and cross-multiply.`,
         steps: [
           { title: 'Write a proportion of corresponding sides', refs: ['sim', 'pair1', 'pair2'], math: `$$\\frac{${pq}}{${st}} = \\frac{${cPR}x ${sPR}}{${cSU}x ${sSU}},\\;\\; \\frac{${r1}}{${r2}} = \\frac{${cPR}x ${sPR}}{${cSU}x ${sSU}}$$`, desc: 'Corresponding sides of similar triangles are proportional.' },
-          { title: 'Cross-multiply and solve for $x$', refs: [], math: `$$${r1}(${cSU}x ${sSU}) = ${r2}(${cPR}x ${sPR}),\\;\\; \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$}$$`, desc: `Solve the linear equation to find $x = ${ansX}$.` },
+          { title: 'Cross-multiply and solve for $x$', refs: [], math: `$$\\begin{gathered} ${r1}(${cSU}x ${sSU}) = ${r2}(${cPR}x ${sPR}) \\\\ ${lhsExpr} = ${rhsExpr} \\\\[4pt] ${solvedLine} \\end{gathered}$$`, desc: `Solve the linear equation to find $x = ${ansX}$.` },
           { title: 'Compute $PR$', refs: ['pair2'], math: `$$PR = ${cPR}(${ansX}) ${sPR} = \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} ${ansPR}$}$$`, desc: `Substitute $x = ${ansX}$ into $PR$.` }
         ]
       };
@@ -890,12 +908,26 @@
       };
     }
 
-    function makeSideSplitterProb(fj, fk, cJG, kJG, cKH, kKH, ansX) {
+    function makeSideSplitterProb(fj, fk, cJG, kJG, cKH, kKH) {
       const sJG = fmtSign(kJG), sKH = fmtSign(kKH);
       const jgExpr = cJG === 1 ? `x ${sJG}` : `${cJG}x ${sJG}`;
       const khExpr = cKH === 1 ? `x ${sKH}` : `${cKH}x ${sKH}`;
       const g = gcd(fj, fk);
       const r1 = fj / g, r2 = fk / g;
+      const lhsCoef = r1 * cKH, lhsConst = r1 * kKH;
+      const rhsCoef = r2 * cJG, rhsConst = r2 * kJG;
+      const xCoef = lhsCoef - rhsCoef;
+      if (xCoef === 0) {
+        throw new Error(`Degenerate side-splitter proportion: ${fj}/${fk}`);
+      }
+      const ansX = (rhsConst - lhsConst) / xCoef;
+      const lhsExpr = `${lhsCoef === 1 ? '' : lhsCoef}x${lhsConst === 0 ? '' : ' ' + fmtSign(lhsConst)}`;
+      const rhsExpr = `${rhsCoef === 1 ? '' : rhsCoef}x${rhsConst === 0 ? '' : ' ' + fmtSign(rhsConst)}`;
+      const posCoef = Math.abs(xCoef);
+      const posConst = xCoef > 0 ? (rhsConst - lhsConst) : (lhsConst - rhsConst);
+      const solvedLine = posCoef === 1
+        ? `\\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$}`
+        : `${posCoef}x = ${posConst},\\;\\; \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$}`;
       return {
         type: 'side_split',
         theorem: 'Triangle Proportionality (Side-Splitter) Theorem',
@@ -906,7 +938,7 @@
         hint: `Set up $\\frac{FJ}{JG} = \\frac{FK}{KH}$, so $\\frac{${fj}}{${jgExpr}} = \\frac{${fk}}{${khExpr}}$, reduce $\\frac{${fj}}{${fk}}$ to $\\frac{${r1}}{${r2}}$, and cross-multiply.`,
         steps: [
           { title: 'Set up the side-splitter proportion', refs: ['par', 'leftSide', 'rightSide'], math: `$$\\frac{${fj}}{${jgExpr}} = \\frac{${fk}}{${khExpr}},\\;\\; \\frac{${r1}}{${r2}} = \\frac{${jgExpr}}{${khExpr}}$$`, desc: 'A line parallel to one side of a triangle divides the other two sides proportionally.' },
-          { title: 'Cross-multiply and solve for $x$', refs: [], math: `$$${r1}(${khExpr}) = ${r2}(${jgExpr}),\\;\\; \\fcolorbox{#86efac}{#dcfce7}{$\\color{#065f46} x = ${ansX}$}$$`, desc: `Solve the resulting linear equation for $x$.` }
+          { title: 'Cross-multiply and solve for $x$', refs: [], math: `$$\\begin{gathered} ${r1}(${khExpr}) = ${r2}(${jgExpr}) \\\\ ${lhsExpr} = ${rhsExpr} \\\\[4pt] ${solvedLine} \\end{gathered}$$`, desc: `Solve the linear equation to find $x = ${ansX}$.` }
         ]
       };
     }
@@ -1181,17 +1213,17 @@
             {
               task: 'Task 1(a)',
               variants: [
-                makeSimProportionProb(9, 15, 2, -3, 3, 1, 18),
-                makeSimProportionProb(6, 10, 2, 1, 4, -5, 11),
-                makeSimProportionProb(8, 12, 3, -4, 4, 2, 14)
+                makeSimProportionProb(9, 15, 2, -3, 3, 1),
+                makeSimProportionProb(6, 10, 2, 1, 4, -5),
+                makeSimProportionProb(8, 12, 3, -4, 4, 2)
               ]
             },
             {
               task: 'Task 1(b)',
               variants: [
-                makeSimProportionProb(10, 15, 2, 2, 3, 3, 12),
-                makeSimProportionProb(12, 16, 3, -3, 4, -4, 15),
-                makeSimProportionProb(6, 9, 2, 4, 3, 6, 10)
+                makeSimProportionProb(10, 15, 2, 2, 4, -9),
+                makeSimProportionProb(12, 16, 3, -3, 3, 11),
+                makeSimProportionProb(6, 9, 2, 4, 4, -4)
               ]
             }
           ],
@@ -1244,17 +1276,17 @@
             {
               task: 'Task 1(a)',
               variants: [
-                makeSideSplitterProb(8, 12, 1, 3, 2, -1, 11),
-                makeSideSplitterProb(6, 9, 1, 2, 2, -2, 10),
-                makeSideSplitterProb(10, 15, 1, 1, 2, -4, 11)
+                makeSideSplitterProb(8, 12, 1, 3, 2, -1),
+                makeSideSplitterProb(6, 9, 1, 2, 2, -2),
+                makeSideSplitterProb(10, 15, 1, 1, 2, -4)
               ]
             },
             {
               task: 'Task 1(b)',
               variants: [
-                makeSideSplitterProb(9, 12, 1, 4, 2, -4, 16),
-                makeSideSplitterProb(12, 18, 1, 5, 2, 1, 13),
-                makeSideSplitterProb(9, 15, 1, 3, 2, 1, 12)
+                makeSideSplitterProb(9, 12, 1, 4, 2, -4),
+                makeSideSplitterProb(12, 18, 1, 5, 2, 1),
+                makeSideSplitterProb(9, 15, 1, 3, 2, 1)
               ]
             }
           ],
@@ -1627,10 +1659,11 @@
           const arcECD = createAngleSector(C, D, E, 32, { fill: 'rgba(225, 29, 72, 0.24)', stroke: '#E11D48', className: 'animate-pop' });
           const tickAC = `<line x1="129" y1="88" x2="136" y2="75" stroke="#2563EB" stroke-width="2.6"/><line x1="284" y1="163" x2="291" y2="150" stroke="#2563EB" stroke-width="2.6"/>`;
           const tickBC = `<line x1="127" y1="152" x2="134" y2="165" stroke="#0D9488" stroke-width="2.4"/><line x1="280" y1="78" x2="287" y2="91" stroke="#0D9488" stroke-width="2.4"/>`;
+          const tickBC2 = `<line x1="125" y1="153" x2="132" y2="166" stroke="#0D9488" stroke-width="2.4"/><line x1="131" y1="150" x2="138" y2="163" stroke="#0D9488" stroke-width="2.4"/><line x1="278" y1="79" x2="285" y2="92" stroke="#0D9488" stroke-width="2.4"/><line x1="284" y1="76" x2="291" y2="89" stroke="#0D9488" stroke-width="2.4"/>`;
 
           let marks = '';
           if (prob.subtype === 'bowtie_asa') marks = `<g data-ref="given1">${arcA.svg}${arcE.svg}</g><g data-ref="given2">${tickAC}</g>`;
-          else if (prob.subtype === 'bowtie_sas') marks = `<g data-ref="given1">${tickAC}</g><g data-ref="given2">${tickBC}</g>`;
+          else if (prob.subtype === 'bowtie_sas') marks = `<g data-ref="given1">${tickAC}</g><g data-ref="given2">${tickBC2}</g>`;
           else if (prob.subtype === 'bowtie_aas') marks = `<g data-ref="given1">${arcA.svg}${arcE.svg}</g><g data-ref="given2">${tickBC}</g>`;
           else marks = `<g data-ref="given1">${arcA.svg}${arcE.svg}</g><g data-ref="given2">${arcB.svg}${arcD.svg}</g>`;
 
@@ -1661,7 +1694,7 @@
           if (prob.subtype === 'kite_sss') {
             kiteMarks = `<g data-ref="sharedBD"><line x1="210" y1="35" x2="210" y2="205" stroke="${showSol ? '#E11D48' : '#0F172A'}" stroke-width="2.4"/></g>
               <g data-ref="given1"><line x1="138" y1="71" x2="147" y2="84" stroke="#2563EB" stroke-width="2.5"/><line x1="282" y1="71" x2="273" y2="84" stroke="#2563EB" stroke-width="2.5"/></g>
-              <g data-ref="given2"><line x1="136" y1="166" x2="145" y2="153" stroke="#0D9488" stroke-width="2.4"/><line x1="284" y1="166" x2="275" y2="153" stroke="#0D9488" stroke-width="2.4"/></g>`;
+              <g data-ref="given2"><line x1="136" y1="166" x2="145" y2="153" stroke="#0D9488" stroke-width="2.4"/><line x1="142" y1="170" x2="151" y2="157" stroke="#0D9488" stroke-width="2.4"/><line x1="284" y1="166" x2="275" y2="153" stroke="#0D9488" stroke-width="2.4"/><line x1="278" y1="170" x2="269" y2="157" stroke="#0D9488" stroke-width="2.4"/></g>`;
           } else if (prob.subtype === 'kite_sas') {
             kiteMarks = `${diagAC}<g data-ref="given1"><line x1="138" y1="71" x2="147" y2="84" stroke="#2563EB" stroke-width="2.5"/><line x1="138" y1="169" x2="147" y2="156" stroke="#2563EB" stroke-width="2.5"/></g><g data-ref="given2">${arcBAC.svg}${arcDAC.svg}</g>`;
           } else if (prob.subtype === 'kite_asa') {
@@ -1700,6 +1733,10 @@
             <g data-ref="bisect">
               <line x1="135" y1="117" x2="135" y2="133" stroke="#2563EB" stroke-width="2.5"/>
               <line x1="295" y1="117" x2="295" y2="133" stroke="#2563EB" stroke-width="2.5"/>
+              <line x1="189.7" y1="79.2" x2="202.7" y2="74.2" stroke="#0D9488" stroke-width="2.4"/>
+              <line x1="192.3" y1="85.8" x2="205.3" y2="80.8" stroke="#0D9488" stroke-width="2.4"/>
+              <line x1="224.7" y1="169.2" x2="237.7" y2="164.2" stroke="#0D9488" stroke-width="2.4"/>
+              <line x1="227.3" y1="175.8" x2="240.3" y2="170.8" stroke="#0D9488" stroke-width="2.4"/>
               ${arcAMB.svg}${arcCMD.svg}
             </g>
             <g data-ref="sideAB">
@@ -2269,7 +2306,8 @@
       // Mini Theorem Hint
       const miniHint = document.getElementById('theorem-mini-hint');
       if (miniHint) {
-        miniHint.textContent = prob.theorem.replace(/\$[^$]*\$/g, '').trim();
+        miniHint.innerHTML = prob.theorem;
+        renderMathInContainer(miniHint);
       }
 
       // Optional Student Work Box
