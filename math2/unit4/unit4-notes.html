@@ -578,27 +578,115 @@
   <script>
     // =========================================================================
     // IPAD LECTURE VIDEO CONFIG
-    // Paste a YouTube/Drive embed URL or local .mp4 path for each topic once recorded.
+    // Paste any YouTube link (youtu.be/..., youtube.com/watch?v=..., /embed/...,
+    // /shorts/...), Drive embed URL, or local .mp4 path for each topic.
     // =========================================================================
     const LECTURE_VIDEOS = {
       '4.1': '',
-      '4.2': '',
+      '4.2': 'https://youtu.be/dGNApL3x2zU',
       '4.3': '',
       '4.4': ''
     };
+
+    const VIDEO_TOPIC_META = {
+      '4.1': { title: 'Triangle Angle Sum & Exterior Angles' },
+      '4.2': { title: 'Triangle Congruence Criteria & CPCTC' },
+      '4.3': { title: 'Coordinate Dilations & Triangle Similarity' },
+      '4.4': { title: 'Parallel Lines, Proportional Parts & Midsegments' }
+    };
+
+    function parseYouTubeStartSeconds(raw) {
+      if (!raw) return 0;
+      const str = String(raw).trim();
+      if (/^\d+s?$/i.test(str)) {
+        return Math.max(0, parseInt(str, 10));
+      }
+      const match = str.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/i);
+      if (!match || (!match[1] && !match[2] && !match[3])) return 0;
+      const h = parseInt(match[1] || '0', 10);
+      const m = parseInt(match[2] || '0', 10);
+      const s = parseInt(match[3] || '0', 10);
+      return Math.max(0, h * 3600 + m * 60 + s);
+    }
+
+    function parseVideoSource(rawUrl) {
+      const cleanUrl = (rawUrl || '').trim();
+      if (!cleanUrl) return null;
+
+      if (/\.(mp4|webm|mov)(\?.*)?$/i.test(cleanUrl)) {
+        return { type: 'video', src: cleanUrl, watchUrl: cleanUrl };
+      }
+
+      try {
+        const u = new URL(cleanUrl);
+        const host = u.hostname.toLowerCase();
+        const isYtHost = [
+          'youtu.be',
+          'youtube.com',
+          'www.youtube.com',
+          'm.youtube.com',
+          'youtube-nocookie.com',
+          'www.youtube-nocookie.com'
+        ].includes(host);
+
+        if (isYtHost) {
+          let videoId = '';
+          const parts = u.pathname.split('/').filter(Boolean);
+          if (host === 'youtu.be') {
+            videoId = parts[0] || '';
+          } else if (u.pathname === '/watch' || u.searchParams.has('v')) {
+            videoId = u.searchParams.get('v') || '';
+          } else if (['embed', 'shorts', 'live'].includes(parts[0])) {
+            videoId = parts[1] || '';
+          }
+
+          if (/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+            const start = parseYouTubeStartSeconds(u.searchParams.get('t') || u.searchParams.get('start'));
+            const embedUrl = `https://www.youtube.com/embed/${videoId}?rel=0${start > 0 ? `&start=${start}` : ''}`;
+            const watchUrl = `https://youtu.be/${videoId}${start > 0 ? `?t=${start}` : ''}`;
+            return { type: 'youtube', videoId, embedUrl, watchUrl };
+          }
+        }
+      } catch (_) {
+        // Fallback to generic embed URL
+      }
+
+      return { type: 'iframe', embedUrl: cleanUrl, watchUrl: cleanUrl };
+    }
+
+    function escapeHtmlAttr(val) {
+      return String(val)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function toggleVideoStage(key) {
+      const stage = document.getElementById(`video-stage-${key}`);
+      const btn = document.getElementById(`video-toggle-${key}`);
+      const label = document.getElementById(`video-toggle-label-${key}`);
+      const icon = document.getElementById(`video-toggle-icon-${key}`);
+      if (!stage || !btn) return;
+
+      const isHidden = stage.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', String(!isHidden));
+      if (label) label.textContent = isHidden ? 'Show Video' : 'Hide Video';
+      if (icon) icon.classList.toggle('rotate-180', isHidden);
+    }
 
     function renderVideoSlots() {
       Object.entries(LECTURE_VIDEOS).forEach(([key, url]) => {
         const slot = document.getElementById(`video-slot-${key}`);
         if (!slot) return;
 
-        const cleanUrl = (url || '').trim();
-        if (!cleanUrl) {
+        const parsed = parseVideoSource(url);
+        if (!parsed) {
           slot.innerHTML = `
             <div class="rounded-xl border border-slate-200/90 bg-slate-50/80 px-4 py-2.5 flex items-center justify-between gap-3 text-xs">
               <div class="flex items-center gap-2.5 text-slate-700 font-semibold">
                 <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                <span>Video Lecture ${key}</span>
+                <span>Video Notes ${key}</span>
               </div>
               <span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-white text-slate-500 border border-slate-200">Coming Soon</span>
             </div>
@@ -606,10 +694,93 @@
           return;
         }
 
-        const isVideoFile = /\.(mp4|webm|mov)(\?.*)?$/i.test(cleanUrl);
-        slot.innerHTML = isVideoFile
-          ? `<div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-950 aspect-video"><video controls preload="metadata" class="w-full h-full" src="${cleanUrl}"></video></div>`
-          : `<div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-950 aspect-video"><iframe class="w-full h-full" src="${cleanUrl}" title="Unit ${key} Video Lecture" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
+        const topicBtn = document.getElementById(`topic-btn-${key}`);
+        if (topicBtn && !topicBtn.querySelector('[data-video-badge]')) {
+          const topRow = topicBtn.firstElementChild;
+          const codeSpan = topRow ? topRow.firstElementChild : null;
+          if (topRow && codeSpan) {
+            const leftGroup = document.createElement('span');
+            leftGroup.className = 'inline-flex items-center gap-1.5';
+            topRow.insertBefore(leftGroup, codeSpan);
+            leftGroup.appendChild(codeSpan);
+
+            const badge = document.createElement('span');
+            badge.setAttribute('data-video-badge', 'true');
+            badge.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-blue-100/80 text-blue-700 border border-blue-200/80 leading-none';
+            badge.textContent = '▶ Video';
+            leftGroup.appendChild(badge);
+          }
+        }
+
+        const topicTitle = VIDEO_TOPIC_META[key]?.title || '';
+        const isYouTube = parsed.type === 'youtube';
+        const sourceBadge = isYouTube
+          ? '<span class="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200/80">YouTube</span>'
+          : '<span class="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200/80">Lecture</span>';
+
+        const playerMarkup = parsed.type === 'video'
+          ? `<video controls preload="metadata" class="w-full h-full block" src="${escapeHtmlAttr(parsed.src)}"></video>`
+          : `<iframe
+              class="w-full h-full border-0 block"
+              src="${escapeHtmlAttr(parsed.embedUrl)}"
+              title="${escapeHtmlAttr(`Unit ${key} Video Notes — ${topicTitle}`)}"
+              loading="lazy"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen
+            ></iframe>`;
+
+        slot.innerHTML = `
+          <div class="rounded-2xl border border-blue-200/80 bg-white shadow-card overflow-hidden">
+            <div class="px-4 sm:px-5 py-3 bg-gradient-to-r from-blue-50/75 via-white to-slate-50/60 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-blue-600 text-white shadow-glow-blue flex items-center justify-center shrink-0" aria-hidden="true">
+                  <svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+                </div>
+                <div class="flex flex-col min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs sm:text-sm font-extrabold tracking-[-0.015em] text-slate-900">Video Notes ${key}</span>
+                    ${sourceBadge}
+                  </div>
+                  ${topicTitle ? `<span class="text-[11px] sm:text-xs text-slate-500 font-medium truncate">${topicTitle}</span>` : ''}
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  id="video-toggle-${key}"
+                  onclick="toggleVideoStage('${key}')"
+                  aria-expanded="true"
+                  aria-controls="video-stage-${key}"
+                  class="interactive-surface px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5"
+                >
+                  <span id="video-toggle-label-${key}">Hide Video</span>
+                  <svg id="video-toggle-icon-${key}" class="w-3.5 h-3.5 text-slate-500 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/>
+                  </svg>
+                </button>
+                <a
+                  href="${escapeHtmlAttr(parsed.watchUrl)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="interactive-surface px-3 py-1.5 rounded-xl text-xs font-semibold text-blue-700 inline-flex items-center gap-1.5"
+                >
+                  <span>${isYouTube ? 'Watch on YouTube' : 'Open Video'}</span>
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                  </svg>
+                </a>
+              </div>
+            </div>
+            <div id="video-stage-${key}" class="drafting-grid p-3 sm:p-5">
+              <div class="max-w-4xl mx-auto">
+                <div class="relative w-full aspect-video rounded-xl sm:rounded-2xl overflow-hidden bg-slate-950 ring-1 ring-slate-900/15 shadow-[0_14px_32px_-12px_rgba(15,23,42,0.34)]">
+                  ${playerMarkup}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
       });
     }
 
@@ -2326,7 +2497,9 @@
     document.addEventListener('DOMContentLoaded', () => {
       renderVideoSlots();
       renderDiagrams();
-      selectModule('all');
+      const requestedSection = new URLSearchParams(window.location.search).get('section');
+      const initialModule = ['4.1', '4.2', '4.3', '4.4'].includes(requestedSection) ? requestedSection : 'all';
+      selectModule(initialModule);
       renderAllMath();
     });
   </script>
