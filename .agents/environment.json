@@ -1,0 +1,9 @@
+{
+  "install": "sed -i '/case \\$- in/,/esac/d' ~/.bashrc 2>/dev/null || true && node --check assets/js/online-counter.js && node --check functions/api/online.js && (command -v sqlite3 >/dev/null 2>&1 && sqlite3 :memory: < schema.sql || true)",
+  "terminals": [
+    {
+      "name": "Static Preview Server",
+      "command": "python3 -m http.server 8788"
+    }
+  ]
+}
